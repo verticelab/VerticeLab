@@ -4,6 +4,7 @@
   import { t, LANGUAGES } from '../../lib/i18n.js';
   import ConfigModule from './settings/ConfigModule.svelte';
   import SessionModule from './settings/SessionModule.svelte';
+  import TelemetriaModule from './settings/TelemetriaModule.svelte';
   import UsersModule from './settings/UsersModule.svelte';
   import SsoModule from './settings/SsoModule.svelte';
   import ServicesModule from './settings/ServicesModule.svelte';
@@ -117,6 +118,7 @@
       {#if current === 'geral'}
         <ConfigModule {languages} onError={(m) => (err = m)} onInfo={(m) => (info = m)} />
         <SessionModule {me} onError={(m) => (err = m)} />
+        {#if me?.role === 'admin'}<TelemetriaModule onError={(m) => (err = m)} />{/if}
       {:else if current === 'pwa'}
         <PwaModule onError={(m) => (err = m)} onInfo={(m) => (info = m)} />
       {:else if current === 'usuarios'}

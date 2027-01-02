@@ -17,6 +17,7 @@ mod http;
 mod inscricao;
 mod reset;
 mod seed;
+mod telemetria;
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -61,7 +62,15 @@ fn main() {
                 .ok()
                 .filter(|token| !token.trim().is_empty())
                 .or_else(|| std::env::var("DEMO_INSCRICOES_ADMIN_TOKEN").ok());
-            let gateway = Arc::new(gateway::Gateway::new(panel.clone(), store, admin_token));
+            // Coletor da telemetria anônima no mesmo volume persistente das
+            // inscrições (sobrevive ao reset). / Anonymous telemetry
+            // collector on the same persistent volume as the signups
+            // (survives the reset).
+            let telemetria = telemetria::Store::new(PathBuf::from(env_or(
+                "DEMO_TELEMETRIA_DIR",
+                "/var/lib/demo-inscricoes",
+            )));
+            let gateway = Arc::new(gateway::Gateway::new(panel.clone(), store, telemetria, admin_token));
             println!("[demo] gateway ouvindo em {bind}, painel em {panel}");
             http::serve(&bind, move |req| gateway.handle(req)).map_err(|e| e.to_string())
         }

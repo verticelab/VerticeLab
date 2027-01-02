@@ -118,8 +118,7 @@ página inicial da demo:
   por linha.
 - `GET /demo-admin` — leitura administrativa **unificada** da demo, com
   o mesmo token: `inscricoes` (`ativos` + `eventos`), `acessos` e
-  `telemetria` (hoje `null`; as contagens da futura telemetria entram
-  aqui, sem duplicar serviço nem endpoint admin).
+  `telemetria` (contagem das instalações ativas anônimas, abaixo).
 
 **O que é guardado — e só isso:** e-mail digitado, IP
 (`CF-Connecting-IP`, senão primeiro `X-Forwarded-For`, senão o IP da
@@ -138,29 +137,43 @@ docker compose -f infra/demo/compose.yml exec gateway cat /var/lib/demo-inscrico
 docker compose -f infra/demo/compose.yml exec gateway cat /var/lib/demo-inscricoes/acessos.jsonl
 ```
 
-## Telemetria futura (frente separada, não implementada)
+## Telemetria anônima opt-in (coletor)
 
-A telemetria opt-in virá em frente separada e **não** atrasa a demo.
-O espaço já está reservado neste mesmo gateway, sem serviço novo:
+O gateway também é o coletor das estatísticas anônimas opt-in do produto:
+instalações que aceitaram enviam `POST /telemetria` 1x/dia com só ID
+aleatório da instalação, versão, sistema e arquitetura. O IP de quem envia
+**não é gravado** — nem como acesso; só limita abuso em memória. Payload
+com campo extra (hostname, apps, o que for) é recusado inteiro. Os pings
+ficam em `telemetria.sqlite3` no volume persistente `demo-inscricoes`
+(sobrevive ao reset de 72h), retenção de ~400 dias. A contagem —
+instalações ativas (IDs distintos em 7/30 dias), total e quebras por
+versão/sistema/arquitetura, sem listar IDs — sai na seção `telemetria` do
+`GET /demo-admin`, junto das inscrições, com o mesmo token:
 
-- `POST /telemetria` é a rota reservada. Hoje ela responde `501` e
-  **nada é gravado** — nem o IP de acesso dessa rota.
-- Quando entrar: só contagens agregadas e anônimas (ex.: versão,
-  sistema, contagem de instalações ativas), com opt-in explícito no
-  painel. **Sem IP, sem e-mail, sem identificador** — diferente da
-  inscrição, que guarda IP como prova de consentimento. Limite por IP
-  em memória no gateway (para conter abuso) sem persistir o IP.
-- Persistência em arquivo próprio no volume permanente (ex.:
-  `telemetria.jsonl` em `demo-inscricoes` ou volume irmão), sobrevivendo
-  ao reset de 72h como as inscrições.
-- Leitura só do dono, na seção `telemetria` do `GET /demo-admin`
-  unificado — nenhum endpoint administrativo novo.
+```bash
+curl -H "Authorization: Bearer $DEMO_ADMIN_TOKEN" https://demo.hadestech.com.br/demo-admin
+```
+
+O painel da demo nunca pergunta nem envia telemetria
+(`VERTICELAB_TELEMETRIA_DESLIGADA=1` no compose) e o gateway bloqueia
+`/api/telemetria` para a conta compartilhada.
+
+Downloads das releases do GitHub (público, sem token):
+
+```bash
+gh api repos/verticelab/VerticeLab/releases --jq '[.[] | .assets[]?.download_count] | add'
+```
+
+O GHCR não expõe contagem de pulls de imagem de forma simples (a API de
+packages exige autenticação e não devolve downloads de container), então
+esse número não entra no `/demo-admin`; a contagem de instalações ativas
+acima é a métrica de uso real.
 
 ## Peças
 
 | Peça | Onde |
 |---|---|
-| Host fictício, gateway, seed, inscrição e relógio do reset (Rust) | `demo/src/` (`host.rs`, `gateway.rs`, `seed.rs`, `inscricao.rs`, `reset.rs`) |
+| Host fictício, gateway, seed, inscrição, telemetria e relógio do reset (Rust) | `demo/src/` (`host.rs`, `gateway.rs`, `seed.rs`, `inscricao.rs`, `telemetria.rs`, `reset.rs`) |
 | Compose da demo | `infra/demo/compose.yml` |
 | Reset de 72h no host | `infra/demo/reset.sh` (cron de hora em hora) |
 | Imagens GHCR | `ghcr.io/verticelab/verticelab-panel:prod` e `ghcr.io/verticelab/verticelab-demo:prod` (workflow `.github/workflows/demo.yml`) |
@@ -251,19 +264,23 @@ token set it returns 404 — there is no public listing. It returns JSON
 (`ativos`, `inscricoes`, `acessos`) or, with `?format=csv`, just the
 active e-mails. `GET /demo-admin` is the unified owner read for the
 demo with the same token: `inscricoes` (`ativos` + `eventos`),
-`acessos` and `telemetria` (currently `null`).
+`acessos` and `telemetria` (anonymous active-install counts).
 
-**Future telemetry (separate front, not implemented):** opt-in
-telemetry does not block the demo. Its space is reserved on this same
-gateway, with no new service: `POST /telemetria` is the reserved route
-and currently returns `501` storing nothing — not even the access IP
-for that route. When it lands it will accept only anonymous aggregate
-counts (e.g. version, OS, active-install count) with explicit panel
-opt-in: **no IP, no e-mail, no identifier** (unlike signup, which
-stores IP as consent proof), in-memory per-IP rate limiting without
-persisting the IP, its own file on the permanent volume surviving the
-72h reset, and owner-only reading in the `telemetria` section of the
-unified `GET /demo-admin`.
+**Anonymous opt-in telemetry collector:** installs that accepted send
+`POST /telemetria` once a day with only a random install ID, version, OS
+and architecture. The sender IP is **never stored** — not even as an
+access record; memory-only rate limiting. Payloads with extra fields are
+rejected whole. Pings live in `telemetria.sqlite3` on the persistent
+`demo-inscricoes` volume (survives the 72h reset), ~400-day retention.
+The count — active installs (distinct IDs in 7/30 days), total and
+version/OS/architecture breakdowns, never listing IDs — is in the
+`telemetria` section of `GET /demo-admin`, next to the signups, with the
+same token. The demo panel never asks or sends telemetry
+(`VERTICELAB_TELEMETRIA_DESLIGADA=1` in compose) and the gateway blocks
+`/api/telemetria` for the shared account. GitHub release downloads are
+public (`gh api repos/verticelab/VerticeLab/releases --jq '[.[] |
+.assets[]?.download_count] | add'`); GHCR does not expose image pull
+counts in a simple way, so that number is not in `/demo-admin`.
 
 Stored data — and only this: typed e-mail, IP (`CF-Connecting-IP`,
 else first `X-Forwarded-For`, else peer IP), timestamp (unix, UTC),

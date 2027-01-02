@@ -420,6 +420,14 @@
     [
       "GET",
       "/ws/tailscale-terminal/{}"
+    ],
+    [
+      "GET",
+      "/api/telemetria"
+    ],
+    [
+      "PUT",
+      "/api/telemetria"
     ]
   ],
   "sonda": [

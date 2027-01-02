@@ -10,9 +10,18 @@
   consentimento e descadastro na mesma página; guarda só e-mail, IP,
   data/hora, tipo e consentimento (acesso: só IP e data/hora, 1/hora por
   IP), em volume que sobrevive ao reset, leitura só do dono em /demo-admin
-  e /inscricao/admin com token de ambiente. Rota /telemetria reservada para
-  a frente separada de telemetria opt-in anônima (sem IP), hoje 501 sem
-  gravar nada.
+  e /inscricao/admin com token de ambiente.
+
+- **Estatísticas anônimas de uso (opt-in):** pergunta curta e discreta no
+  setup/primeiro acesso (detalhe recolhido em "o que é enviado"). Só com
+  aceite, envia 1x/dia ID aleatório da instalação, versão, sistema e
+  arquitetura para `demo.hadestech.com.br/telemetria` — sem nome de apps,
+  hostname, domínio ou dado pessoal, e o servidor não guarda IP. Recusou,
+  nunca envia e não pergunta de novo; "agora não" adia 60 dias. Ligar e
+  desligar em Configurações → Geral (desligar apaga o ID). A contagem de
+  instalações ativas (7/30 dias) fica na seção `telemetria` do `/demo-admin`
+  do gateway da demo, só com token. `VERTICELAB_TELEMETRIA_DESLIGADA=1`
+  desliga pergunta e envio.
 
 ## v4.24.0 — 02/01/2027
 

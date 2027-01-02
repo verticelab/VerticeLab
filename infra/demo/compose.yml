@@ -176,6 +176,8 @@ services:
       VERTICELAB_DATA_DIR: /var/lib/verticelab
       VERTICELAB_AUTH_FILE: /var/lib/verticelab/auth.json
       VERTICELAB_HOST_INFRA: /demo-infra
+      # Demo nunca pergunta nem envia telemetria. / Demo never asks or sends telemetry.
+      VERTICELAB_TELEMETRIA_DESLIGADA: "1"
       VERTICELAB_DATABASE_URL: postgresql://verticelab:demo-descartavel@demo-postgres:5432/verticelab
       DOMAIN: ""
       LAN_IP: ""
@@ -245,6 +247,8 @@ services:
       DEMO_GATEWAY_BIND: 0.0.0.0:8080
       DEMO_PANEL: panel:8000
       DEMO_INSCRICOES_DIR: /var/lib/demo-inscricoes
+      # Coletor da telemetria anônima opt-in (POST /telemetria, sem gravar IP).
+      DEMO_TELEMETRIA_DIR: /var/lib/demo-inscricoes
       DEMO_ADMIN_TOKEN: ${DEMO_ADMIN_TOKEN:-}
       DEMO_INSCRICOES_ADMIN_TOKEN: ${DEMO_INSCRICOES_ADMIN_TOKEN:-}
     volumes:

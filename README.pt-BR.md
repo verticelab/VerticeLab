@@ -384,6 +384,19 @@ Se você sair no meio, entre com o administrador criado na etapa 1 para continua
 docker exec verticelab-ui python -c "import auth; auth.reset_store()" && docker restart verticelab-ui
 ```
 
+## Estatísticas anônimas de uso (opt-in)
+
+O VerticeLab pergunta uma vez, discretamente, no setup/primeiro acesso:
+*"Ajudar a melhorar o VerticeLab enviando estatísticas anônimas de uso?"*
+Só se você aceitar ele envia, uma vez por dia, exatamente quatro campos para
+`https://demo.hadestech.com.br/telemetria`: um código aleatório da
+instalação, a versão, o sistema e a arquitetura. Sem nome de apps, sem
+hostname, sem domínio, sem dado pessoal — e o servidor não guarda o seu IP.
+Recusar significa que nada é enviado, nunca, e a pergunta não volta. Dá para
+desligar (ou ligar) quando quiser em **Configurações → Geral → Estatísticas
+anônimas de uso**; desligar apaga o código da instalação. Quem empacota pode
+desligar pergunta e envio de vez com `VERTICELAB_TELEMETRIA_DESLIGADA=1`.
+
 ## Credenciais e sincronização
 
 Os segredos ficam em `infra/.env`, com permissão `600`. Esse arquivo é a fonte única das senhas das dependências:

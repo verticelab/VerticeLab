@@ -26,6 +26,7 @@
   import ShortcutForm from '../components/ShortcutForm.svelte';
   import WidgetsDialog from '../components/widgets/WidgetsDialog.svelte';
   import WhatsNewModal from '../components/WhatsNewModal.svelte';
+  import TelemetriaPergunta from '../components/TelemetriaPergunta.svelte';
   import ContextMenu from '../components/ContextMenu.svelte';
 
   let isSmallScreen = false;
@@ -209,6 +210,7 @@
   {/if}
   {#if !bare}
     <WhatsNewModal />
+    {#if user?.role === 'admin'}<TelemetriaPergunta flutuante />{/if}
   {/if}
   {#if !bare && ['cpu', 'memory', 'containers', 'uptime'].includes($hostDetail)}
     <HostMetricDetail kind={$hostDetail} onClose={() => hostDetail.set(null)} />

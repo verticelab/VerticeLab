@@ -18,6 +18,7 @@
 
 use crate::http::{self, Request, Response};
 use crate::inscricao::{self, Lang, Message, Store};
+use crate::telemetria;
 use serde_json::json;
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -49,6 +50,9 @@ pub fn blocked(req: &Request) -> bool {
         || path.starts_with("/api/auth/totp/")
         || path.starts_with("/api/auth/recover/")
     {
+        return true;
+    }
+    if path == "/api/telemetria" {
         return true;
     }
     if path.starts_with("/api/home-integrations") {
@@ -113,20 +117,27 @@ pub struct Gateway {
     /// Inscrição/descadastro: poucas tentativas por IP por hora.
     signup: RateLimiter,
     store: Store,
+    /// Coletor da telemetria anônima opt-in (`POST /telemetria`, sem IP).
+    /// Anonymous opt-in telemetry collector (`POST /telemetria`, no IP).
+    telemetria: telemetria::Store,
+    /// Ping de telemetria: poucas tentativas por IP (só memória).
+    telemetria_limite: RateLimiter,
     /// Token dos endpoints admin da demo (`/demo-admin` unificado e
     /// `/inscricao/admin`); `None` = endpoints desligados.
     admin_token: Option<String>,
 }
 
 impl Gateway {
-    pub fn new(panel: String, store: Store, admin_token: Option<String>) -> Self {
+    pub fn new(panel: String, store: Store, telemetria: telemetria::Store, admin_token: Option<String>) -> Self {
         Self {
             panel,
             // Painel consulta várias rotas a cada poucos segundos.
             general: RateLimiter::new(240.0, 8.0),
             login: RateLimiter::new(20.0, 20.0 / 60.0),
             signup: RateLimiter::new(5.0, 5.0 / 3600.0),
+            telemetria_limite: RateLimiter::new(10.0, 10.0 / 3600.0),
             store,
+            telemetria,
             admin_token: admin_token.filter(|token| !token.trim().is_empty()),
         }
     }
@@ -147,13 +158,15 @@ impl Gateway {
         }
         let ip = self.client_ip(req);
         if req.path == "/telemetria" {
-            // Reservado para a frente separada de telemetria opt-in
-            // anônima (contagens agregadas, sem IP). Hoje: nada é aceito
-            // nem gravado — nem o IP de acesso desta rota.
-            return Response::json(
-                501,
-                json!({"detail": "Telemetria ainda não implementada. / Telemetry not implemented yet."}),
-            );
+            // Coletor anônimo opt-in: o IP só limita abuso em memória e
+            // nunca é gravado nem repassado ao coletor (nem como acesso).
+            // Anonymous opt-in collector: the IP only rate-limits abuse in
+            // memory and is never stored nor passed to the collector (not
+            // even as an access record).
+            if !self.telemetria_limite.allow(&ip) {
+                return too_many();
+            }
+            return telemetria::receber(&self.telemetria, req, crate::host::now_unix() as i64);
         }
         if req.path == "/inscricao"
             || req.path == "/inscricao/descadastro"
@@ -304,8 +317,7 @@ impl Gateway {
                 .collect()
         };
         // /demo-admin é a leitura administrativa unificada da demo
-        // (inscrições + acessos hoje; contagens de telemetria anônima
-        // entram aqui na frente separada, sem duplicar serviço).
+        // (inscrições + acessos + contagem da telemetria anônima).
         // /inscricao/admin mantém o formato direto.
         let payload = if req.path == "/demo-admin" {
             json!({
@@ -314,7 +326,7 @@ impl Gateway {
                     "eventos": with_iso(eventos),
                 },
                 "acessos": with_iso(self.store.acessos()),
-                "telemetria": null,
+                "telemetria": self.telemetria.contagem((crate::host::now_unix() as i64).div_euclid(86_400)),
             })
         } else {
             json!({
@@ -406,6 +418,7 @@ mod tests {
             Gateway::new(
                 "127.0.0.1:1".into(),
                 Store::new(dir.clone()),
+                telemetria::Store::new(dir.clone()),
                 token.map(str::to_string),
             ),
             dir,
@@ -521,17 +534,27 @@ mod tests {
     }
 
     #[test]
-    fn telemetria_reservada_nao_grava_nada() {
+    fn telemetria_aceita_so_o_minimo_e_nao_registra_acesso() {
         let (gw, dir) = gateway("telemetria", Some("token-de-teste-longo"));
+        // Payload fora do combinado: recusado, nada gravado.
         let resp = gw.handle(&req("POST", "/telemetria", br#"{"evento":"boot"}"#));
-        assert_eq!(resp.status, 501);
+        assert_eq!(resp.status, 400);
+        // Payload mínimo exato: aceito, sem virar registro de acesso/IP.
+        let resp = gw.handle(&req(
+            "POST",
+            "/telemetria",
+            br#"{"id":"0123456789abcdef0123456789abcdef","versao":"4.25.0","sistema":"linux","arquitetura":"x86_64"}"#,
+        ));
+        assert_eq!(resp.status, 200);
         assert!(gw.store.eventos().is_empty());
         assert!(gw.store.acessos().is_empty());
+        let dia = (crate::host::now_unix() as i64).div_euclid(86_400);
+        assert_eq!(gw.telemetria.contagem(dia)["instalacoes_ativas_7d"], 1);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
-    fn demo_admin_unificado_com_espaco_para_telemetria() {
+    fn demo_admin_unificado_com_telemetria() {
         let (gw, dir) = gateway("demo-admin", Some("token-de-teste-longo"));
         assert_eq!(gw.handle(&req("GET", "/demo-admin", b"")).status, 401);
         assert_eq!(
@@ -554,7 +577,7 @@ mod tests {
         assert_eq!(body["inscricoes"]["ativos"][0], "a@exemplo.com");
         assert_eq!(body["inscricoes"]["eventos"].as_array().unwrap().len(), 1);
         assert!(body["acessos"].is_array());
-        assert!(body["telemetria"].is_null());
+        assert_eq!(body["telemetria"]["instalacoes_ativas_7d"], 0);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

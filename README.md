@@ -380,6 +380,19 @@ If you leave halfway, sign in with the administrator from step 1 to continue. Lo
 docker exec verticelab-ui python -c "import auth; auth.reset_store()" && docker restart verticelab-ui
 ```
 
+## Anonymous usage statistics (opt-in)
+
+VerticeLab asks once, discreetly, during setup/first access: *"Help improve
+VerticeLab by sending anonymous usage statistics?"* Only if you accept does it
+send, once a day, exactly four fields to `https://demo.hadestech.com.br/telemetria`:
+a random install ID, the version, the operating system and the architecture.
+No app names, no hostname, no domain, no personal data — and the server does
+not store your IP address. Declining means nothing is ever sent and the
+question does not come back. You can turn it off (or on) anytime in
+**Settings → General → Anonymous usage statistics**; turning it off deletes
+the install ID. Packagers can disable the question and sending entirely with
+`VERTICELAB_TELEMETRIA_DESLIGADA=1`.
+
 ## Credentials and Password Sync
 
 Secrets live in `infra/.env`, with `600` permissions. This file is the single source of truth for the dependency passwords:

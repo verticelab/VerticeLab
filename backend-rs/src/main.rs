@@ -76,6 +76,7 @@ mod metricas;
 mod sensores;
 mod tailscale_terminal;
 mod hosts;
+mod telemetria;
 
 use auth::{Auth, SessionUser, SESSION_COOKIE};
 use axum::{
@@ -195,6 +196,7 @@ async fn main() {
     };
 
     metricas::inicia(state.amostrador.clone());
+    telemetria::inicia_laco(state.http.clone());
     tokio::spawn(ai_conexoes::roda_laco(state.http.clone()));
 
     let app = Router::new()
@@ -282,6 +284,7 @@ async fn main() {
         .route("/api/tailscale/key/generate", post(tailscale_terminal::generate_key))
         .route("/api/tailscale/hosts/:id/ssh", put(tailscale_terminal::save_ssh_config))
         .route("/api/tailscale/sessions", get(tailscale_terminal::sessions))
+        .route("/api/telemetria", get(telemetria::ler_estado).put(telemetria::decidir_estado))
         .route("/api/hosts", get(hosts::list).post(hosts::add))
         .route("/api/hosts/plan", post(hosts::plan_add))
         .route("/api/hosts/license/plan", post(hosts::plan_license))

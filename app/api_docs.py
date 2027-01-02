@@ -57,6 +57,7 @@ RECURSOS = {
     "smart": ("SMART disk health", "saúde SMART dos discos"),
     "system": ("system status", "estado do sistema"),
     "tailscale": ("Tailscale host terminal", "terminal de hosts Tailscale"),
+    "telemetria": ("anonymous opt-in telemetry", "telemetria anônima opt-in"),
     "todos": ("to-do items", "tarefas"),
     "users": ("users", "usuários"),
     "volumes": ("volumes", "volumes"),
@@ -141,6 +142,20 @@ ROTAS_SO_RUST = {
             "description": "Active and recent terminal sessions, without commands or output. Admin only. / Sessões ativas e recentes do terminal, sem comandos nem saída. Só administrador.",
             "responses": {"200": {"description": "Active and recent sessions / Sessões ativas e recentes"}},
         }
+    },
+
+    "/api/telemetria": {
+        "get": {
+            "summary": "Anonymous opt-in telemetry state / Estado da telemetria anônima opt-in",
+            "description": "Reads whether anonymous usage statistics are on, off or undecided, and the exact fields that would be sent (random install ID, version, OS, architecture). Nothing is sent without acceptance. Admin only, the ID is never returned. / Lê se as estatísticas anônimas de uso estão ligadas, desligadas ou sem decisão, e os campos exatos que seriam enviados (ID aleatório da instalação, versão, sistema, arquitetura). Nada é enviado sem aceite. Só administrador, o ID nunca é devolvido.",
+            "responses": {"200": {"description": "Telemetry state / Estado da telemetria"}},
+        },
+        "put": {
+            "summary": "Decide anonymous opt-in telemetry / Decidir a telemetria anônima opt-in",
+            "description": "Accepts (acao=aceitar), declines or turns off (acao=recusar, deletes the install ID) or snoozes the question for 60 days (acao=adiar). Admin only. / Aceita (acao=aceitar), recusa ou desliga (acao=recusar, apaga o ID da instalação) ou adia a pergunta por 60 dias (acao=adiar). Só administrador.",
+            "requestBody": {"required": True, "content": {"application/json": {"schema": {"type": "object", "required": ["acao"], "properties": {"acao": {"type": "string", "enum": ["aceitar", "recusar", "adiar"]}}}}}},
+            "responses": {"200": {"description": "Telemetry state / Estado da telemetria"}},
+        },
     },
     "/api/hosts": {
         "get": {
