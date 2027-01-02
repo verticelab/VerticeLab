@@ -7,6 +7,7 @@
   import { STATES } from '../../lib/apps.js';
   import { t } from '../../lib/i18n.js';
   import SelfhIcon from '../../template/components/SelfhIcon.svelte';
+  import ThemeToggle from '../../template/components/ThemeToggle.svelte';
   import Loading from '../Loading.svelte';
   import AppActions from './AppActions.svelte';
   import { closeOnBack } from '../../lib/layers.js';
@@ -61,6 +62,7 @@
           <span class="state {state.tone}"><span class="vl-dot vl-dot-{state.tone}"></span> {$t(state.labelKey)}</span>
         </div>
       {/if}
+      <ThemeToggle />
       <button type="button" class="close" aria-label={$t('ap.panel.close')} on:click={() => el.close()}><X size={16} /></button>
     </header>
 
@@ -106,7 +108,7 @@
   .state.red { color: var(--vl-red); }
   .state.blue { color: var(--vl-text-muted); }
   .state.amber { color: var(--vl-amber); }
-  .close { flex: none; margin-left: auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--vl-border); background: none; color: var(--vl-text); cursor: pointer; }
+  .close { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--vl-border); background: none; color: var(--vl-text); cursor: pointer; }
   .close:hover { background: var(--vl-surface-hover); }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .actions a { text-decoration: none; }

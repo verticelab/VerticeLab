@@ -69,3 +69,18 @@ test('foco visível único global e alvo de toque de 44px', () => {
   assert.match(css, /\.mobile-shell \.vl-btn \{ min-height: 44px; \}/);
   assert.doesNotMatch(css, /\.vl-input,\n\.vl-select \{[^}]*outline: none/);
 });
+
+test('sol/lua em todas as telas: shells, login, modal e drawer', () => {
+  const toggle = read('template/components/ThemeToggle.svelte');
+  assert.match(toggle, /width: 44px; height: 44px/);
+  assert.match(toggle, /:focus-visible \{ outline: 3px solid var\(--vl-accent\)/);
+  assert.match(toggle, /rd\.theme\.toggle/);
+  assert.match(toggle, /markAppearancePending/);
+  const count = (file) => (read(file).match(/<ThemeToggle/g) || []).length;
+  assert.equal(count('template/components/Topbar.svelte'), 2, 'desktop redesenho + atual/modulos');
+  assert.equal(count('template/mobile/MobileShell.svelte'), 2, 'mobile redesenho + atual');
+  assert.match(read('template/AdminTemplate.svelte'), /<ThemeToggle floating \/>/, 'login/assistente sem shell');
+  assert.equal(count('components/Modal.svelte'), 1, 'modais pelo Modal central');
+  assert.equal(count('components/app-panel/AppPanel.svelte'), 1, 'drawer do app');
+  assert.equal(count('components/SearchDialog.svelte'), 1, 'busca');
+});

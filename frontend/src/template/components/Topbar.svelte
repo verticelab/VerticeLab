@@ -1,6 +1,7 @@
 <script>
   import { onDestroy, onMount } from 'svelte';
-  import { Bell, LogOut, Moon, RefreshCw, Search, Sun } from 'lucide-svelte';
+  import { Bell, LogOut, RefreshCw, Search } from 'lucide-svelte';
+  import ThemeToggle from './ThemeToggle.svelte';
   import BrandMark from '../../components/BrandMark.svelte';
   import { TOP_TABS, topTabsFor, moduleTabsFor, accountFor, activeNavId } from '../nav.js';
   import { moduleForRoute } from '../../lib/shell-layout.js';
@@ -75,15 +76,7 @@
       <Bell size={17} />
       {#if unreadCount}<span class="bell-count">{unreadCount > 9 ? '9+' : unreadCount}</span>{/if}
     </button>
-    <button
-      type="button"
-      class="icon-btn"
-      aria-label={$t('rd.theme.toggle')}
-      title={$t('rd.theme.toggle')}
-      on:click={() => themeState.update((s) => ({ ...s, mode: s.mode === 'dark' ? 'light' : 'dark' }))}
-    >
-      {#if $themeState.mode === 'dark'}<Sun size={17} />{:else}<Moon size={17} />{/if}
-    </button>
+    <ThemeToggle />
   </div>
 </header>
 {:else}
@@ -140,6 +133,7 @@
       <span class="vl-dot {$system.error ? 'vl-dot-red' : hasAlerts ? 'vl-dot-amber' : 'vl-dot-green'}"></span>
       <span>{$system.error ? $t('top.hostNoResponse') : hasAlerts ? $t('alert.attentionState') : $t('top.allSystems')}</span>
     </button>
+    <ThemeToggle />
     <div class="clock" aria-label={$t('top.currentDateTime')}>
       <span>{dateLabel}</span>
       <strong>{timeLabel}</strong>

@@ -10,6 +10,7 @@
   import Sidebar from './components/Sidebar.svelte';
   import HostMetricDetail from '../components/HostMetricDetail.svelte';
   import Topbar from './components/Topbar.svelte';
+  import ThemeToggle from './components/ThemeToggle.svelte';
   import AlertBanner from './components/AlertBanner.svelte';
   import { setLocale } from '../lib/i18n.js';
   import LoginView from './views/LoginView.svelte';
@@ -183,6 +184,7 @@
     {/if}
     <div class="vl-backdrop"></div>
   {#if bare}
+    <ThemeToggle floating />
     <main class="vl-bare">
       {#if !loaded}
         <div class="boot"><Loading text="Carregando…" /></div>

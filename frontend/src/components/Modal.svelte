@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import { X } from 'lucide-svelte';
   import { closeOnBack } from '../lib/layers.js';
+  import ThemeToggle from '../template/components/ThemeToggle.svelte';
   export let title = '';
   export let onClose = () => {};
   export let wide = false;
@@ -36,7 +37,10 @@
   <div class="box">
     <header>
       <h2>{title}</h2>
-      <button type="button" aria-label="Fechar" on:click={close}><X size={16} /></button>
+      <span class="head-actions">
+        <ThemeToggle />
+        <button type="button" class="close-btn" aria-label="Fechar" on:click={close}><X size={16} /></button>
+      </span>
     </header>
     <div class="body"><slot /></div>
   </div>
@@ -48,7 +52,8 @@
   dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
   header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: var(--vl-surface-solid); border-bottom: 1px solid var(--vl-border); }
   h2 { margin: 0; font-size: 16px; font-weight: 600; }
-  header button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--vl-border); background: none; color: var(--vl-text); cursor: pointer; }
-  header button:hover { background: var(--vl-surface-hover); }
+  .head-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+  header .close-btn { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--vl-border); background: none; color: var(--vl-text); cursor: pointer; }
+  header .close-btn:hover { background: var(--vl-surface-hover); }
   .body { padding: 16px 18px 20px; }
 </style>

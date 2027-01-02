@@ -77,3 +77,23 @@ test('sem servidor na abertura, fica o cache e a troca tenta gravar', async () =
   assert.equal(saved[0].accent, '#7C3AED');
   sync.stop();
 });
+
+test('escolha no login (pendente) sobe para a conta ao entrar e limpa a marca', async () => {
+  const store = writable({ ...local, mode: 'light' });
+  const saved = [];
+  let cleared = 0;
+  const sync = syncAppearance({
+    store,
+    load: async () => ({ ...THEME_DEFAULTS, mode: 'dark' }),
+    save: async (p) => { saved.push(p); },
+    pending: () => true,
+    clearPending: () => { cleared += 1; },
+  });
+  await sync.started;
+  await Promise.resolve();
+  assert.equal(get(store).mode, 'light');
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].mode, 'light');
+  assert.equal(cleared, 1);
+  sync.stop();
+});

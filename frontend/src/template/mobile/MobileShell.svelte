@@ -3,10 +3,11 @@
   // compactas próprias do celular e as demais telas do painel dentro de Mais.
   import { onMount } from 'svelte';
   import BrandMark from '../../components/BrandMark.svelte';
-  import { Activity, Bell, ChevronLeft, FolderOpen, Gauge, Home, LayoutGrid, Monitor, Moon, MoreHorizontal, Search, Server, ShoppingBag, Sun } from 'lucide-svelte';
+  import { Activity, Bell, ChevronLeft, FolderOpen, Gauge, Home, LayoutGrid, Monitor, MoreHorizontal, Search, Server, ShoppingBag } from 'lucide-svelte';
   import { activeRoute, searchOpen, settingsSection, themeState } from '../store.js';
   import { placeForRoute } from '../../lib/redesenho-nav.js';
   import AccountMenu from '../components/AccountMenu.svelte';
+  import ThemeToggle from '../components/ThemeToggle.svelte';
   import { isAdmin, me, system } from '../../lib/live.js';
   import { unread } from '../../lib/notifications.js';
   import { t } from '../../lib/i18n.js';
@@ -79,9 +80,7 @@
           <Bell size={19} />
           {#if $unread.length}<span class="m-count">{$unread.length > 9 ? '9+' : $unread.length}</span>{/if}
         </button>
-        <button type="button" class="m-icon-btn" aria-label={$t('rd.theme.toggle')} on:click={() => themeState.update((s) => ({ ...s, mode: s.mode === 'dark' ? 'light' : 'dark' }))}>
-          {#if $themeState.mode === 'dark'}<Sun size={18} />{:else}<Moon size={18} />{/if}
-        </button>
+        <ThemeToggle />
         <span class="m-account-wrap">
           <button type="button" class="m-avatar-btn" aria-haspopup="menu" aria-expanded={accountOpen} aria-label={$t('top.accountMenu')} on:click={() => { accountOpen = !accountOpen; }}>{initial}</button>
           <span class="m-account-anchor"><AccountMenu open={accountOpen} onClose={() => { accountOpen = false; }} /></span>
@@ -108,6 +107,7 @@
         <Bell size={19} />
         {#if $unread.length}<span class="m-count">{$unread.length > 9 ? '9+' : $unread.length}</span>{/if}
       </button>
+      <ThemeToggle />
       <span class="m-avatar" aria-hidden="true">{initial}</span>
     </div>
     {/if}

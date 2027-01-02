@@ -3,6 +3,7 @@
   import { onDestroy, onMount } from 'svelte';
   import { AppWindow, LayoutGrid, Link2, HardDrive, LogOut, Play, RotateCw, ScrollText, Search, SlidersHorizontal, Square, SquareTerminal, SunMoon, Thermometer } from 'lucide-svelte';
   import SelfhIcon from '../template/components/SelfhIcon.svelte';
+  import ThemeToggle from '../template/components/ThemeToggle.svelte';
   import { navFor, searchScreensRdFor } from '../template/nav.js';
   import { SETTINGS_SECTIONS } from '../template/settings-sections.js';
   import { activeRoute, appPanel, hostDetail, openAppPanel, settingsSection, shortcutForm, storeApp, themeState, widgetsDialog } from '../template/store.js';
@@ -143,7 +144,8 @@
     <Search size={17} />
     <!-- svelte-ignore a11y-autofocus -->
     <input autofocus type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-activedescendant={results.length ? `search-${picked}` : undefined} aria-label={$t('mobile.search')} placeholder={$t('top.search')} autocomplete="off" autocapitalize="none" spellcheck="false" bind:value={query} on:input={onInput} on:keydown={onKey} />
-    <button type="button" on:click={() => el.close()}>Esc</button>
+    <ThemeToggle />
+    <button type="button" class="esc" on:click={() => el.close()}>Esc</button>
   </div>
   <ul id="search-results" role="listbox" aria-label={$t('search.results')}>
     {#each results as item, i (item.id)}
@@ -165,7 +167,7 @@
   @media (max-width: 600px) { dialog { margin-top: 12px; max-height: calc(100dvh - 24px); } }
   .field { flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--vl-border); color: var(--vl-text-muted); }
   input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--vl-text); font: inherit; font-size: 16px; }
-  .field button { padding: 3px 8px; border: 1px solid var(--vl-border); border-radius: 6px; background: none; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+  .field .esc { padding: 3px 8px; border: 1px solid var(--vl-border); border-radius: 6px; background: none; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
   ul { flex: 1; min-height: 0; margin: 0; padding: 8px; list-style: none; overflow-y: auto; }
   li { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; cursor: pointer; }
   li[aria-selected='true'] { background: var(--vl-accent-soft); }
