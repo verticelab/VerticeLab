@@ -3,6 +3,7 @@
   import { Pause, Play, RotateCw, Square } from 'lucide-svelte';
   import { ACTION_LABELS, appAction } from '../../lib/app-actions.js';
   import { t } from '../../lib/i18n.js';
+  import { showToast } from '../../lib/toast.js';
   import Loading from '../Loading.svelte';
   export let app;
   export let first = ''; // ação já escolhida fora do painel, como na busca
@@ -22,10 +23,25 @@
     ...(someUp ? ['stop'] : []),
   ];
 
-  async function run(action) {
+  // [VL-144] Desfazer só onde a inversa é segura: iniciar/parar e
+  // pausar/retomar. Reiniciar não tem undo (não inventa).
+  const UNDO = { start: 'stop', stop: 'start', pause: 'unpause', unpause: 'pause' };
+  $: appName = app.name || app.id;
+  async function run(action, undoable = true) {
     busy = action; msg = '';
-    try { msg = (await appAction(app.id, action)).message; failed = false; }
-    catch (e) { msg = e.message; failed = true; }
+    try {
+      msg = (await appAction(app.id, action)).message; failed = false;
+      const inverse = undoable ? UNDO[action] : null;
+      showToast(
+        $t(`toast.done.${action}`).replace('{name}', appName),
+        'ok', undefined,
+        inverse ? { label: $t('toast.undo'), run: () => run(inverse, false) } : null,
+      );
+    } catch (e) {
+      // Erro junto do clique (inline, abaixo dos botões) e no toast nomeado.
+      msg = e.message; failed = true;
+      showToast($t('toast.failedNamed').replace('{name}', appName).replace('{error}', e.message), 'error');
+    }
     busy = '';
   }
   if (first) run(first);

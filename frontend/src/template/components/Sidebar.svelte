@@ -1,9 +1,9 @@
 <script>
-  import { Search, Server } from 'lucide-svelte';
+  import { Server } from 'lucide-svelte';
   import { sidebarFor, moduleSidebarFor, activeNavId, placeItemsFor } from '../nav.js';
   import { moduleForRoute } from '../../lib/shell-layout.js';
   import { appCount, placeForRoute } from '../../lib/redesenho-nav.js';
-  import { activeRoute, hostDetail, searchOpen, settingsSection, themeState } from '../store.js';
+  import { activeRoute, hostDetail, settingsSection, themeState } from '../store.js';
   import { alerts, containers, health, installedApps, me, network, system } from '../../lib/live.js';
   import { api } from '../../lib/api.js';
   import { groupAlerts } from '../../lib/alerts.js';
@@ -46,7 +46,6 @@
   $: hostAddress = $network.data?.lan_ip || $network.data?.tailscale_ip || '';
   $: online = !!$system.data && !$system.error;
   $: initials = ($me.data?.username ?? '?').slice(0, 2).toUpperCase();
-  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
   function go(item) {
     if (item.admin && $me.data?.role !== 'admin' && item.fallback) {
@@ -68,11 +67,7 @@
         <small>Hades Tech</small>
       </span>
     </button>
-    <button type="button" class="search-btn" aria-keyshortcuts="Control+K Meta+K" on:click={() => searchOpen.set(true)}>
-      <Search size={16} />
-      <span>{$t('rd.search')}</span>
-      <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
-    </button>
+    <!-- [VL-140] Busca Ctrl+K uma só: fica na topbar, junto do título e do sino. -->
     <nav class="nav-scroll places">
       {#each places as place (place.id)}
         <button
@@ -130,12 +125,8 @@
         <strong>{hostName}</strong>
         {#if hostAddress}<small>{hostAddress}</small>{/if}
         <small class:online>
-          <span class="vl-dot {online ? (groupedAlerts.length && !redesenho ? 'vl-dot-amber' : 'vl-dot-green') : 'vl-dot-red'}"></span>
-          {online
-            ? (groupedAlerts.length && !redesenho
-              ? `${groupedAlerts.length} ${groupedAlerts.length === 1 ? $t('sidebar.alert') : $t('sidebar.alerts')}`
-              : $t('sidebar.online'))
-            : $t('sidebar.noResponse')}
+          <span class="vl-dot {online ? (groupedAlerts.length ? 'vl-dot-amber' : 'vl-dot-green') : 'vl-dot-red'}"></span>
+          {online ? $t('sidebar.online') : $t('sidebar.noResponse')}
         </small>
         {#if $system.data?.uptime_seconds}
           <small>Uptime {formatUptime($system.data.uptime_seconds)}</small>
@@ -199,19 +190,6 @@
   .brand-copy { display: grid; line-height: 1.15; }
   .brand-copy strong { font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
   .brand-copy small { color: var(--vl-text-muted); font-size: 11px; }
-  .search-btn {
-    display: flex; align-items: center; gap: 9px;
-    margin: 2px 10px 12px; padding: 10px 11px; min-height: 44px;
-    border: 1px solid var(--vl-border-strong); border-radius: 8px;
-    background: var(--vl-inset); color: var(--vl-text-muted);
-    font: inherit; font-size: 12.5px; text-align: left; cursor: pointer;
-  }
-  .search-btn span { flex: 1; min-width: 0; }
-  .search-btn kbd {
-    padding: 2px 6px; border: 1px solid var(--vl-border); border-radius: 4px;
-    background: var(--vl-surface-hover); color: var(--vl-text-muted); font-size: 10px;
-  }
-  .search-btn:hover { color: var(--vl-text); border-color: var(--vl-accent); }
   .nav-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 10px 12px; }
   .nav-scroll.places { padding-top: 2px; }
   .nav-group + .nav-group { margin-top: 28px; }

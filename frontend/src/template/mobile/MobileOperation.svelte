@@ -5,7 +5,6 @@
   import { AlertTriangle, ChevronRight } from 'lucide-svelte';
   import { activeRoute, hostDetail, openAppPanel, settingsSection } from '../store.js';
   import { alerts as alertStore, backups, containers, installedApps, isAdmin, network, smart, system } from '../../lib/live.js';
-  import { groupAlerts } from '../../lib/alerts.js';
   import { api } from '../../lib/api.js';
   import { formatBytes } from '../../lib/format.js';
   import { topConsumers } from '../../lib/mobile-v3.js';
@@ -21,7 +20,7 @@
   $: s = $system.data;
   $: list = $containers.data?.containers ?? [];
   $: running = list.filter((c) => c.status === 'running').length;
-  $: alerts = groupAlerts($alertStore.data?.alerts ?? []);
+  $: hasAlerts = ($alertStore.data?.alerts ?? []).length > 0;
   $: disk = (s?.disks ?? []).find((d) => d.percent != null) ?? s?.disks?.[0] ?? null;
   $: smartReads = ($smart.data?.disks ?? []).filter((d) => d.state === 'ok');
   $: smartOk = smartReads.length > 0 && smartReads.every((d) => d.healthy === true);
@@ -49,8 +48,8 @@
     <h1>{$t('nav.ops')}</h1>
     <div class="mv-sub">{running} {$t('mobile.of')} {list.length} {$t('mobile.opsRunning')}</div>
   </div>
-  <span class="mv-pill" class:amber={alerts.length || $system.error}>
-    ● {$system.error ? $t('mobile.unavailable') : alerts.length ? $t('mobile.attention') : $t('mobile.operational')}
+  <span class="mv-pill" class:amber={hasAlerts || $system.error}>
+    ● {$system.error ? $t('mobile.unavailable') : hasAlerts ? $t('mobile.attention') : $t('mobile.operational')}
   </span>
 </div>
 
@@ -76,15 +75,15 @@
   {/if}
 </section>
 
-{#if alerts.length}
-  <div class="mv-sec"><span>{$t('mobile.alerts')}</span><span class="mv-count">{alerts.length}</span></div>
+{#if hasAlerts}
+  <!-- [VL-149] Sem repetir o alerta: detalhe só no centro. -->
+  <div class="mv-sec"><span>{$t('mobile.alerts')}</span></div>
   <div class="mv-listcard">
-    {#each alerts as a (a.subject)}
-      <div class="mv-row static">
-        <AlertTriangle size={16} />
-        <span class="mv-grow"><span class="mv-name small">{a.text}{a.count > 1 ? ` ×${a.count}` : ''}</span></span>
-      </div>
-    {/each}
+    <button type="button" class="mv-row" on:click={() => activeRoute.set('alertas')}>
+      <AlertTriangle size={16} />
+      <span class="mv-grow"><span class="mv-name small">{$t('alert.openGeneric')}</span></span>
+      <ChevronRight size={16} />
+    </button>
   </div>
 {/if}
 
