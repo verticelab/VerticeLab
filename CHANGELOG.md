@@ -2,6 +2,18 @@
 
 ## Não lançado
 
+## v4.26.0 — 02/01/2027
+
+Configurações em cards: grade agrupada por intenção, cada opção abre
+sozinha com voltar, sem lista vertical nem painel cortado no celular.
+
+- **Configurações opção por opção:** a tela abre como grade de cards
+  (Conta, Aparência, Apps, IA, Hosts e rede, Segurança, Notificações,
+  Sistema, Zona de perigo) com ícone, título e descrição; tocar num card
+  abre só aquela opção, com botão voltar. Endereço próprio por opção
+  (#/sistema/configuracoes e #/sistema/configuracoes/<secao>), voltar do
+  navegador funciona.
+
 ## v4.25.0 — 02/01/2027
 
 Demo pública com reset a cada 3 dias e inscrição em atualizações, e
