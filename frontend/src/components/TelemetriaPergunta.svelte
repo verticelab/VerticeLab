@@ -69,6 +69,7 @@
     background: var(--vl-surface, Canvas); color: var(--vl-text, CanvasText);
     box-shadow: 0 8px 32px rgba(0,0,0,.35);
   }
+  @media (max-width: 768px) { .telemetria.flutuante { bottom: 84px; } }
   .pergunta { margin: 0; }
   .acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .acoes button { min-height: 40px; }
