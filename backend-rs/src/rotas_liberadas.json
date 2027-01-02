@@ -3,51 +3,7 @@
   "liberadas": [
     [
       "GET",
-      "/api/apps/{}/gitops"
-    ],
-    [
-      "DELETE",
-      "/api/credentials/{}"
-    ],
-    [
-      "DELETE",
-      "/api/groups/{}"
-    ],
-    [
-      "DELETE",
-      "/api/hosts/{}"
-    ],
-    [
-      "DELETE",
-      "/api/import/key"
-    ],
-    [
-      "DELETE",
-      "/api/shortcuts/{}"
-    ],
-    [
-      "DELETE",
-      "/api/tailscale/key"
-    ],
-    [
-      "DELETE",
-      "/api/wallpapers/{}"
-    ],
-    [
-      "DELETE",
-      "/api/widgets/{}"
-    ],
-    [
-      "DELETE",
-      "/dav/{}"
-    ],
-    [
-      "DELETE",
-      "/dav/{}/{*}"
-    ],
-    [
-      "DELETE",
-      "/dav/{}/{}"
+      "/.well-known/verticelab"
     ],
     [
       "GET",
@@ -55,43 +11,71 @@
     ],
     [
       "GET",
-      "/api/auth/me"
+      "/api/ai/connections"
+    ],
+    [
+      "POST",
+      "/api/ai/connections"
+    ],
+    [
+      "DELETE",
+      "/api/ai/connections/{}"
+    ],
+    [
+      "PUT",
+      "/api/ai/connections/{}"
+    ],
+    [
+      "POST",
+      "/api/ai/connections/{}/check"
     ],
     [
       "GET",
-      "/api/ai/connections"
+      "/api/alerts"
+    ],
+    [
+      "POST",
+      "/api/alerts/delete"
     ],
     [
       "GET",
       "/api/alerts/history"
     ],
     [
+      "PUT",
+      "/api/alerts/mute"
+    ],
+    [
       "GET",
       "/api/alerts/settings"
     ],
     [
-      "GET",
-      "/api/app-backups/apps/{}/sizes"
+      "PUT",
+      "/api/alerts/settings"
     ],
     [
       "GET",
-      "/api/app-backups/status"
-    ],
-    [
-      "POST",
-      "/api/app-backups/apps/{}/run"
-    ],
-    [
-      "POST",
-      "/api/credentials/{}/reveal"
+      "/api/app-backups/apps/{}"
     ],
     [
       "POST",
       "/api/app-backups/apps/{}/restore"
     ],
     [
+      "POST",
+      "/api/app-backups/apps/{}/run"
+    ],
+    [
+      "GET",
+      "/api/app-backups/apps/{}/sizes"
+    ],
+    [
       "PUT",
       "/api/app-backups/settings"
+    ],
+    [
+      "GET",
+      "/api/app-backups/status"
     ],
     [
       "GET",
@@ -103,11 +87,23 @@
     ],
     [
       "GET",
+      "/api/apps/{}/compose"
+    ],
+    [
+      "GET",
       "/api/apps/{}/diagnosis"
     ],
     [
       "GET",
       "/api/apps/{}/diagnostico"
+    ],
+    [
+      "GET",
+      "/api/apps/{}/diff"
+    ],
+    [
+      "GET",
+      "/api/apps/{}/gitops"
     ],
     [
       "GET",
@@ -127,6 +123,66 @@
     ],
     [
       "GET",
+      "/api/apps/{}/versions"
+    ],
+    [
+      "POST",
+      "/api/auth/language"
+    ],
+    [
+      "POST",
+      "/api/auth/login"
+    ],
+    [
+      "POST",
+      "/api/auth/login/totp"
+    ],
+    [
+      "POST",
+      "/api/auth/logout"
+    ],
+    [
+      "GET",
+      "/api/auth/me"
+    ],
+    [
+      "POST",
+      "/api/auth/password"
+    ],
+    [
+      "POST",
+      "/api/auth/recover/confirm"
+    ],
+    [
+      "POST",
+      "/api/auth/recover/request"
+    ],
+    [
+      "GET",
+      "/api/auth/totp"
+    ],
+    [
+      "POST",
+      "/api/auth/totp/disable"
+    ],
+    [
+      "POST",
+      "/api/auth/totp/enable"
+    ],
+    [
+      "POST",
+      "/api/auth/totp/setup"
+    ],
+    [
+      "POST",
+      "/api/authelia/apply"
+    ],
+    [
+      "GET",
+      "/api/authelia/plan"
+    ],
+    [
+      "GET",
       "/api/backups"
     ],
     [
@@ -135,11 +191,23 @@
     ],
     [
       "GET",
+      "/api/catalog/suggestions"
+    ],
+    [
+      "GET",
       "/api/catalog/{}"
     ],
     [
       "GET",
+      "/api/cloudflare"
+    ],
+    [
+      "GET",
       "/api/containers"
+    ],
+    [
+      "POST",
+      "/api/containers/{}/action"
     ],
     [
       "GET",
@@ -152,6 +220,18 @@
     [
       "GET",
       "/api/credentials"
+    ],
+    [
+      "DELETE",
+      "/api/credentials/{}"
+    ],
+    [
+      "PUT",
+      "/api/credentials/{}"
+    ],
+    [
+      "POST",
+      "/api/credentials/{}/reveal"
     ],
     [
       "GET",
@@ -174,12 +254,24 @@
       "/api/env/history/compare"
     ],
     [
+      "POST",
+      "/api/env/history/{}"
+    ],
+    [
+      "PUT",
+      "/api/env/{}"
+    ],
+    [
       "GET",
       "/api/files"
     ],
     [
       "GET",
       "/api/files/content"
+    ],
+    [
+      "GET",
+      "/api/files/download"
     ],
     [
       "GET",
@@ -198,228 +290,12 @@
       "/api/groups"
     ],
     [
-      "GET",
-      "/api/home-layout"
+      "POST",
+      "/api/groups"
     ],
     [
       "DELETE",
-      "/api/home-integrations/{}"
-    ],
-    [
-      "GET",
-      "/api/home-integrations"
-    ],
-    [
-      "POST",
-      "/api/home-integrations/{}/test"
-    ],
-    [
-      "PUT",
-      "/api/home-integrations/{}"
-    ],
-    [
-      "GET",
-      "/api/host/arquivos-orfaos"
-    ],
-    [
-      "GET",
-      "/api/host/cleanup"
-    ],
-    [
-      "GET",
-      "/api/host/logs-tamanho"
-    ],
-    [
-      "GET",
-      "/api/host/release-notes"
-    ],
-    [
-      "GET",
-      "/api/host/services"
-    ],
-    [
-      "GET",
-      "/api/host/storage"
-    ],
-    [
-      "GET",
-      "/api/host/tuning"
-    ],
-    [
-      "GET",
-      "/api/host/volumes"
-    ],
-    [
-      "GET",
-      "/api/host/conferencias"
-    ],
-    [
-      "GET",
-      "/api/hosts"
-    ],
-    [
-      "GET",
-      "/api/import/key"
-    ],
-    [
-      "GET",
-      "/api/metrics"
-    ],
-    [
-      "GET",
-      "/api/metrics/apps"
-    ],
-    [
-      "GET",
-      "/api/metrics/apps/{}"
-    ],
-    [
-      "GET",
-      "/api/network"
-    ],
-    [
-      "GET",
-      "/api/network/diagram"
-    ],
-    [
-      "GET",
-      "/api/notifications/channels"
-    ],
-    [
-      "GET",
-      "/api/notifications/push/key"
-    ],
-    [
-      "GET",
-      "/api/routes"
-    ],
-    [
-      "GET",
-      "/api/settings/network"
-    ],
-    [
-      "GET",
-      "/api/setup/access"
-    ],
-    [
-      "GET",
-      "/api/setup/public-address"
-    ],
-    [
-      "GET",
-      "/api/setup/status"
-    ],
-    [
-      "GET",
-      "/api/shortcuts"
-    ],
-    [
-      "GET",
-      "/api/system"
-    ],
-    [
-      "GET",
-      "/api/system/sensors"
-    ],
-    [
-      "GET",
-      "/api/tailscale/hosts"
-    ],
-    [
-      "GET",
-      "/api/tailscale/sessions"
-    ],
-    [
-      "GET",
-      "/api/todos"
-    ],
-    [
-      "GET",
-      "/api/wallpapers"
-    ],
-    [
-      "GET",
-      "/api/wallpapers/{}"
-    ],
-    [
-      "GET",
-      "/api/weather"
-    ],
-    [
-      "GET",
-      "/api/widgets"
-    ],
-    [
-      "GET",
-      "/api/widgets/places"
-    ],
-    [
-      "GET",
-      "/api/widgets/{}/calendar"
-    ],
-    [
-      "GET",
-      "/api/widgets/{}/feed"
-    ],
-    [
-      "GET",
-      "/api/widgets/{}/github"
-    ],
-    [
-      "GET",
-      "/api/widgets/{}/minecraft"
-    ],
-    [
-      "GET",
-      "/api/widgets/{}/rates"
-    ],
-    [
-      "GET",
-      "/api/widgets/{}/trello"
-    ],
-    [
-      "GET",
-      "/api/widgets/{}/uptime-kuma"
-    ],
-    [
-      "GET",
-      "/api/widgets/{}/vikunja"
-    ],
-    [
-      "GET",
-      "/api/widgets/{}/weather"
-    ],
-    [
-      "GET",
-      "/api/apps/{}/compose"
-    ],
-    [
-      "GET",
-      "/api/apps/{}/diff"
-    ],
-    [
-      "GET",
-      "/api/apps/{}/versions"
-    ],
-    [
-      "GET",
-      "/.well-known/verticelab"
-    ],
-    [
-      "GET",
-      "/api/app-backups/apps/{}"
-    ],
-    [
-      "GET",
-      "/api/catalog/suggestions"
-    ],
-    [
-      "GET",
-      "/api/cloudflare"
-    ],
-    [
-      "GET",
-      "/api/files/download"
+      "/api/groups/{}"
     ],
     [
       "GET",
@@ -427,11 +303,59 @@
     ],
     [
       "GET",
+      "/api/home-integrations"
+    ],
+    [
+      "DELETE",
+      "/api/home-integrations/{}"
+    ],
+    [
+      "PUT",
+      "/api/home-integrations/{}"
+    ],
+    [
+      "POST",
+      "/api/home-integrations/{}/test"
+    ],
+    [
+      "GET",
+      "/api/home-layout"
+    ],
+    [
+      "PUT",
+      "/api/home-layout"
+    ],
+    [
+      "GET",
+      "/api/host/arquivos-orfaos"
+    ],
+    [
+      "GET",
       "/api/host/certificados-portas"
     ],
     [
       "GET",
+      "/api/host/cleanup"
+    ],
+    [
+      "POST",
+      "/api/host/cleanup/run"
+    ],
+    [
+      "GET",
+      "/api/host/conferencias"
+    ],
+    [
+      "GET",
       "/api/host/docker"
+    ],
+    [
+      "POST",
+      "/api/host/docker/clean"
+    ],
+    [
+      "PUT",
+      "/api/host/hostname"
     ],
     [
       "GET",
@@ -439,223 +363,11 @@
     ],
     [
       "GET",
+      "/api/host/logs-tamanho"
+    ],
+    [
+      "GET",
       "/api/host/networks"
-    ],
-    [
-      "GET",
-      "/api/komodo/stacks"
-    ],
-    [
-      "GET",
-      "/api/setup/tunnel"
-    ],
-    [
-      "MKCOL",
-      "/dav/{}"
-    ],
-    [
-      "MKCOL",
-      "/dav/{}/{*}"
-    ],
-    [
-      "MKCOL",
-      "/dav/{}/{}"
-    ],
-    [
-      "POST",
-      "/api/env/history/{}"
-    ],
-    [
-      "POST",
-      "/api/groups"
-    ],
-    [
-      "POST",
-      "/api/hosts"
-    ],
-    [
-      "POST",
-      "/api/hosts/license/plan"
-    ],
-    [
-      "POST",
-      "/api/hosts/plan"
-    ],
-    [
-      "POST",
-      "/api/hosts/{}/agent/update"
-    ],
-    [
-      "POST",
-      "/api/notifications/push/subscribe"
-    ],
-    [
-      "POST",
-      "/api/notifications/test/{}"
-    ],
-    [
-      "POST",
-      "/api/setup/config"
-    ],
-    [
-      "POST",
-      "/api/setup/domain"
-    ],
-    [
-      "POST",
-      "/api/shortcuts"
-    ],
-    [
-      "POST",
-      "/api/tailscale/key/generate"
-    ],
-    [
-      "POST",
-      "/api/todos"
-    ],
-    [
-      "POST",
-      "/api/wallpapers"
-    ],
-    [
-      "POST",
-      "/api/widgets"
-    ],
-    [
-      "PUT",
-      "/api/alerts/mute"
-    ],
-    [
-      "PUT",
-      "/api/alerts/settings"
-    ],
-    [
-      "PUT",
-      "/api/credentials/{}"
-    ],
-    [
-      "PUT",
-      "/api/env/{}"
-    ],
-    [
-      "PUT",
-      "/api/home-layout"
-    ],
-    [
-      "PUT",
-      "/api/hosts/license"
-    ],
-    [
-      "PUT",
-      "/api/import/key"
-    ],
-    [
-      "PUT",
-      "/api/network/diagram"
-    ],
-    [
-      "PUT",
-      "/api/notifications/channels/{}"
-    ],
-    [
-      "PUT",
-      "/api/tailscale/hosts/{}/ssh"
-    ],
-    [
-      "PUT",
-      "/api/tailscale/key"
-    ],
-    [
-      "PUT",
-      "/api/widgets/order"
-    ],
-    [
-      "PUT",
-      "/api/widgets/{}/height"
-    ],
-    [
-      "PUT",
-      "/api/widgets/{}/note"
-    ],
-    [
-      "PUT",
-      "/api/widgets/{}/place"
-    ],
-    [
-      "PUT",
-      "/api/widgets/{}/span"
-    ],
-    [
-      "PUT",
-      "/api/widgets/{}/tasks"
-    ],
-    [
-      "PUT",
-      "/dav/{}"
-    ],
-    [
-      "PUT",
-      "/dav/{}/{*}"
-    ],
-    [
-      "PUT",
-      "/dav/{}/{}"
-    ],
-    [
-      "POST",
-      "/api/ai/connections"
-    ],
-    [
-      "PUT",
-      "/api/ai/connections/{}"
-    ],
-    [
-      "DELETE",
-      "/api/ai/connections/{}"
-    ],
-    [
-      "POST",
-      "/api/ai/connections/{}/check"
-    ],
-    [
-      "GET",
-      "/dav/{}"
-    ],
-    [
-      "HEAD",
-      "/dav/{}"
-    ],
-    [
-      "OPTIONS",
-      "/dav/{}"
-    ],
-    [
-      "PROPFIND",
-      "/dav/{}"
-    ],
-    [
-      "GET",
-      "/dav/{}/{*}"
-    ],
-    [
-      "HEAD",
-      "/dav/{}/{*}"
-    ],
-    [
-      "OPTIONS",
-      "/dav/{}/{*}"
-    ],
-    [
-      "PROPFIND",
-      "/dav/{}/{*}"
-    ],
-    [
-      "POST",
-      "/api/host/cleanup/run"
-    ],
-    [
-      "POST",
-      "/api/host/docker/clean"
     ],
     [
       "POST",
@@ -666,8 +378,28 @@
       "/api/host/power"
     ],
     [
+      "GET",
+      "/api/host/release-notes"
+    ],
+    [
+      "GET",
+      "/api/host/services"
+    ],
+    [
       "POST",
       "/api/host/services/restart"
+    ],
+    [
+      "GET",
+      "/api/host/storage"
+    ],
+    [
+      "PUT",
+      "/api/host/timezone"
+    ],
+    [
+      "GET",
+      "/api/host/tuning"
     ],
     [
       "POST",
@@ -690,6 +422,10 @@
       "/api/host/union/unmount"
     ],
     [
+      "PUT",
+      "/api/host/updates/automatic"
+    ],
+    [
       "POST",
       "/api/host/updates/check"
     ],
@@ -698,31 +434,115 @@
       "/api/host/updates/install"
     ],
     [
-      "PUT",
-      "/api/host/hostname"
-    ],
-    [
-      "PUT",
-      "/api/host/timezone"
-    ],
-    [
-      "PUT",
-      "/api/host/updates/automatic"
+      "GET",
+      "/api/host/volumes"
     ],
     [
       "GET",
-      "/api/alerts"
+      "/api/hosts"
     ],
     [
       "POST",
-      "/api/alerts/delete"
+      "/api/hosts"
+    ],
+    [
+      "PUT",
+      "/api/hosts/license"
     ],
     [
       "POST",
-      "/api/containers/{}/action"
+      "/api/hosts/license/plan"
+    ],
+    [
+      "POST",
+      "/api/hosts/plan"
+    ],
+    [
+      "DELETE",
+      "/api/hosts/{}"
+    ],
+    [
+      "POST",
+      "/api/hosts/{}/agent/update"
+    ],
+    [
+      "DELETE",
+      "/api/import/key"
     ],
     [
       "GET",
+      "/api/import/key"
+    ],
+    [
+      "PUT",
+      "/api/import/key"
+    ],
+    [
+      "GET",
+      "/api/komodo/stacks"
+    ],
+    [
+      "GET",
+      "/api/komodo/status"
+    ],
+    [
+      "GET",
+      "/api/metrics"
+    ],
+    [
+      "GET",
+      "/api/metrics/apps"
+    ],
+    [
+      "GET",
+      "/api/metrics/apps/{}"
+    ],
+    [
+      "GET",
+      "/api/network"
+    ],
+    [
+      "GET",
+      "/api/network/diagram"
+    ],
+    [
+      "PUT",
+      "/api/network/diagram"
+    ],
+    [
+      "GET",
+      "/api/notifications/channels"
+    ],
+    [
+      "PUT",
+      "/api/notifications/channels/{}"
+    ],
+    [
+      "GET",
+      "/api/notifications/push/key"
+    ],
+    [
+      "POST",
+      "/api/notifications/push/subscribe"
+    ],
+    [
+      "POST",
+      "/api/notifications/test/{}"
+    ],
+    [
+      "POST",
+      "/api/publish"
+    ],
+    [
+      "GET",
+      "/api/routes"
+    ],
+    [
+      "GET",
+      "/api/servidores"
+    ],
+    [
+      "POST",
       "/api/servidores"
     ],
     [
@@ -734,19 +554,89 @@
       "/api/servidores/resumo"
     ],
     [
+      "DELETE",
+      "/api/servidores/{}"
+    ],
+    [
       "GET",
-      "/api/komodo/status"
+      "/api/settings/network"
+    ],
+    [
+      "GET",
+      "/api/setup/access"
     ],
     [
       "POST",
-      "/api/servidores"
+      "/api/setup/config"
+    ],
+    [
+      "POST",
+      "/api/setup/domain"
+    ],
+    [
+      "GET",
+      "/api/setup/public-address"
+    ],
+    [
+      "GET",
+      "/api/setup/status"
+    ],
+    [
+      "GET",
+      "/api/setup/tunnel"
+    ],
+    [
+      "GET",
+      "/api/shortcuts"
+    ],
+    [
+      "POST",
+      "/api/shortcuts"
     ],
     [
       "DELETE",
-      "/api/servidores/{}"
-    ]
-  ],
-  "pendentes": [
+      "/api/shortcuts/{}"
+    ],
+    [
+      "GET",
+      "/api/system"
+    ],
+    [
+      "GET",
+      "/api/system/sensors"
+    ],
+    [
+      "GET",
+      "/api/tailscale/hosts"
+    ],
+    [
+      "PUT",
+      "/api/tailscale/hosts/{}/ssh"
+    ],
+    [
+      "DELETE",
+      "/api/tailscale/key"
+    ],
+    [
+      "PUT",
+      "/api/tailscale/key"
+    ],
+    [
+      "POST",
+      "/api/tailscale/key/generate"
+    ],
+    [
+      "GET",
+      "/api/tailscale/sessions"
+    ],
+    [
+      "GET",
+      "/api/todos"
+    ],
+    [
+      "POST",
+      "/api/todos"
+    ],
     [
       "GET",
       "/api/users"
@@ -761,61 +651,170 @@
     ],
     [
       "GET",
-      "/api/auth/totp"
+      "/api/wallpapers"
+    ],
+    [
+      "POST",
+      "/api/wallpapers"
+    ],
+    [
+      "DELETE",
+      "/api/wallpapers/{}"
     ],
     [
       "GET",
-      "/api/authelia/plan"
+      "/api/wallpapers/{}"
+    ],
+    [
+      "GET",
+      "/api/weather"
+    ],
+    [
+      "GET",
+      "/api/widgets"
     ],
     [
       "POST",
-      "/api/auth/language"
+      "/api/widgets"
     ],
     [
-      "POST",
-      "/api/auth/login"
+      "PUT",
+      "/api/widgets/order"
     ],
     [
-      "POST",
-      "/api/auth/login/totp"
+      "GET",
+      "/api/widgets/places"
     ],
     [
-      "POST",
-      "/api/auth/logout"
+      "DELETE",
+      "/api/widgets/{}"
     ],
     [
-      "POST",
-      "/api/auth/password"
+      "GET",
+      "/api/widgets/{}/calendar"
     ],
     [
-      "POST",
-      "/api/auth/recover/confirm"
+      "GET",
+      "/api/widgets/{}/feed"
     ],
     [
-      "POST",
-      "/api/auth/recover/request"
+      "GET",
+      "/api/widgets/{}/github"
     ],
     [
-      "POST",
-      "/api/auth/totp/disable"
+      "PUT",
+      "/api/widgets/{}/height"
     ],
     [
-      "POST",
-      "/api/auth/totp/enable"
+      "GET",
+      "/api/widgets/{}/minecraft"
     ],
     [
-      "POST",
-      "/api/auth/totp/setup"
+      "PUT",
+      "/api/widgets/{}/note"
     ],
     [
-      "POST",
-      "/api/authelia/apply"
+      "PUT",
+      "/api/widgets/{}/place"
     ],
     [
-      "POST",
-      "/api/publish"
+      "GET",
+      "/api/widgets/{}/rates"
+    ],
+    [
+      "PUT",
+      "/api/widgets/{}/span"
+    ],
+    [
+      "PUT",
+      "/api/widgets/{}/tasks"
+    ],
+    [
+      "GET",
+      "/api/widgets/{}/trello"
+    ],
+    [
+      "GET",
+      "/api/widgets/{}/uptime-kuma"
+    ],
+    [
+      "GET",
+      "/api/widgets/{}/vikunja"
+    ],
+    [
+      "GET",
+      "/api/widgets/{}/weather"
+    ],
+    [
+      "DELETE",
+      "/dav/{}"
+    ],
+    [
+      "GET",
+      "/dav/{}"
+    ],
+    [
+      "HEAD",
+      "/dav/{}"
+    ],
+    [
+      "MKCOL",
+      "/dav/{}"
+    ],
+    [
+      "OPTIONS",
+      "/dav/{}"
+    ],
+    [
+      "PROPFIND",
+      "/dav/{}"
+    ],
+    [
+      "PUT",
+      "/dav/{}"
+    ],
+    [
+      "DELETE",
+      "/dav/{}/{*}"
+    ],
+    [
+      "GET",
+      "/dav/{}/{*}"
+    ],
+    [
+      "HEAD",
+      "/dav/{}/{*}"
+    ],
+    [
+      "MKCOL",
+      "/dav/{}/{*}"
+    ],
+    [
+      "OPTIONS",
+      "/dav/{}/{*}"
+    ],
+    [
+      "PROPFIND",
+      "/dav/{}/{*}"
+    ],
+    [
+      "PUT",
+      "/dav/{}/{*}"
+    ],
+    [
+      "DELETE",
+      "/dav/{}/{}"
+    ],
+    [
+      "MKCOL",
+      "/dav/{}/{}"
+    ],
+    [
+      "PUT",
+      "/dav/{}/{}"
     ]
   ],
+  "pendentes": [],
   "soNoRust": [
     [
       "GET",
