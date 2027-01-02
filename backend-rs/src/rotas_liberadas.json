@@ -299,6 +299,14 @@
     [
       "PUT",
       "/api/telemetria"
+    ],
+    [
+      "GET",
+      "/api/appearance"
+    ],
+    [
+      "PUT",
+      "/api/appearance"
     ]
   ],
   "pendentes": [
@@ -428,14 +436,6 @@
     [
       "GET",
       "/ws/tailscale-terminal/{}"
-    ],
-    [
-      "GET",
-      "/api/appearance"
-    ],
-    [
-      "PUT",
-      "/api/appearance"
     ]
   ],
   "sonda": [
