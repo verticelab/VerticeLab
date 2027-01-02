@@ -96,7 +96,6 @@ mod validacao;
 mod uptime_kuma;
 mod vikunja;
 mod estatico;
-mod proxy;
 mod rota_liberada;
 mod corpo_json;
 mod rates;
@@ -194,7 +193,6 @@ use tokio::sync::Mutex;
 #[derive(Clone)]
 struct AppState {
     widgets: Arc<home_widgets::Store>,
-    upstream: proxy::Upstream,
     sampler: Arc<Mutex<system::Sampler>>,
     amostrador: Arc<std::sync::Mutex<metricas::Amostrador>>,
     auth: Arc<Auth>,
@@ -279,7 +277,6 @@ async fn main() {
     };
     let state = AppState {
         widgets: Arc::new(home_widgets::Store::new(PathBuf::from(data_dir.clone()).join("home-widgets.json"))),
-        upstream: proxy::Upstream::new(&env_or("VERTICELAB_PY_UPSTREAM", "http://127.0.0.1:8000")),
         sampler: Arc::new(Mutex::new(system::Sampler::new())),
         amostrador: Arc::new(std::sync::Mutex::new(metricas::Amostrador::new(
             PathBuf::from(env_or("HOST_PROC", "/proc")),
@@ -485,9 +482,6 @@ async fn main() {
         .route("/api/hosts/:id", delete(hosts::remove))
         .route("/api/hosts/:id/agent/update", post(hosts::update_agent))
         .route("/ws/tailscale-terminal/:id", get(tailscale_terminal::ws_terminal))
-        .route("/ws/terminal/:name", get(ws_terminal))
-        // Tudo o que o Rust não atende segue para o Python (ainda existente). Auth das rotas repassadas é do Python.
-        .fallback(proxy_fallback)
         .layer(middleware::from_fn(rota_liberada::responde_corpo_recusado))
         .layer(middleware::from_fn_with_state(state.clone(), require_session))
         .layer(middleware::from_fn_with_state(state.clone(), rota_liberada::filtra))
@@ -2477,25 +2471,6 @@ async fn host_release_notes(State(st): State<AppState>) -> Response {
 }
 
 /// [R12] O front compilado sai daqui; o que não é do front segue para o Python.
-async fn proxy_fallback(State(st): State<AppState>, req: Request) -> Response {
-    let dist = PathBuf::from(env_or("FRONTEND_DIST_DIR", "/app/frontend-dist"));
-    let caminho = req.uri().path().trim_start_matches('/').to_string();
-    if let Some(resp) = estatico::resposta(&dist, req.method(), &caminho) {
-        return resp;
-    }
-    proxy::forward(&st.upstream, req).await
-}
-
-async fn ws_terminal(
-    State(st): State<AppState>,
-    Path(name): Path<String>,
-    uri: axum::http::Uri,
-    headers: HeaderMap,
-    ws: axum::extract::ws::WebSocketUpgrade,
-) -> Response {
-    let pq = uri.path_and_query().map(|p| p.as_str().to_string()).unwrap_or_else(|| format!("/ws/terminal/{name}"));
-    proxy::ws_forward(&st.upstream, ws, &pq, &headers).await
-}
 
 // ---------- [R10] leitura de backups ----------
 
