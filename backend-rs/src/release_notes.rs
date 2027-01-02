@@ -293,6 +293,6 @@ mod tests {
 
     #[test]
     fn versao_vem_do_app_version() {
-        assert_eq!(app_version(), "4.25.0");
+        assert_eq!(app_version(), "4.26.0");
     }
 }

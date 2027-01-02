@@ -11,7 +11,7 @@
 
 **Project site:** https://www.hadestech.com.br/verticelab · open source product of [HadesTech](https://www.hadestech.com.br)
 
-**Current version:** [v4.25.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.25.0)
+**Current version:** [v4.26.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.26.0)
 
 A homelab platform inspired by **Cosmos OS / HexCasa**, but **fully GitOps-driven**: every app you install becomes a `docker-compose.yml` committed to your Git repository, reviewed, versioned and rebuilt whenever you need.
 
@@ -49,9 +49,15 @@ the same page). Details in [demo/README.md](demo/README.md).
 - **Languages and mobile:** Portuguese (Brazil), English and Spanish in the panel, an installable PWA, and a Flutter mobile app for alerts, containers, logs and the store.
 - **Rust backend, growing in parity:** alert evaluation and host reading are being ported to Rust with fixture-based parity tests against the Python backend; the Python backend remains the default until the Rust loop is proven live.
 
+## What's new in 4.26.0
+
+Settings as cards: a grid grouped by intent, each option opens on its own
+with a back button — no long vertical list, no cut-off panel on the phone.
+Each option has its own address (#/sistema/configuracoes/<section>).
+
 ## What's new in 4.25.0
 
-Current version: [v4.25.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.25.0). Full notes are in the [CHANGELOG](CHANGELOG.md) and in the [v4.25.0 release](https://github.com/verticelab/VerticeLab/releases/tag/v4.25.0).
+Current version: [v4.26.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.26.0). Full notes are in the [CHANGELOG](CHANGELOG.md) and in the [v4.25.0 release](https://github.com/verticelab/VerticeLab/releases/tag/v4.25.0).
 
 - **Public demo, reset every 3 days:** the demo at demo.hadestech.com.br (demo/demo1234) returns to its initial state every 72h, with an update signup page at `/inscricao` (PT/EN/ES, consent and unsubscribe on the same page). Owner-only reading at `/demo-admin` with an environment token.
 - **Anonymous usage statistics (opt-in):** a short, discreet question during setup/first access, details collapsed under "what is sent". Only if you accept does it send, once a day, a random install ID, version, system and architecture — no app names, hostname, domain or personal data, and the server does not store your IP. Declining means nothing is ever sent; turn it off anytime in Settings → General. See [Anonymous usage statistics (opt-in)](#anonymous-usage-statistics-opt-in).
