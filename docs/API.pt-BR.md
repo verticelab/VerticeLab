@@ -479,6 +479,13 @@ Versão em inglês: [API.en.md](API.en.md).
 | POST | `/api/tailscale/key/generate` | Generate panel SSH key / Gerar chave SSH do painel | Rust (paridade provada) |
 | GET | `/api/tailscale/sessions` | Terminal sessions / Sessões do terminal | Rust (paridade provada) |
 
+## anonymous opt-in telemetry / telemetria anônima opt-in
+
+| Método | Rota | Resumo | Backend hoje |
+|---|---|---|---|
+| GET | `/api/telemetria` | Anonymous opt-in telemetry state / Estado da telemetria anônima opt-in | Rust (paridade provada) |
+| PUT | `/api/telemetria` | Decide anonymous opt-in telemetry / Decidir a telemetria anônima opt-in | Rust (paridade provada) |
+
 ## to-do items / tarefas
 
 | Método | Rota | Resumo | Backend hoje |

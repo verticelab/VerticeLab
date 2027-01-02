@@ -13693,6 +13693,79 @@
         "x-verticelab-backend": "liberadas"
       }
     },
+    "/api/telemetria": {
+      "get": {
+        "description": "**English:** Reads anonymous opt-in telemetry. Backend today: Rust (parity proven).\n\n**Português:** Lê telemetria anônima opt-in. Backend hoje: Rust (paridade provada).\n\nReads whether anonymous usage statistics are on, off or undecided, and the exact fields that would be sent (random install ID, version, OS, architecture). Nothing is sent without acceptance. Admin only, the ID is never returned. / Lê se as estatísticas anônimas de uso estão ligadas, desligadas ou sem decisão, e os campos exatos que seriam enviados (ID aleatório da instalação, versão, sistema, arquitetura). Nada é enviado sem aceite. Só administrador, o ID nunca é devolvido.",
+        "responses": {
+          "200": {
+            "description": "Telemetry state / Estado da telemetria"
+          },
+          "401": {
+            "description": "Not signed in / Sem sessão"
+          },
+          "403": {
+            "description": "Admin only, or password change required / Só administrador, ou troca de senha pendente"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Anonymous opt-in telemetry state / Estado da telemetria anônima opt-in",
+        "tags": [
+          "telemetria"
+        ],
+        "x-verticelab-backend": "liberadas"
+      },
+      "put": {
+        "description": "**English:** Replaces or updates anonymous opt-in telemetry. Backend today: Rust (parity proven).\n\n**Português:** Substitui ou atualiza telemetria anônima opt-in. Backend hoje: Rust (paridade provada).\n\nAccepts (acao=aceitar), declines or turns off (acao=recusar, deletes the install ID) or snoozes the question for 60 days (acao=adiar). Admin only. / Aceita (acao=aceitar), recusa ou desliga (acao=recusar, apaga o ID da instalação) ou adia a pergunta por 60 dias (acao=adiar). Só administrador.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "acao": {
+                    "enum": [
+                      "aceitar",
+                      "recusar",
+                      "adiar"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "acao"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Telemetry state / Estado da telemetria"
+          },
+          "401": {
+            "description": "Not signed in / Sem sessão"
+          },
+          "403": {
+            "description": "Admin only, or password change required / Só administrador, ou troca de senha pendente"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Decide anonymous opt-in telemetry / Decidir a telemetria anônima opt-in",
+        "tags": [
+          "telemetria"
+        ],
+        "x-verticelab-backend": "liberadas"
+      }
+    },
     "/api/todos": {
       "get": {
         "description": "**English:** Reads to-do items. Backend today: Rust (parity proven).\n\n**Português:** Lê tarefas. Backend hoje: Rust (paridade provada).",
@@ -15981,6 +16054,10 @@
     {
       "description": "Tailscale host terminal / terminal de hosts Tailscale",
       "name": "tailscale"
+    },
+    {
+      "description": "anonymous opt-in telemetry / telemetria anônima opt-in",
+      "name": "telemetria"
     },
     {
       "description": "to-do items / tarefas",

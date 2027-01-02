@@ -11,6 +11,7 @@
   import VersionTag from './VersionTag.svelte';
   import BrandMark from './BrandMark.svelte';
   import Loading from './Loading.svelte';
+  import TelemetriaPergunta from './TelemetriaPergunta.svelte';
 
   export let user = null;
   export let status = { steps: {} };
@@ -420,6 +421,7 @@
       </div>
       {:else}
       <p class="muted">{$t('wiz.finish.save')}</p>
+      <TelemetriaPergunta />
       <fieldset class="optional">
         <legend>{$t('su.optionalTools')}</legend>
         <p class="muted">{$t('su.optionalHelp')}</p>

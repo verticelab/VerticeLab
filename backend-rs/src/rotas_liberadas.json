@@ -291,6 +291,14 @@
     [
       "POST",
       "/api/home-integrations/{}/test"
+    ],
+    [
+      "GET",
+      "/api/telemetria"
+    ],
+    [
+      "PUT",
+      "/api/telemetria"
     ]
   ],
   "pendentes": [

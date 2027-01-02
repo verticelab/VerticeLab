@@ -479,6 +479,13 @@ Portuguese version: [API.pt-BR.md](API.pt-BR.md).
 | POST | `/api/tailscale/key/generate` | Generate panel SSH key / Gerar chave SSH do painel | Rust (parity proven) |
 | GET | `/api/tailscale/sessions` | Terminal sessions / Sessões do terminal | Rust (parity proven) |
 
+## anonymous opt-in telemetry / telemetria anônima opt-in
+
+| Method | Route | Summary | Backend today |
+|---|---|---|---|
+| GET | `/api/telemetria` | Anonymous opt-in telemetry state / Estado da telemetria anônima opt-in | Rust (parity proven) |
+| PUT | `/api/telemetria` | Decide anonymous opt-in telemetry / Decidir a telemetria anônima opt-in | Rust (parity proven) |
+
 ## to-do items / tarefas
 
 | Method | Route | Summary | Backend today |
