@@ -13,9 +13,6 @@ services:
       verticelab-internal:
         aliases:
           - verticelab-ntfy-falso
-  verticelab-ui:
-    environment:
-      VERTICELAB_TELEGRAM_API: http://verticelab-ntfy-falso:8080
   verticelab-rust:
     environment:
       VERTICELAB_TELEGRAM_API: http://verticelab-ntfy-falso:8080

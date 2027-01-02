@@ -7,12 +7,12 @@ RUN npm run build
 
 FROM rust:1-slim-bookworm AS backend
 WORKDIR /src
-# As regras de acesso vêm de app/access_rules.json (include_str! em backend-rs/src/access.rs).
-COPY app/access_rules.json /app/access_rules.json
-# A versão vem de app/version.py (include_str! em backend-rs/src/release_notes.rs).
-COPY app/version.py /app/version.py
+# As regras de acesso vêm de backend-rs/data/access_rules.json (include_str! em backend-rs/src/access.rs).
+COPY backend-rs/data/access_rules.json /app/access_rules.json
+# A versão vem de backend-rs/data/version.py (include_str! em backend-rs/src/release_notes.rs).
+COPY backend-rs/data/version.py /app/version.py
 # Ajustes locais do catálogo (include_str! em backend-rs/src/catalog.rs).
-COPY app/data/catalogo-local.json /app/data/catalogo-local.json
+COPY backend-rs/data/catalogo-local.json /app/data/catalogo-local.json
 COPY backend-rs/Cargo.toml backend-rs/Cargo.lock ./
 RUN mkdir src && echo "fn main() {}" > src/main.rs && cargo build --release --locked && rm -rf src
 COPY backend-rs/src ./src
@@ -25,6 +25,6 @@ COPY --from=backend /src/target/release/verticelab /usr/local/bin/verticelab
 COPY --from=frontend /ui/dist ./static
 # [R12] O Rust serve o front daqui (FRONTEND_DIST_DIR), igual ao Python.
 COPY --from=frontend /ui/dist ./frontend-dist
-COPY app/data ./data
+COPY backend-rs/data ./data
 EXPOSE 8000
 CMD ["verticelab"]

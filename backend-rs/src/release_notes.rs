@@ -17,9 +17,9 @@ fn now() -> f64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0)
 }
 
-/// Versão do VerticeLab, lida de app/version.py (a mesma fonte do Python).
+/// Versão do VerticeLab, lida de backend-rs/data/version.py.
 pub fn app_version() -> String {
-    include_str!("../../app/version.py")
+    include_str!("../data/version.py")
         .lines()
         .find_map(|l| l.strip_prefix("VERSION = \"").and_then(|r| r.strip_suffix('"')))
         .unwrap_or("0.0.0")

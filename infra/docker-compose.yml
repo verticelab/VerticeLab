@@ -1,7 +1,7 @@
 # Nome fixo: o backend sobe as dependências com o mesmo projeto (ver setup_deps).
 name: verticelab
 
-# Base (sem profile): verticelab-postgres e verticelab-ui, subidos pelo install.sh.
+# Base (sem profile): verticelab-postgres e verticelab-rust, subidos pelo install.sh.
 # Profile "deps": Traefik, Cloudflare, Komodo e Kopia, subidos pelo assistente
 # de primeiro uso, depois que o domínio e o token estiverem salvos no Postgres.
 networks:
@@ -154,89 +154,8 @@ services:
       - "traefik.http.routers.kopia.tls.certresolver=${TRAEFIK_CERTRESOLVER:-le}"
       - "traefik.http.services.kopia.loadbalancer.server.port=51515"
 
-  verticelab-ui:
-    build:
-      # Contexto na raiz: o Dockerfile compila frontend/ e copia app/.
-      context: ..
-      dockerfile: app/Dockerfile
-      args:
-        VERTICELAB_COMMIT: ${VERTICELAB_COMMIT:-}
-    container_name: verticelab-ui
-    restart: unless-stopped
-    networks:
-      - proxy
-      - verticelab-internal
-    depends_on:
-      verticelab-postgres:
-        condition: service_healthy
-    # Porta da rede local: sem Traefik ainda, é por aqui que o assistente é aberto.
-    ports:
-      - "8000:8000"
-    environment:
-      # Mesmo caminho do host: o backend roda docker compose com este arquivo.
-      VERTICELAB_HOST_INFRA: ${VERTICELAB_HOST_INFRA}
-      # 1 quando a instalação é um clone do Git (gravado pelo install.sh).
-      VERTICELAB_CLONE: ${VERTICELAB_CLONE:-}
-      DOMAIN: ${DOMAIN:-}
-      VERTICELAB_DATABASE_URL: postgresql://verticelab:${VERTICELAB_PG_PASSWORD}@verticelab-postgres:5432/verticelab
-      GIT_REPO_URL: ${GIT_REPO_URL}
-      GIT_BRANCH: ${GIT_BRANCH}
-      GIT_USER_NAME: ${GIT_USER_NAME}
-      GIT_USER_EMAIL: ${GIT_USER_EMAIL}
-      GITHUB_TOKEN: ${GITHUB_TOKEN}
-      HOST_PROC: /host/proc
-      KOMODO_API_URL: ${KOMODO_API_URL:-http://verticelab-komodo-core:9120}
-      KOMODO_API_KEY: ${KOMODO_API_KEY:-}
-      KOMODO_API_SECRET: ${KOMODO_API_SECRET:-}
-      KOMODO_SYNC_NAME: ${KOMODO_SYNC_NAME:-}
-      # Quem grava as métricas no history.db: vazio/python (padrão) ou rust.
-      # Com rust, o profile rust precisa estar no ar. [R3]
-      VERTICELAB_AMOSTRADOR_METRICAS: ${VERTICELAB_AMOSTRADOR_METRICAS:-}
-      # Só o CI liga (paridade): com ele, o amostrador de métricas é o Rust.
-      VERTICELAB_PARIDADE: ${VERTICELAB_PARIDADE:-}
-      DNS_API_URL: ${DNS_API_URL:-}
-      DNS_TYPE: ${DNS_TYPE:-}
-      # Login único (SSO): o plano/aplicação do Authelia grava só em
-      # /srv/stacks/authelia/authelia (o volume que o app authelia monta em
-      # /etc/authelia) e os segredos que faltam no infra/.env. Ligar o SSO do
-      # painel continua sendo VERTICELAB_SSO=1, passo separado da pessoa.
-      VL_AUTHELIA_APPLY: "1"
-      VL_AUTHELIA_DIR: /srv/stacks/authelia/authelia
-      # Usados na troca de senha do admin para entrar no Komodo na primeira sincronização.
-      KOMODO_INIT_ADMIN_USERNAME: ${KOMODO_INIT_ADMIN_USERNAME:-admin}
-      KOMODO_INIT_ADMIN_PASSWORD: ${KOMODO_INIT_ADMIN_PASSWORD:-}
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /proc:/host/proc:ro
-      - verticelab-data:/var/lib/verticelab
-      # infra/ no mesmo caminho do host (compose das dependências e .env).
-      # Gravável: a troca de senha do admin grava a KOMODO_API_KEY no .env e o kopia/htpasswd.
-      - ${VERTICELAB_HOST_INFRA}:${VERTICELAB_HOST_INFRA}
-      # Só a pasta do Authelia, não /srv/stacks inteiro: é onde o apply do SSO grava
-      # configuration.yml e users_database.yml (validação anti-traversal no código).
-      - /srv/stacks/authelia:/srv/stacks/authelia
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.vertice.rule=Host(`vertice.${DOMAIN}`)"
-      - "traefik.http.routers.vertice.entrypoints=${TRAEFIK_ENTRYPOINT:-web}"
-      - "traefik.http.routers.vertice.tls=${TRAEFIK_TLS:-false}"
-      - "traefik.http.routers.vertice.tls.certresolver=${TRAEFIK_CERTRESOLVER:-le}"
-      - "traefik.http.routers.vertice.service=vertice"
-      # Vazio por padrão. Com domínio e Authelia ligado, o VerticeLab põe authelia@docker aqui (passo 3).
-      - "traefik.http.routers.vertice.middlewares=${PANEL_MIDDLEWARES:-}"
-      # Em qualquer domínio, este caminho chega ao painel: é como ele confere se o endereço de um
-      # app leva a este servidor (ver app/app_address.py). Só devolve um identificador aleatório.
-      - "traefik.http.routers.vertice-endereco.rule=Path(`/.well-known/verticelab`)"
-      - "traefik.http.routers.vertice-endereco.priority=100000"
-      - "traefik.http.routers.vertice-endereco.entrypoints=${TRAEFIK_ENTRYPOINT:-web}"
-      - "traefik.http.routers.vertice-endereco.tls=${TRAEFIK_TLS:-false}"
-      - "traefik.http.routers.vertice-endereco.service=vertice"
-      - "traefik.http.services.vertice.loadbalancer.server.port=8000"
-
-  # Backend Rust na frente (passo 4 do plano). Sobe por padrão, sem profile. Porta 8100, não a 8000:
-  # o painel segue em 8000 até a prova de atualização e volta automática (CLAUDE.md, [R12]).
-  # Atende o que já portou e repassa o resto ao verticelab-ui (que segue existindo por trás).
-  # Python continua disponível como upstream e na porta 8000; sai de cena só na limpeza.
+  # Backend Rust (única implementação). Sobe por padrão, sem profile. Porta 8000:
+  # migração completa do Python.
   verticelab-rust:
     build:
       context: ..
@@ -247,14 +166,12 @@ services:
       - proxy
       - verticelab-internal
     depends_on:
-      verticelab-ui:
-        condition: service_started
-    # Porta diferente da do Python (8000), para os dois poderem subir lado a lado durante o teste.
+      verticelab-postgres:
+        condition: service_healthy
     ports:
-      - "8100:8000"
+      - "8000:8000"
     environment:
       VL_RUST_BIND: 0.0.0.0:8000
-      VERTICELAB_PY_UPSTREAM: http://verticelab-ui:8000
       VERTICELAB_DATA_DIR: /var/lib/verticelab
       VERTICELAB_AUTH_FILE: /var/lib/verticelab/auth.json
       # Credenciais dos widgets (Trello, GitHub, Vikunja) ficam no mesmo Postgres.
@@ -316,7 +233,19 @@ services:
       # configuration.yml e users_database.yml aqui (anti-traversal no código).
       - /srv/stacks/authelia:/srv/stacks/authelia
     labels:
-      - "traefik.enable=false"
+      - "traefik.enable=true"
+      - "traefik.http.routers.vertice.rule=Host(`vertice.${DOMAIN}`)"
+      - "traefik.http.routers.vertice.entrypoints=${TRAEFIK_ENTRYPOINT:-web}"
+      - "traefik.http.routers.vertice.tls=${TRAEFIK_TLS:-false}"
+      - "traefik.http.routers.vertice.tls.certresolver=${TRAEFIK_CERTRESOLVER:-le}"
+      - "traefik.http.routers.vertice.service=vertice"
+      - "traefik.http.routers.vertice.middlewares=${PANEL_MIDDLEWARES:-}"
+      - "traefik.http.routers.vertice-endereco.rule=Path(`/.well-known/verticelab`)"
+      - "traefik.http.routers.vertice-endereco.priority=100000"
+      - "traefik.http.routers.vertice-endereco.entrypoints=${TRAEFIK_ENTRYPOINT:-web}"
+      - "traefik.http.routers.vertice-endereco.tls=${TRAEFIK_TLS:-false}"
+      - "traefik.http.routers.vertice-endereco.service=vertice"
+      - "traefik.http.services.vertice.loadbalancer.server.port=8000"
 
 volumes:
   # Usuários e hashes de senha do VerticeLab (auth.json).

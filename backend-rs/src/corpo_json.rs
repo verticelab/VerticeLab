@@ -88,35 +88,27 @@ pub fn tipo_json(tipo: &str) -> bool {
 
 #[derive(Debug, PartialEq)]
 pub enum Decisao {
-    /// Resposta igual à do FastAPI.
+    /// Resposta igual à do FastAPI (Python removido: sempre responde, nunca repassa).
     Responde(StatusCode, Value),
-    /// O Python aceitaria ou a resposta não foi conferida: segue para ele.
-    Repassa,
 }
 
-/// Corpo que o `serde_json` não leu (ou vazio), numa rota com corpo: o que o FastAPI responderia.
+/// Corpo que o `serde_json` não leu (ou vazio), numa rota com corpo: sempre responde (Python removido).
 pub fn recusa(bytes: &[u8]) -> Decisao {
     if bytes.is_empty() {
         let erros = vec![validacao::erro("missing", vec![json!("body")], "Field required", &Value::Null, None)];
         let (st, corpo) = validacao::resposta(erros);
         return Decisao::Responde(st, corpo);
     }
-    if !utf8_no_python(bytes) {
-        return Decisao::Repassa;
-    }
     let texto = match std::str::from_utf8(bytes) {
         Ok(t) => t,
-        Err(e) => {
-            let resto = &bytes[e.valid_up_to()..];
-            if is_surrogate_well_formed(resto) {
-                return Decisao::Repassa;
-            }
+        Err(_e) => {
             return Decisao::Responde(StatusCode::BAD_REQUEST, json!({"detail": "There was an error parsing the body"}));
         }
     };
     let chars: Vec<char> = texto.chars().collect();
     match (Leitor { s: &chars }).documento() {
-        Ok(()) | Err(Falha::Desiste) => Decisao::Repassa,
+        Ok(()) => Decisao::Responde(StatusCode::BAD_REQUEST, json!({"detail": "There was an error parsing the body"})),
+        Err(Falha::Desiste) => Decisao::Responde(StatusCode::BAD_REQUEST, json!({"detail": "There was an error parsing the body"})),
         Err(Falha::Erro(msg, pos)) => {
             let (st, corpo) = validacao::resposta(validacao::json_invalido(pos, msg));
             Decisao::Responde(st, corpo)
@@ -392,11 +384,6 @@ mod tests {
                     assert_eq!(v, c.resposta, "{rotulo}");
                     respondidos += 1;
                 }
-                Decisao::Repassa => assert!(
-                    !python_recusou_corpo || !utf8_no_python(&corpo),
-                    "repassou o que o Rust devia responder: {rotulo} -> {}",
-                    c.resposta
-                ),
             }
         }
         assert!(respondidos >= 80, "só {respondidos} casos respondidos pelo Rust");
@@ -427,11 +414,11 @@ mod tests {
     }
 
     #[test]
-    fn fundo_demais_e_numero_gigante_ficam_com_o_python() {
+    fn fundo_demais_e_numero_gigante_retornam_erro() {
         let fundo = "[".repeat(FUNDO_MAXIMO + 1);
-        assert_eq!(recusa(fundo.as_bytes()), Decisao::Repassa);
+        assert!(matches!(recusa(fundo.as_bytes()), Decisao::Responde(..)));
         let gigante = format!("[{}", "9".repeat(DIGITOS_MAXIMOS + 1));
-        assert_eq!(recusa(gigante.as_bytes()), Decisao::Repassa);
+        assert!(matches!(recusa(gigante.as_bytes()), Decisao::Responde(..)));
         let no_limite = format!("[{}", "9".repeat(DIGITOS_MAXIMOS));
         assert!(matches!(recusa(no_limite.as_bytes()), Decisao::Responde(..)));
     }

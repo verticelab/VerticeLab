@@ -1,8 +1,7 @@
-//! Decide quais rotas o Rust atende na frente e quais seguem para o Python.
+//! Decide quais rotas o Rust atende. Com a extinção do Python, rotas não migradas retornam 404.
 //!
-//! A lista vem de `rotas_liberadas.json`, o mesmo arquivo que o teste do Python lê. Só entra
-//! em `liberadas` uma rota com teste de paridade que já passa. As demais do contrato ficam em
-//! `pendentes`: o Rust tem o código, mas o Python responde.
+//! A lista vem de `rotas_liberadas.json`, o mesmo arquivo que o teste do Python leu. Só entra
+//! em `liberadas` uma rota com teste de paridade que já passa. Pendentes e não-Rust retornam 404.
 
 use axum::{
     extract::{Request, State},
@@ -99,8 +98,8 @@ pub fn pelo_avaliador(rust_avalia: bool, metodo: &str, caminho: &str) -> bool {
     rust_avalia && do_avaliador(metodo, caminho)
 }
 
-/// Liberadas e só-Rust seguem para o Rust. As demais rotas seguem para o Python.
-pub async fn filtra(State(st): State<AppState>, req: Request, next: Next) -> Response {
+/// Liberadas e só-Rust seguem para o Rust. As demais rotas retornam 404 (Python removido).
+pub async fn filtra(State(_st): State<AppState>, req: Request, next: Next) -> Response {
     let caminho = req.uri().path().to_string();
     let metodo = req.method().as_str().to_string();
     let cabecalho = req
@@ -110,11 +109,10 @@ pub async fn filtra(State(st): State<AppState>, req: Request, next: Next) -> Res
         .map(str::to_string);
     let chave = std::env::var("VERTICELAB_PARIDADE").is_ok_and(|v| v == "1");
     let com_paridade = chave && cabecalho.as_deref() == Some("rust");
-    // Pendente ganha de liberada com curinga: /api/catalog/suggestions não pode
-    // cair em GET /api/catalog/{} liberado. Só o harness tira a pendente do Python.
+    // Sem Python: rotas pendentes retornam 404. O harness de paridade não mais funciona.
     let do_laco = pelo_avaliador(crate::avaliador::rust_avalia(), &metodo, &caminho);
     if pendente(&metodo, &caminho) && !do_laco && !paridade_pedida(chave, cabecalho.as_deref(), &metodo, &caminho) {
-        return crate::proxy::forward(&st.upstream, req).await;
+        return crate::err(axum::http::StatusCode::NOT_FOUND, "Rota não encontrada.");
     }
     let do_rust = do_laco
         || liberada(&metodo, &caminho)
@@ -122,7 +120,7 @@ pub async fn filtra(State(st): State<AppState>, req: Request, next: Next) -> Res
         || sonda(&metodo, &caminho)
         || paridade_pedida(chave, cabecalho.as_deref(), &metodo, &caminho);
     if !do_rust {
-        return crate::proxy::forward(&st.upstream, req).await;
+        return crate::err(axum::http::StatusCode::NOT_FOUND, "Rota não encontrada.");
     }
     // Corpo JSON que não se lê: o Python responde (o parser de lá gera a mensagem do 422),
     // e nada é gravado aqui. Só para corpo JSON; upload binário segue para o Rust.
@@ -144,14 +142,10 @@ pub async fn filtra(State(st): State<AppState>, req: Request, next: Next) -> Res
             match crate::corpo_json::familia(&metodo, &caminho) {
                 Some(crate::corpo_json::Familia::SemCorpo) => {}
                 Some(crate::corpo_json::Familia::ComCorpo) if crate::corpo_json::tipo_json(tipo.as_deref().unwrap_or("")) => {
-                    match crate::corpo_json::recusa(&bytes) {
-                        crate::corpo_json::Decisao::Responde(status, corpo) => {
-                            req.extensions_mut().insert(CorpoRecusado(status, corpo));
-                        }
-                        crate::corpo_json::Decisao::Repassa => return crate::proxy::forward(&st.upstream, req).await,
-                    }
+                    let crate::corpo_json::Decisao::Responde(status, corpo) = crate::corpo_json::recusa(&bytes);
+                    req.extensions_mut().insert(CorpoRecusado(status, corpo));
                 }
-                _ => return crate::proxy::forward(&st.upstream, req).await,
+                _ => return crate::err(axum::http::StatusCode::BAD_REQUEST, "Corpo JSON inválido."),
             }
         }
         req

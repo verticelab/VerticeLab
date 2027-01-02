@@ -4,7 +4,7 @@
 # A cadeia é: vl-proxy (põe o segredo e apaga Remote-User vindo de fora) e depois authelia@docker
 # (que então preenche Remote-User). Não trocar a ordem.
 services:
-  verticelab-ui:
+  verticelab-rust:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.verticelab-panel.rule=Host(`${DOMAIN}`)"

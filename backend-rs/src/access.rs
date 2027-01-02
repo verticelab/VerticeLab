@@ -1,14 +1,13 @@
-//! Quem pode chamar cada rota da API. Porta de app/access.py.
+//! Quem pode chamar cada rota da API. Fonte única: backend-rs/data/access_rules.json.
 //!
 //! Regra: administrador pode tudo; usuário comum, só o que está em `user_routes`.
-//! As regras vêm de app/access_rules.json, o mesmo arquivo que o Python lê, para as duas
-//! versões não divergirem enquanto convivem. O caminho é o da requisição (`uri`), nunca o Host.
+//! O caminho é o da requisição (`uri`), nunca o Host.
 
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-const RULES_JSON: &str = include_str!("../../app/access_rules.json");
+const RULES_JSON: &str = include_str!("../data/access_rules.json");
 
 #[derive(Deserialize)]
 struct Rules {
