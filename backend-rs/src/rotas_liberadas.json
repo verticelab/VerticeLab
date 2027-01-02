@@ -39,10 +39,6 @@
     ],
     [
       "DELETE",
-      "/api/users/{}"
-    ],
-    [
-      "DELETE",
       "/api/wallpapers/{}"
     ],
     [
@@ -148,10 +144,6 @@
     [
       "GET",
       "/api/auth/me"
-    ],
-    [
-      "GET",
-      "/api/auth/totp"
     ],
     [
       "GET",
@@ -411,10 +403,6 @@
     ],
     [
       "GET",
-      "/api/users"
-    ],
-    [
-      "GET",
       "/api/wallpapers"
     ],
     [
@@ -527,26 +515,6 @@
     ],
     [
       "POST",
-      "/api/auth/login"
-    ],
-    [
-      "POST",
-      "/api/auth/logout"
-    ],
-    [
-      "POST",
-      "/api/auth/password"
-    ],
-    [
-      "POST",
-      "/api/auth/recover/confirm"
-    ],
-    [
-      "POST",
-      "/api/auth/recover/request"
-    ],
-    [
-      "POST",
       "/api/authelia/apply"
     ],
     [
@@ -640,10 +608,6 @@
     [
       "POST",
       "/api/notifications/test/{}"
-    ],
-    [
-      "POST",
-      "/api/publish"
     ],
     [
       "POST",
@@ -788,6 +752,24 @@
     [
       "PUT",
       "/dav/{}/{}"
+    ]
+  ],
+  "pendentes": [
+    [
+      "POST",
+      "/api/publish"
+    ],
+    [
+      "DELETE",
+      "/api/users/{}"
+    ],
+    [
+      "GET",
+      "/api/auth/totp"
+    ],
+    [
+      "GET",
+      "/api/users"
     ],
     [
       "POST",
@@ -795,7 +777,27 @@
     ],
     [
       "POST",
+      "/api/auth/login"
+    ],
+    [
+      "POST",
       "/api/auth/login/totp"
+    ],
+    [
+      "POST",
+      "/api/auth/logout"
+    ],
+    [
+      "POST",
+      "/api/auth/password"
+    ],
+    [
+      "POST",
+      "/api/auth/recover/confirm"
+    ],
+    [
+      "POST",
+      "/api/auth/recover/request"
     ],
     [
       "POST",
@@ -814,7 +816,6 @@
       "/api/users"
     ]
   ],
-  "pendentes": [],
   "soNoRust": [
     [
       "GET",

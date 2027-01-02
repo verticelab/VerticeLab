@@ -1,0 +1,36 @@
+services:
+  python-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+    ports:
+      - "8000:8000"
+    environment:
+      DOMAIN: "homelab.local"
+      VERTICELAB_HOST_INFRA: "/app/infra"
+    volumes:
+      - ./app:/app/app:ro
+      - ./infra:/app/infra:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  rust-backend:
+    build:
+      context: ./backend-rs
+      dockerfile: Dockerfile
+    ports:
+      - "8100:8100"
+    environment:
+      DOMAIN: "homelab.local"
+      VERTICELAB_HOST_INFRA: "/app/infra"
+      RUST_LOG: "info"
+    volumes:
+      - ./infra:/app/infra:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8100/api/health"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
