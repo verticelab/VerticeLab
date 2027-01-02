@@ -7,8 +7,6 @@
 """
 from __future__ import annotations
 
-
-from __future__ import annotations
 import base64
 import contextlib
 import hashlib
@@ -23,6 +21,7 @@ from pathlib import Path
 from typing import Optional
 
 import bcrypt
+import scrypt
 import totp as _totp
 
 AUTH_FILE = Path(os.getenv("VERTICELAB_AUTH_FILE", "/var/lib/verticelab/auth.json"))
@@ -56,7 +55,7 @@ def authelia_scrypt_hash(password: str) -> str:
     """Hash no formato do Authelia (go-crypt), igual ao do Rust: scrypt ln=14,r=8,p=1, chave de 32 bytes,
     base64 sem preenchimento. A senha em texto nunca é guardada; só este hash vai para o auth.json."""
     salt = secrets.token_bytes(16)
-    digest = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=2**14, r=8, p=1, dklen=32)
+    digest = scrypt.hash(password.encode("utf-8"), salt, N=2**14, r=8, p=1, buflen=32)
     return f"$scrypt$ln=14,r=8,p=1${_b64_raw(salt)}${_b64_raw(digest)}"
 
 
@@ -69,9 +68,9 @@ def verify_authelia_hash(password: str, stored: str) -> bool:
         values = dict(item.split("=", 1) for item in params.split(","))
         salt = base64.b64decode(salt_b64 + "=" * (-len(salt_b64) % 4))
         expected = base64.b64decode(digest_b64 + "=" * (-len(digest_b64) % 4))
-        actual = hashlib.scrypt(
-            password.encode("utf-8"), salt=salt, n=2 ** int(values["ln"]),
-            r=int(values["r"]), p=int(values["p"]), dklen=len(expected),
+        actual = scrypt.hash(
+            password.encode("utf-8"), salt, N=2 ** int(values["ln"]),
+            r=int(values["r"]), p=int(values["p"]), buflen=len(expected),
         )
     except (ValueError, TypeError, KeyError):
         return False
@@ -86,14 +85,12 @@ def verify_password(password: str, stored: str) -> bool:
             return False
     elif stored.startswith("scrypt$"):
         try:
-            import hashlib
             _, n, r, p, salt_b64, digest_b64 = stored.split("$")
             salt = base64.b64decode(salt_b64)
             expected = base64.b64decode(digest_b64)
-            actual = hashlib.scrypt(
-                password.encode("utf-8"), salt=salt, n=int(n), r=int(r), p=int(p), dklen=len(expected)
+            actual = scrypt.hash(
+                password.encode("utf-8"), salt, N=int(n), r=int(r), p=int(p), buflen=len(expected)
             )
-            import hmac
             return hmac.compare_digest(actual, expected)
         except (ValueError, TypeError, AttributeError):
             return False
