@@ -1,12 +1,11 @@
 """Autenticação do VerticeLab.
 
-- Usuários ficam em AUTH_FILE com senha em scrypt (nunca em texto puro).
+- Usuários ficam em AUTH_FILE com senha em bcrypt (nunca em texto puro).
 - Sessões são tokens aleatórios enviados em cookie HttpOnly. Só o SHA-256 do token vai para
   SESSIONS_FILE (modo 600, no volume de dados), para a sessão sobreviver a reinícios do container.
 - No primeiro start é criado o usuário padrão (jef). Ele precisa trocar a senha no primeiro login.
 """
 from __future__ import annotations
-
 
 import base64
 import contextlib
@@ -21,6 +20,8 @@ import time
 from pathlib import Path
 from typing import Optional
 
+import bcrypt
+import scrypt
 import totp as _totp
 
 AUTH_FILE = Path(os.getenv("VERTICELAB_AUTH_FILE", "/var/lib/verticelab/auth.json"))
@@ -42,15 +43,8 @@ _sessions: dict[str, tuple[str, float]] = {}  # sha256(token) -> (usuário, expi
 # Falhas de login por IP ficam em FAILURES_FILE: {ip: [instantes]}. Entre processos, o limite é um só.
 
 
-def _b64(data: bytes) -> str:
-    return base64.b64encode(data).decode("ascii")
-
-
 def hash_password(password: str) -> str:
-    salt = secrets.token_bytes(16)
-    n, r, p = 2**14, 8, 1
-    digest = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=n, r=r, p=p, dklen=64)
-    return f"scrypt${n}${r}${p}${_b64(salt)}${_b64(digest)}"
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(rounds=12)).decode("utf-8")
 
 
 def _b64_raw(data: bytes) -> str:
@@ -61,7 +55,7 @@ def authelia_scrypt_hash(password: str) -> str:
     """Hash no formato do Authelia (go-crypt), igual ao do Rust: scrypt ln=14,r=8,p=1, chave de 32 bytes,
     base64 sem preenchimento. A senha em texto nunca é guardada; só este hash vai para o auth.json."""
     salt = secrets.token_bytes(16)
-    digest = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=2**14, r=8, p=1, dklen=32)
+    digest = scrypt.hash(password.encode("utf-8"), salt, N=2**14, r=8, p=1, buflen=32)
     return f"$scrypt$ln=14,r=8,p=1${_b64_raw(salt)}${_b64_raw(digest)}"
 
 
@@ -74,9 +68,9 @@ def verify_authelia_hash(password: str, stored: str) -> bool:
         values = dict(item.split("=", 1) for item in params.split(","))
         salt = base64.b64decode(salt_b64 + "=" * (-len(salt_b64) % 4))
         expected = base64.b64decode(digest_b64 + "=" * (-len(digest_b64) % 4))
-        actual = hashlib.scrypt(
-            password.encode("utf-8"), salt=salt, n=2 ** int(values["ln"]),
-            r=int(values["r"]), p=int(values["p"]), dklen=len(expected),
+        actual = scrypt.hash(
+            password.encode("utf-8"), salt, N=2 ** int(values["ln"]),
+            r=int(values["r"]), p=int(values["p"]), buflen=len(expected),
         )
     except (ValueError, TypeError, KeyError):
         return False
@@ -84,16 +78,23 @@ def verify_authelia_hash(password: str, stored: str) -> bool:
 
 
 def verify_password(password: str, stored: str) -> bool:
-    try:
-        _, n, r, p, salt_b64, digest_b64 = stored.split("$")
-        salt = base64.b64decode(salt_b64)
-        expected = base64.b64decode(digest_b64)
-        actual = hashlib.scrypt(
-            password.encode("utf-8"), salt=salt, n=int(n), r=int(r), p=int(p), dklen=len(expected)
-        )
-    except (ValueError, TypeError):
-        return False
-    return hmac.compare_digest(actual, expected)
+    if stored.startswith("$2"):
+        try:
+            return bcrypt.checkpw(password.encode("utf-8"), stored.encode("utf-8"))
+        except (ValueError, TypeError):
+            return False
+    elif stored.startswith("scrypt$"):
+        try:
+            _, n, r, p, salt_b64, digest_b64 = stored.split("$")
+            salt = base64.b64decode(salt_b64)
+            expected = base64.b64decode(digest_b64)
+            actual = scrypt.hash(
+                password.encode("utf-8"), salt, N=int(n), r=int(r), p=int(p), buflen=len(expected)
+            )
+            return hmac.compare_digest(actual, expected)
+        except (ValueError, TypeError, AttributeError):
+            return False
+    return False
 
 
 def _read_store() -> dict:
