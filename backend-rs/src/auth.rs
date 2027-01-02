@@ -1,5 +1,5 @@
 //! Autenticação compatível com app/auth.py: mesmo arquivo auth.json e mesmo
-//! formato de hash (scrypt$n$r$p$salt$hash em base64 padrão, ou bcrypt $2a$...), para os dois
+//! formato de hash (bcrypt $2a$... ou scrypt$n$r$p$salt$hash em base64 padrão), para os dois
 //! backends compartilharem usuários.
 
 use base64::{engine::general_purpose::{STANDARD as B64, STANDARD_NO_PAD as B64_RAW, URL_SAFE_NO_PAD}, Engine};
@@ -15,6 +15,7 @@ use std::{
 };
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
+use bcrypt::{hash, verify, DEFAULT_COST};
 
 pub const SESSION_COOKIE: &str = "vl_session";
 pub const SESSION_TTL: Duration = Duration::from_secs(12 * 3600);
@@ -175,39 +176,37 @@ fn random_bytes<const N: usize>() -> [u8; N] {
 }
 
 pub fn hash_password(password: &str) -> String {
-    let salt = random_bytes::<16>();
-    let (log_n, r, p, len) = (14u8, 8u32, 1u32, 64usize);
-    let params = scrypt::Params::new(log_n, r, p, len).expect("parâmetros scrypt válidos");
-    let mut digest = vec![0u8; len];
-    scrypt::scrypt(password.as_bytes(), &salt, &params, &mut digest).expect("scrypt");
-    format!("scrypt${}${}${}${}${}", 1u32 << log_n, r, p, B64.encode(salt), B64.encode(digest))
+    hash(password, DEFAULT_COST).unwrap_or_else(|_| {
+        format!("bcrypt-error")
+    })
 }
 
 pub fn verify_password(password: &str, stored: &str) -> bool {
     if stored.starts_with("$2") {
-        return bcrypt::verify(password, stored).unwrap_or(false);
+        verify(password, stored).unwrap_or(false)
+    } else {
+        let parts: Vec<&str> = stored.split('$').collect();
+        if parts.len() != 6 || parts[0] != "scrypt" {
+            return false;
+        }
+        let (Ok(n), Ok(r), Ok(p)) = (parts[1].parse::<u64>(), parts[2].parse::<u32>(), parts[3].parse::<u32>()) else {
+            return false;
+        };
+        if n == 0 || !n.is_power_of_two() {
+            return false;
+        }
+        let (Ok(salt), Ok(expected)) = (B64.decode(parts[4]), B64.decode(parts[5])) else {
+            return false;
+        };
+        let Ok(params) = scrypt::Params::new(n.trailing_zeros() as u8, r, p, expected.len()) else {
+            return false;
+        };
+        let mut actual = vec![0u8; expected.len()];
+        if scrypt::scrypt(password.as_bytes(), &salt, &params, &mut actual).is_err() {
+            return false;
+        }
+        bool::from(actual.ct_eq(&expected))
     }
-    let parts: Vec<&str> = stored.split('$').collect();
-    if parts.len() != 6 || parts[0] != "scrypt" {
-        return false;
-    }
-    let (Ok(n), Ok(r), Ok(p)) = (parts[1].parse::<u64>(), parts[2].parse::<u32>(), parts[3].parse::<u32>()) else {
-        return false;
-    };
-    if n == 0 || !n.is_power_of_two() {
-        return false;
-    }
-    let (Ok(salt), Ok(expected)) = (B64.decode(parts[4]), B64.decode(parts[5])) else {
-        return false;
-    };
-    let Ok(params) = scrypt::Params::new(n.trailing_zeros() as u8, r, p, expected.len()) else {
-        return false;
-    };
-    let mut actual = vec![0u8; expected.len()];
-    if scrypt::scrypt(password.as_bytes(), &salt, &params, &mut actual).is_err() {
-        return false;
-    }
-    bool::from(actual.ct_eq(&expected))
 }
 
 /// Hash no formato do Authelia (go-crypt): `$scrypt$ln=14,r=8,p=1$<salt>$<chave>`, base64 sem preenchimento.
@@ -490,25 +489,39 @@ impl Auth {
 
     /// Cria um novo usuário com validações (mesma ordem de create_user do Python).
     pub fn create_user(&self, username: &str, password: &str, role: &str, language: &str) -> Result<(), String> {
-        let exists = self.read_store().users.contains_key(username);
         let lang_ok = ["en", "pt-BR", "es"].contains(&language);
 
-        // Validação na ordem exata do Python (via auth_r11::valida_criacao)
+        // Validação não-dependente de estado (nome, senha, papel, idioma).
+        // A verificação de existência será feita dentro do lock para evitar race condition com Python.
         use crate::auth_r11::valida_criacao;
-        valida_criacao(username, password, role, lang_ok, exists)
+        valida_criacao(username, password, role, lang_ok, false)
             .map_err(|e| e.to_string())?;
+
+        // Rastreie se o usuário já existia para retornar erro apropriado
+        use std::cell::RefCell;
+        let já_existia = RefCell::new(false);
 
         self.edita_store(|raiz| {
             if let Some(users) = raiz.get_mut("users").and_then(|u| u.as_object_mut()) {
-                users.insert(username.to_string(), serde_json::json!({
-                    "password": hash_password(password),
-                    "role": role,
-                    "must_change_password": false,
-                    "created_at": now_secs(),
-                    "language": language,
-                }));
+                if users.contains_key(username) {
+                    *já_existia.borrow_mut() = true;
+                } else {
+                    users.insert(username.to_string(), serde_json::json!({
+                        "password": hash_password(password),
+                        "role": role,
+                        "must_change_password": false,
+                        "created_at": now_secs(),
+                        "language": language,
+                    }));
+                }
             }
         })?;
+
+        // Se o usuário já existia, retorna erro apropriado
+        if *já_existia.borrow() {
+            return Err("Já existe um usuário com este nome.".to_string());
+        }
+
         Ok(())
     }
 
@@ -541,13 +554,15 @@ impl Auth {
     }
 
     /// Destroys a session (removes it from sessions.json). Used by logout.
-    /// Note: The Rust side can only read sessions, not write them. In production,
-    /// the Python side handles this. This is a placeholder for when the Rust side
-    /// takes over session management.
-    pub fn destroy_session(&self, _token: &str) -> Result<(), String> {
-        // For now, this is a no-op since sessions are managed by Python.
-        // When Rust takes full control of auth, this would remove the session from sessions.json.
-        Ok(())
+    /// Removes the session identified by token from the shared sessions.json file.
+    pub fn destroy_session(&self, token: &str) -> Result<(), String> {
+        let chave = session_key(token);
+        let _g = self.write_lock.lock().unwrap();
+        edita_json(&self.sessions_path, serde_json::json!({}), |raiz| {
+            if let Some(mapa) = raiz.as_object_mut() {
+                mapa.remove(&chave);
+            }
+        })
     }
 
     /// Cria uma sessão válida, escrevendo no arquivo compartilhado com o Python.

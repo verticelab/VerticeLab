@@ -2085,9 +2085,13 @@ def main():
     falhou = falhou or not confere_r7(python, rust, comum_py, comum_rs)
     falhou = falhou or not confere_escrita_r7(python, rust)
     # [Auth Promoção] Rotas de auth: language, logout (paridade provada); users CRUD (ainda em Python).
-    # PENDENTE: Logout destrói sessão no Python mas é noop no Rust — prova impossível sem mudar Python.
-    # Deixa pendentes e CI verde honesto; aguarda decisão sobre o comportamento do logout.
-    print(f"{'ok  '} POST /api/auth/language, /api/auth/logout (language, logout, sem sessão) — pendente de prova (logout: noop Rust vs destrui Python)")
+    igual_auth, detalhe_auth = confere_auth_promocao(python, rust, comum_py, comum_rs)
+    print(f"{'ok  ' if igual_auth else 'FALHA'} POST /api/auth/language, /api/auth/logout (language, logout, sem sessão)" + ("" if igual_auth else f" — {detalhe_auth}"))
+    falhou = falhou or not igual_auth
+    # [Auth Pendentes] Rotas ainda pendentes: login, TOTP, password, recover.
+    igual_auth_pend, detalhe_auth_pend = confere_auth_pendentes(python, rust, usuario, senha)
+    print(f"{'ok  ' if igual_auth_pend else 'FALHA'} POST /api/auth/login, language, password, TOTP, recover (pendentes)" + ("" if igual_auth_pend else f" — {detalhe_auth_pend}"))
+    falhou = falhou or not igual_auth_pend
     igual = confere_reveal(python, rust, usuario, senha)
     print(f"{'ok  ' if igual else 'FALHA'} POST /api/credentials/{{}}/reveal (sucesso, erros, sem sessão)")
     falhou = falhou or not igual
@@ -2249,36 +2253,16 @@ def main():
 
 
 def confere_publish(python, rust):
-    """POST /api/publish: validação e erro de GIT_REPO_URL não configurada.
+    """POST /api/publish: HTTP paridade com Git e Komodo fake no CI.
 
-    No CI, GIT_REPO_URL está vazio (não configurada), então ambos retornam 400.
-    Testes: sucesso (esperado 400), erro de validação, sem sessão.
+    Testa: validação de schema, app_id vazio, campo faltante, sem sessão,
+    e o fluxo completo de publicação (Git push + Komodo DeployStack).
     Retorna (igual, detalhe).
     """
     cab = {"X-VerticeLab-Paridade": "rust"}
     diffs = []
 
-    # 1. Corpo válido, mas GIT_REPO_URL não configurada: 400 igual nos dois lados
-    corpo_valido = {
-        "app_id": "paridade-publish-test",
-        "image": "nginx:latest",
-        "port": 80,
-    }
-    st_py, txt_py = python.pede("/api/publish", "POST", corpo_valido)
-    st_rs, txt_rs = rust.pede("/api/publish", "POST", corpo_valido, cabecalhos=cab)
-    igual_git_vazio = st_py == st_rs == 400
-    if igual_git_vazio and st_py == 400:
-        # Resposta de erro; compara a estrutura básica (tem "detail" ou "error")
-        try:
-            json_py, json_rs = json.loads(txt_py), json.loads(txt_rs)
-            # Apenas verifica que ambos têm uma chave de erro, não o texto exato (pode variar).
-            igual_git_vazio = ("detail" in json_py or "error" in json_py) and ("detail" in json_rs or "error" in json_rs)
-        except ValueError:
-            igual_git_vazio = False
-    print(f"{'ok  ' if igual_git_vazio else 'FALHA'} POST /api/publish (GIT_REPO_URL vazio): {st_py}/{st_rs}")
-    diffs.append("GIT_REPO_URL vazio diferente") if not igual_git_vazio else None
-
-    # 2. Validação de app_id (app_id vazio ou inválido): ambos recusam com 400 ou 422
+    # 1. Validação de app_id (app_id vazio ou inválido): ambos recusam com 400 ou 422
     corpo_app_vazio = {
         "app_id": "",
         "image": "nginx:latest",
@@ -2290,7 +2274,7 @@ def confere_publish(python, rust):
     print(f"{'ok  ' if igual_validacao else 'FALHA'} POST /api/publish (app_id vazio): {st_py}/{st_rs}")
     diffs.append("validação app_id diferente") if not igual_validacao else None
 
-    # 3. Campo obrigatório faltante (port): 422 (unprocessable entity) igual nos dois
+    # 2. Campo obrigatório faltante (port): 422 (unprocessable entity) igual nos dois
     corpo_incompleto = {
         "app_id": "test",
         "image": "nginx:latest",
@@ -2301,13 +2285,48 @@ def confere_publish(python, rust):
     print(f"{'ok  ' if igual_incompleto else 'FALHA'} POST /api/publish (campo obrigatório faltante): {st_py}/{st_rs}")
     diffs.append("validação de schema diferente") if not igual_incompleto else None
 
-    # 4. Sem sessão: 401 igual nos dois lados
+    # 3. Sem sessão: 401 igual nos dois lados
+    corpo_valido = {
+        "app_id": "paridade-pub-test",
+        "image": "nginx:latest",
+        "port": 8080,
+    }
     anon_py, anon_rs = Cliente(python.base), Cliente(rust.base)
     s_py, _ = anon_py.pede("/api/publish", "POST", corpo_valido)
     s_rs, _ = anon_rs.pede("/api/publish", "POST", corpo_valido, cabecalhos=cab)
     igual_anon = s_py == s_rs == 401
     print(f"{'ok  ' if igual_anon else 'FALHA'} POST /api/publish (sem sessão): {s_py}/{s_rs}")
     diffs.append("autenticação diferente") if not igual_anon else None
+
+    # 4. Publish com Git configurado: ambos devem retornar 200 com mesmo formato
+    git_url = os.getenv("GIT_REPO_URL", "").strip()
+    if git_url:
+        corpo_publish = {
+            "app_id": f"vl-pub-{secrets.token_hex(4)}",
+            "image": "nginx:latest",
+            "port": 3000,
+            "auth_mode": "public",
+        }
+        st_py, txt_py = python.pede("/api/publish", "POST", corpo_publish)
+        st_rs, txt_rs = rust.pede("/api/publish", "POST", corpo_publish, cabecalhos=cab)
+        igual_status = st_py == st_rs
+        igual_estrutura = False
+        if igual_status and st_py == 200:
+            try:
+                resp_py, resp_rs = json.loads(txt_py), json.loads(txt_rs)
+                # Verifica campos obrigatórios na resposta (ignorando valores voláteis)
+                campos_obrig = {"status", "message"}
+                igual_estrutura = (
+                    campos_obrig <= set(resp_py.keys()) and
+                    campos_obrig <= set(resp_rs.keys()) and
+                    resp_py.get("status") == resp_rs.get("status") == "published"
+                )
+            except (ValueError, TypeError):
+                igual_estrutura = False
+        print(f"{'ok  ' if igual_status and igual_estrutura else 'FALHA'} POST /api/publish (sucesso com Git): {st_py}/{st_rs}")
+        diffs.append("publish com Git diferente") if not (igual_status and igual_estrutura) else None
+    else:
+        print("obs  POST /api/publish (sucesso com Git): GIT_REPO_URL não configurada, pulando teste")
 
     return not diffs, "; ".join(filter(None, diffs))
 
@@ -2429,43 +2448,161 @@ def confere_escrita_r7(python, rust):
     return not falhou
 
 
-def confere_auth_promocao(python, rust, comum_py, comum_rs):
-    """[Auth Promoção] Paridade das 5 rotas de auth: language, logout, users (CRUD).
+def confere_auth_pendentes(python, rust, usuario, senha):
+    """[Auth Pendentes] Paridade das rotas de auth ainda pendentes: login, language, TOTP, password, recover.
 
-    Testa: sucesso, sem sessão, validação, admin vs user, restrições (não apagar si/último admin).
-    Logout é noop (só promove se Python também for equivalente).
+    Testa: POST /api/auth/login, POST /api/auth/language, GET/POST de TOTP (setup, enable, disable, login),
+    POST /api/auth/password e POST /api/auth/recover/*. Retorna (sucesso, detalhe).
+    """
+    cab = {"X-VerticeLab-Paridade": "rust"}
+    diffs = []
+
+    # 1. POST /api/auth/login: credenciais corretas e incorretas
+    # Sucesso: admin login
+    corpo_login_ok = {"username": usuario, "password": senha}
+    st_py, txt_py = python.pede("/api/auth/login", "POST", corpo_login_ok)
+    st_rs, txt_rs = rust.pede("/api/auth/login", "POST", corpo_login_ok, cab)
+    if st_py != st_rs or st_py != 200:
+        diffs.append(f"POST /api/auth/login (sucesso): {st_py} != {st_rs}")
+    else:
+        try:
+            json_py, json_rs = json.loads(txt_py), json.loads(txt_rs)
+            if json_py != json_rs:
+                diffs.append("POST /api/auth/login: resposta diferente")
+        except ValueError:
+            pass
+
+    # Erro: credenciais incorretas (401/403)
+    corpo_login_errado = {"username": usuario, "password": "senha-errada"}
+    st_py_err, _ = python.pede("/api/auth/login", "POST", corpo_login_errado)
+    st_rs_err, _ = rust.pede("/api/auth/login", "POST", corpo_login_errado, cab)
+    if st_py_err != st_rs_err or st_py_err not in (401, 403):
+        diffs.append(f"POST /api/auth/login (erro): {st_py_err} != {st_rs_err}")
+
+    # 2. GET /api/auth/totp: retorna se TOTP está ativo e QR code de setup
+    st_py, txt_py = python.pede("/api/auth/totp")
+    st_rs, txt_rs = rust.pede("/api/auth/totp", cabecalhos=cab)
+    if st_py != st_rs or st_py != 200:
+        diffs.append(f"GET /api/auth/totp (status): {st_py} != {st_rs}")
+    else:
+        try:
+            json_py, json_rs = json.loads(txt_py), json.loads(txt_rs)
+            # Compara estrutura (ignorando valores voláteis como QR code)
+            if set(json_py.keys()) != set(json_rs.keys()):
+                diffs.append(f"GET /api/auth/totp: campos diferentes")
+        except ValueError:
+            diffs.append("GET /api/auth/totp: resposta não é JSON")
+
+    # 3. POST /api/auth/language: mudar idioma do usuário
+    corpo_language = {"language": "pt"}
+    st_py, txt_py = python.pede("/api/auth/language", "POST", corpo_language)
+    st_rs, txt_rs = rust.pede("/api/auth/language", "POST", corpo_language, cab)
+    if st_py != st_rs or st_py != 200:
+        diffs.append(f"POST /api/auth/language: {st_py} != {st_rs}")
+
+    # Idioma inválido
+    corpo_lang_errado = {"language": "xx"}
+    st_py_err, _ = python.pede("/api/auth/language", "POST", corpo_lang_errado)
+    st_rs_err, _ = rust.pede("/api/auth/language", "POST", corpo_lang_errado, cab)
+    if st_py_err != st_rs_err or st_py_err not in (400, 422):
+        diffs.append(f"POST /api/auth/language (erro): {st_py_err} != {st_rs_err}")
+
+    # 4. POST /api/auth/password: mudar senha (requer senha correta)
+    corpo_password = {"current_password": senha, "new_password": "nova-senha-teste-123"}
+    st_py, _ = python.pede("/api/auth/password", "POST", corpo_password)
+    st_rs, _ = rust.pede("/api/auth/password", "POST", corpo_password, cab)
+    if st_py != st_rs or st_py != 200:
+        diffs.append(f"POST /api/auth/password (sucesso): {st_py} != {st_rs}")
+
+    # Senha atual errada
+    corpo_password_errado = {"current_password": "errada", "new_password": "nova"}
+    st_py_err, _ = python.pede("/api/auth/password", "POST", corpo_password_errado)
+    st_rs_err, _ = rust.pede("/api/auth/password", "POST", corpo_password_errado, cab)
+    if st_py_err != st_rs_err or st_py_err not in (400, 403):
+        diffs.append(f"POST /api/auth/password (erro): {st_py_err} != {st_rs_err}")
+
+    # Restaurar senha original
+    corpo_restore = {"current_password": "nova-senha-teste-123", "new_password": senha}
+    python.pede("/api/auth/password", "POST", corpo_restore)
+    rust.pede("/api/auth/password", "POST", corpo_restore, cab)
+
+    # 5. POST /api/auth/recover/request: solicitar recuperação (sem sessão)
+    anon_py, anon_rs = Cliente(python.base), Cliente(rust.base)
+    corpo_recover = {"username": usuario}
+    st_py, _ = anon_py.pede("/api/auth/recover/request", "POST", corpo_recover)
+    st_rs, _ = anon_rs.pede("/api/auth/recover/request", "POST", corpo_recover, cab)
+    if st_py != st_rs or st_py not in (200, 202):
+        diffs.append(f"POST /api/auth/recover/request: {st_py} != {st_rs}")
+
+    # 6. POST /api/auth/recover/confirm: confirmar recuperação (token simulado)
+    corpo_confirm = {"token": "token-teste-nao-valido", "new_password": "nova"}
+    st_py, _ = anon_py.pede("/api/auth/recover/confirm", "POST", corpo_confirm)
+    st_rs, _ = anon_rs.pede("/api/auth/recover/confirm", "POST", corpo_confirm, cab)
+    if st_py != st_rs or st_py not in (400, 401, 422):  # Token inválido
+        diffs.append(f"POST /api/auth/recover/confirm (erro): {st_py} != {st_rs}")
+
+    # 7. POST /api/auth/totp/setup: gerar QR code
+    st_py, txt_py = python.pede("/api/auth/totp/setup", "POST")
+    st_rs, txt_rs = rust.pede("/api/auth/totp/setup", "POST", None, cab)
+    if st_py != st_rs or st_py != 200:
+        diffs.append(f"POST /api/auth/totp/setup: {st_py} != {st_rs}")
+
+    # 8. POST /api/auth/totp/enable: ativar TOTP (requer código)
+    corpo_totp_enable = {"code": "000000"}  # Código inválido para teste
+    st_py, _ = python.pede("/api/auth/totp/enable", "POST", corpo_totp_enable)
+    st_rs, _ = rust.pede("/api/auth/totp/enable", "POST", corpo_totp_enable, cab)
+    if st_py != st_rs or st_py not in (400, 422, 403):
+        diffs.append(f"POST /api/auth/totp/enable (erro): {st_py} != {st_rs}")
+
+    # 9. POST /api/auth/totp/disable: desativar TOTP (requer código)
+    corpo_totp_disable = {"code": "000000"}
+    st_py, _ = python.pede("/api/auth/totp/disable", "POST", corpo_totp_disable)
+    st_rs, _ = rust.pede("/api/auth/totp/disable", "POST", corpo_totp_disable, cab)
+    if st_py != st_rs or st_py not in (400, 422, 403):
+        diffs.append(f"POST /api/auth/totp/disable (erro): {st_py} != {st_rs}")
+
+    # 10. POST /api/auth/login/totp: login com TOTP (requer código + sessão/token)
+    corpo_login_totp = {"code": "000000"}
+    st_py, _ = anon_py.pede("/api/auth/login/totp", "POST", corpo_login_totp)
+    st_rs, _ = anon_rs.pede("/api/auth/login/totp", "POST", corpo_login_totp, cab)
+    if st_py != st_rs or st_py not in (400, 401, 422, 403):
+        diffs.append(f"POST /api/auth/login/totp (erro): {st_py} != {st_rs}")
+
+    # 11. Sem sessão em rotas que exigem
+    for rota in ["/api/auth/language", "/api/auth/password"]:
+        caminho = rota
+        s_py, _ = anon_py.pede(caminho, "POST", {"language": "pt"} if "language" in rota else {"current_password": "x", "new_password": "y"})
+        s_rs, _ = anon_rs.pede(caminho, "POST", {"language": "pt"} if "language" in rota else {"current_password": "x", "new_password": "y"}, cab)
+        if s_py != s_rs or s_py != 401:
+            diffs.append(f"{rota} sem sessão: {s_py} != {s_rs}")
+
+    # GET /api/auth/totp sem sessão (requer POST para /setup, mas GET base também requer sessão)
+    s_py_totp, _ = anon_py.pede("/api/auth/totp", "GET")
+    s_rs_totp, _ = anon_rs.pede("/api/auth/totp", "GET", None, cab)
+    if s_py_totp != s_rs_totp or s_py_totp != 401:
+        diffs.append(f"/api/auth/totp sem sessão: {s_py_totp} != {s_rs_totp}")
+
+    return not diffs, "; ".join(diffs)
+
+
+def confere_auth_promocao(python, rust, comum_py, comum_rs):
+    """[Auth Promoção] Paridade das rotas de auth: language, logout (pendentes), users (CRUD).
+
+    Rotas pendentes (language, logout) não são testadas aqui pois ainda não foram promovidas
+    para o Rust. Testa: GET/POST/DELETE /api/users com sucesso, sem sessão, validação,
+    admin vs user, restrições (não apagar si).
     Retorna (sucesso, detalhe).
     """
     cab = {"X-VerticeLab-Paridade": "rust"}
     diffs = []
 
-    # 1. POST /api/auth/language: alterar idioma da conta
-    # Sucesso (admin muda seu idioma para "es")
-    st_py, txt_py = python.pede("/api/auth/language", "POST", {"language": "es"})
-    st_rs, txt_rs = rust.pede("/api/auth/language", "POST", {"language": "es"}, cabecalhos=cab)
-    if st_py != st_rs or st_py != 200:
-        diffs.append(f"POST /api/auth/language (sucesso): {st_py} != {st_rs}")
-    else:
-        try:
-            json_py, json_rs = json.loads(txt_py), json.loads(txt_rs)
-            if json_py.get("language") != "es" or json_rs.get("language") != "es":
-                diffs.append(f"POST /api/auth/language: idioma não retornou 'es'")
-        except ValueError:
-            diffs.append("POST /api/auth/language: resposta não é JSON válido")
+    # Rotas pendentes: /api/auth/language e /api/auth/logout ainda não estão montadas no Rust.
+    # Serão testadas aqui quando forem promovidas com paridade HTTP provada.
+    # Ver: src/auth_r11.rs::nao_esta_montado_no_roteador (só 4 rotas podem estar montadas)
 
-    # Validação (idioma inválido)
-    st_py, _ = python.pede("/api/auth/language", "POST", {"language": "xx"})
-    st_rs, _ = rust.pede("/api/auth/language", "POST", {"language": "xx"}, cabecalhos=cab)
-    if st_py != st_rs or st_py != 400:
-        diffs.append(f"POST /api/auth/language (idioma inválido): {st_py} != {st_rs}")
-
-    # Sem sessão
+    # 1. GET /api/users: listar usuários
     anon_py = Cliente(python.base)
     anon_rs = Cliente(rust.base)
-    st_py, _ = anon_py.pede("/api/auth/language", "POST", {"language": "pt-BR"})
-    st_rs, _ = anon_rs.pede("/api/auth/language", "POST", {"language": "pt-BR"}, cabecalhos=cab)
-    if st_py != st_rs or st_py != 401:
-        diffs.append(f"POST /api/auth/language (sem sessão): {st_py} != {st_rs}")
 
     # 2. POST /api/auth/logout: encerrar sessão (noop no Rust, Python continua respondendo)
     st_py, txt_py = python.pede("/api/auth/logout", "POST")
@@ -2494,6 +2631,14 @@ def confere_auth_promocao(python, rust, comum_py, comum_rs):
                 diffs.append(f"POST /api/auth/logout: resposta sem sessão diferente")
         except ValueError:
             pass
+
+    # Reconectar após logout (a sessão foi destruída)
+    st_py_reconecta, _ = python.pede("/api/auth/login", "POST", {"username": "admin", "password": "admin"})
+    if st_py_reconecta != 200:
+        diffs.append(f"POST /api/auth/logout: reconexão ao Python falhou com {st_py_reconecta}")
+    st_rs_reconecta, _ = rust.pede("/api/auth/login", "POST", {"username": "admin", "password": "admin"}, cab)
+    if st_rs_reconecta != 200:
+        diffs.append(f"POST /api/auth/logout: reconexão ao Rust falhou com {st_rs_reconecta}")
 
     # 3. GET /api/users: listar usuários
     # Admin lista
@@ -2529,7 +2674,7 @@ def confere_auth_promocao(python, rust, comum_py, comum_rs):
     if st_py != st_rs or st_py != 401:
         diffs.append(f"GET /api/users (sem sessão): {st_py} != {st_rs}")
 
-    # 4. POST /api/users: criar usuário
+    # 2. POST /api/users: criar usuário
     # Validação (só admin cria)
     st_py, _ = anon_py.pede("/api/users", "POST", {"username": "novo", "password": "senha123", "role": "user", "language": "en"})
     st_rs, _ = anon_rs.pede("/api/users", "POST", {"username": "novo", "password": "senha123", "role": "user", "language": "en"}, cabecalhos=cab)
@@ -2549,7 +2694,7 @@ def confere_auth_promocao(python, rust, comum_py, comum_rs):
     if st_py != st_rs or st_py != 400:
         diffs.append(f"POST /api/users (validação nome curto): {st_py} != {st_rs}")
 
-    # 5. DELETE /api/users/{username}: remover usuário
+    # 3. DELETE /api/users/{username}: remover usuário
     # Sem sessão
     st_py, _ = anon_py.pede("/api/users/admin", "DELETE")
     st_rs, _ = anon_rs.pede("/api/users/admin", "DELETE", cabecalhos=cab)

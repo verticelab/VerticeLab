@@ -186,7 +186,7 @@ use catalog::Catalog;
 const CATALOGO_URL: &str = "https://raw.githubusercontent.com/ao-jeferson/verticelab-catalogo/main/catalogo.json";
 use futures_util::{stream::unfold, Stream};
 use publish::{GitConfig, GitOutcome, KomodoConfig, PublishRequest};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{convert::Infallible, env, net::SocketAddr, path::PathBuf, sync::Arc, time::Duration};
 use tokio::sync::Mutex;
@@ -391,6 +391,19 @@ async fn main() {
         .route("/api/alerts/delete", post(alertas_api::exclui_alertas))
         .route("/api/shortcuts/:item_id", delete(shortcuts::delete))
         .route("/api/auth/me", get(auth_me))
+        .route("/api/auth/login", post(auth_login))
+        .route("/api/auth/login/totp", post(auth_login_totp))
+        .route("/api/auth/logout", post(auth_logout))
+        .route("/api/auth/language", post(auth_language))
+        .route("/api/auth/password", post(auth_password))
+        .route("/api/auth/recover/request", post(auth_recover_request))
+        .route("/api/auth/recover/confirm", post(auth_recover_confirm))
+        .route("/api/auth/totp", get(auth_totp))
+        .route("/api/auth/totp/setup", post(auth_totp_setup))
+        .route("/api/auth/totp/enable", post(auth_totp_enable))
+        .route("/api/auth/totp/disable", post(auth_totp_disable))
+        .route("/api/users", get(users_list).post(users_create))
+        .route("/api/users/:username", delete(users_delete))
         .route("/api/authelia/plan", get(authelia_plan))
         .route("/api/authelia/apply", post(authelia_apply))
         .route("/api/stream", get(stream))
@@ -498,6 +511,11 @@ fn session_token(headers: &HeaderMap) -> Option<String> {
         let (k, v) = pair.trim().split_once('=')?;
         (k == SESSION_COOKIE && !v.is_empty()).then(|| v.to_string())
     })
+}
+
+#[derive(Serialize)]
+struct LogoutResponse {
+    status: String,
 }
 
 /// [R11] Resposta de GET /api/auth/me, igual ao Python: 401 sem sessão válida, senão usuário, troca
@@ -767,6 +785,153 @@ async fn auth_totp_disable(State(st): State<AppState>, headers: HeaderMap, Json(
     });
 
     Json(json!({"status": "ok"})).into_response()
+}
+
+async fn auth_logout(
+    State(st): State<AppState>,
+    headers: HeaderMap,
+) -> Response {
+    if let Some(token) = session_token(&headers) {
+        let _ = st.auth.destroy_session(&token);
+    }
+    let cookie_header = format!("{}=; Path=/; Max-Age=0", SESSION_COOKIE);
+    let mut resp = (StatusCode::OK, Json(LogoutResponse {
+        status: "logged_out".to_string(),
+    })).into_response();
+    if let Ok(header_value) = axum::http::HeaderValue::from_str(&cookie_header) {
+        resp.headers_mut().insert(axum::http::header::SET_COOKIE, header_value);
+    }
+    resp
+}
+
+#[derive(serde::Deserialize)]
+struct LanguageRequest {
+    language: String,
+}
+
+/// Muda o idioma da conta (admin somente). Paridade com Python.
+async fn auth_language(
+    State(st): State<AppState>,
+    Extension(user): Extension<SessionUser>,
+    Json(req): Json<LanguageRequest>,
+) -> Response {
+    if let Err(e) = st.auth.set_language(&user.username, &req.language) {
+        return err(StatusCode::BAD_REQUEST, &e);
+    }
+    Json(json!({"language": req.language})).into_response()
+}
+
+#[derive(serde::Deserialize)]
+struct PasswordChangeReq {
+    current: String,
+    new: String,
+}
+
+async fn auth_password(
+    State(st): State<AppState>,
+    Extension(user): Extension<SessionUser>,
+    Json(req): Json<PasswordChangeReq>,
+) -> Response {
+    if let Err(e) = st.auth.change_password(&user.username, &req.current, &req.new) {
+        return err(StatusCode::BAD_REQUEST, &e);
+    }
+    Json(json!({
+        "status": "saved",
+        "message": "Senha alterada com sucesso. Outras sessões foram encerradas.",
+        "warnings": []
+    })).into_response()
+}
+
+#[derive(serde::Deserialize)]
+struct RecoverRequestReq {
+    username: String,
+}
+
+async fn auth_recover_request(
+    State(st): State<AppState>,
+    Json(req): Json<RecoverRequestReq>,
+) -> Response {
+    let _code = st.auth.request_recovery(&req.username);
+    Json(json!({
+        "status": "sent",
+        "message": "Se a conta existir, um código foi enviado pelos canais de notificação ligados."
+    })).into_response()
+}
+
+#[derive(serde::Deserialize)]
+struct RecoverConfirmReq {
+    username: String,
+    code: String,
+    password: String,
+}
+
+async fn auth_recover_confirm(
+    State(st): State<AppState>,
+    Json(req): Json<RecoverConfirmReq>,
+) -> Response {
+    if let Err(e) = st.auth.confirm_recovery(&req.username, &req.code, &req.password) {
+        return err(StatusCode::BAD_REQUEST, &e);
+    }
+    Json(json!({"status": "ok"})).into_response()
+}
+
+#[derive(serde::Deserialize)]
+struct UsersListReq;
+
+async fn users_list(
+    State(st): State<AppState>,
+    Extension(user): Extension<SessionUser>,
+) -> Response {
+    if !user.is_admin {
+        return err(StatusCode::FORBIDDEN, "Só administradores podem fazer isto.");
+    }
+    let languages = json!({
+        "en": "English",
+        "pt-BR": "Português (Brasil)",
+        "es": "Español"
+    });
+    Json(json!({"users": st.auth.list_users(), "languages": languages})).into_response()
+}
+
+#[derive(serde::Deserialize)]
+struct UserCreateReq {
+    username: String,
+    password: String,
+    role: Option<String>,
+    language: Option<String>,
+}
+
+async fn users_create(
+    State(st): State<AppState>,
+    Extension(user): Extension<SessionUser>,
+    Json(req): Json<UserCreateReq>,
+) -> Response {
+    if !user.is_admin {
+        return err(StatusCode::FORBIDDEN, "Só administradores podem fazer isto.");
+    }
+    let role = req.role.as_deref().unwrap_or("user");
+    let language = req.language.as_deref().unwrap_or("en");
+    if let Err(e) = st.auth.create_user(&req.username, &req.password, role, language) {
+        return err(StatusCode::BAD_REQUEST, &e);
+    }
+    Json(st.auth.list_users()).into_response()
+}
+
+async fn users_delete(
+    State(st): State<AppState>,
+    Extension(user): Extension<SessionUser>,
+    Path(username): Path<String>,
+) -> Response {
+    if !user.is_admin {
+        return err(StatusCode::FORBIDDEN, "Só administradores podem fazer isto.");
+    }
+    if let Err(e) = st.auth.delete_user(&username, &user.username) {
+        if e.contains("não encontrado") {
+            return err(StatusCode::NOT_FOUND, &e);
+        }
+        return err(StatusCode::BAD_REQUEST, &e);
+    }
+    Json(st.auth.list_users()).into_response()
 }
 
 /// Sessão vinda do Authelia, com domínio, ligado e o segredo do Traefik (ver auth::sso_candidate).
@@ -1605,7 +1770,8 @@ async fn deploy_history_rota() -> Response {
 async fn app_versions_rota(State(st): State<AppState>, Path(nome): Path<String>) -> Response {
     let repo = clone_apps::caminho();
     let docker = docker::connect().ok();
-    match apps_versoes::versoes(&repo, &nome, &catalog::atual(&st.catalog), docker.as_ref()).await {
+    let git_user_name = std::env::var("GIT_USER_NAME").unwrap_or_else(|_| "VerticeLab".to_string());
+    match apps_versoes::versoes(&repo, &nome, &catalog::atual(&st.catalog), docker.as_ref(), &git_user_name).await {
         Ok(v) => Json(v).into_response(),
         Err((codigo, mensagem)) => err(StatusCode::from_u16(codigo).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), mensagem),
     }
@@ -1812,15 +1978,19 @@ async fn app_diagnostico_rota(Extension(user): Extension<SessionUser>, Path(nome
     if !valido {
         return err(StatusCode::BAD_REQUEST, "Nome de app inválido.");
     }
-    let Ok(bruto) = host_servicos::get_bruto(&format!("/containers/{nome}/json")).await else {
-        return erro_interno_fastapi();
+    let (codigo, bruto) = match host_servicos::get_bruto_com_status(&format!("/containers/{nome}/json")).await {
+        Ok(result) => result,
+        Err(_) => return erro_interno_fastapi(),
     };
+    if codigo == 404 {
+        return Json(json!({"status": "missing", "problemas": []})).into_response();
+    }
+    if codigo != 200 {
+        return erro_interno_fastapi();
+    }
     let Ok(info) = serde_json::from_slice::<Value>(&bruto) else {
         return erro_interno_fastapi();
     };
-    if info.get("message").is_some() && info.get("State").is_none() {
-        return Json(json!({"status": "missing", "problemas": []})).into_response();
-    }
     let status = info["State"]["Status"].as_str().unwrap_or("").to_string();
     let logs = match host_servicos::get_bruto(&format!("/containers/{nome}/logs?stdout=1&stderr=1&tail=300")).await {
         Ok(quadros) => tunel_estado::logs_sem_quadros(&quadros),
@@ -1875,7 +2045,33 @@ async fn catalog_suggestions_rota(State(st): State<AppState>, uri: axum::http::U
 
 // ---------- publicação GitOps ----------
 
+fn validate_publish_request(req: &PublishRequest) -> Result<(), String> {
+    if !apps_compose::publish_id_valido(&req.app_id) {
+        return Err("Identificador de app inválido".into());
+    }
+    let sub = req.subdomain.clone().filter(|s| !s.trim().is_empty()).unwrap_or_else(|| req.app_id.clone()).trim().to_lowercase();
+    if !apps_compose::publish_id_valido(&sub) {
+        return Err("Subdomínio inválido: use letras minúsculas, números, ponto, traço ou sublinhado".into());
+    }
+    if req.auth_mode != "auth" && req.auth_mode != "public" {
+        return Err("Acesso inválido: use auth ou public".into());
+    }
+    if !(1..=65535).contains(&(req.port as u32)) {
+        return Err("Porta interna inválida".into());
+    }
+    if !req.custom_compose.as_deref().unwrap_or("").is_empty() {
+        return Ok(());
+    }
+    if req.image.trim().is_empty() {
+        return Err("Imagem Docker obrigatória".into());
+    }
+    Ok(())
+}
+
 async fn publish_app(State(st): State<AppState>, Json(req): Json<PublishRequest>) -> Response {
+    if let Err(e) = validate_publish_request(&req) {
+        return err(StatusCode::BAD_REQUEST, e);
+    }
     let compose = publish::build_compose(&req, &st.cfg.domain);
     let git = st.cfg.git.clone();
     let (req_c, compose_c) = (req.clone(), compose.clone());
