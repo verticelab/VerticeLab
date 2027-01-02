@@ -835,7 +835,11 @@ async fn auth_password(
     if let Err(e) = st.auth.change_password(&user.username, &req.current, &req.new) {
         return err(StatusCode::BAD_REQUEST, &e);
     }
-    Json(json!({"status": "ok"})).into_response()
+    Json(json!({
+        "status": "saved",
+        "message": "Senha alterada com sucesso. Outras sessões foram encerradas.",
+        "warnings": []
+    })).into_response()
 }
 
 #[derive(serde::Deserialize)]
@@ -848,7 +852,10 @@ async fn auth_recover_request(
     Json(req): Json<RecoverRequestReq>,
 ) -> Response {
     let _code = st.auth.request_recovery(&req.username);
-    Json(json!({"status": "ok"})).into_response()
+    Json(json!({
+        "status": "sent",
+        "message": "Se a conta existir, um código foi enviado pelos canais de notificação ligados."
+    })).into_response()
 }
 
 #[derive(serde::Deserialize)]
@@ -878,7 +885,12 @@ async fn users_list(
     if !user.is_admin {
         return err(StatusCode::FORBIDDEN, "Só administradores podem fazer isto.");
     }
-    Json(json!({"users": st.auth.list_users()})).into_response()
+    let languages = json!({
+        "en": "English",
+        "pt-BR": "Português (Brasil)",
+        "es": "Español"
+    });
+    Json(json!({"users": st.auth.list_users(), "languages": languages})).into_response()
 }
 
 #[derive(serde::Deserialize)]
@@ -902,7 +914,7 @@ async fn users_create(
     if let Err(e) = st.auth.create_user(&req.username, &req.password, role, language) {
         return err(StatusCode::BAD_REQUEST, &e);
     }
-    Json(json!({"status": "created"})).into_response()
+    Json(st.auth.list_users()).into_response()
 }
 
 async fn users_delete(
@@ -919,7 +931,7 @@ async fn users_delete(
         }
         return err(StatusCode::BAD_REQUEST, &e);
     }
-    Json(json!({"status": "deleted"})).into_response()
+    Json(st.auth.list_users()).into_response()
 }
 
 /// Sessão vinda do Authelia, com domínio, ligado e o segredo do Traefik (ver auth::sso_candidate).
