@@ -79,8 +79,8 @@ Portuguese version: [API.pt-BR.md](API.pt-BR.md).
 
 | Method | Route | Summary | Backend today |
 |---|---|---|---|
-| GET | `/api/appearance` | Account appearance / Aparência da conta | Rust only |
-| PUT | `/api/appearance` | Save account appearance / Salvar aparência da conta | Rust only |
+| GET | `/api/appearance` | Account appearance / Aparência da conta | Rust (parity proven) |
+| PUT | `/api/appearance` | Save account appearance / Salvar aparência da conta | Rust (parity proven) |
 
 ## apps / apps
 

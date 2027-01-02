@@ -79,8 +79,8 @@ Versão em inglês: [API.en.md](API.en.md).
 
 | Método | Rota | Resumo | Backend hoje |
 |---|---|---|---|
-| GET | `/api/appearance` | Account appearance / Aparência da conta | só Rust |
-| PUT | `/api/appearance` | Save account appearance / Salvar aparência da conta | só Rust |
+| GET | `/api/appearance` | Account appearance / Aparência da conta | Rust (paridade provada) |
+| PUT | `/api/appearance` | Save account appearance / Salvar aparência da conta | Rust (paridade provada) |
 
 ## apps / apps
 

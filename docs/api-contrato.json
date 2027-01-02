@@ -2723,7 +2723,7 @@
     }
   },
   "info": {
-    "description": "**English:** REST API of the VerticeLab homelab panel. Sign in through the panel first; every `/api/` route needs the session cookie, and administration routes need an admin account. Each operation states which backend answers it today (Rust with proven parity, Python, or Rust only), because the panel is migrating from Python to Rust route by route.\n\n**Português:** API REST do painel de homelab VerticeLab. Entre pelo painel antes; toda rota `/api/` exige o cookie de sessão, e rotas de administração exigem conta de administrador. Cada operação diz qual backend responde hoje (Rust com paridade provada, Python ou só Rust), porque o painel está migrando de Python para Rust rota a rota.",
+    "description": "**English:** REST API of the VerticeLab homelab panel. Sign in through the panel first; every `/api/` route needs the session cookie, and administration routes need an admin account. Each operation states which backend answers it today (Rust with proven parity, Python, or Rust (parity proven)), because the panel is migrating from Python to Rust route by route.\n\n**Português:** API REST do painel de homelab VerticeLab. Entre pelo painel antes; toda rota `/api/` exige o cookie de sessão, e rotas de administração exigem conta de administrador. Cada operação diz qual backend responde hoje (Rust com paridade provada, Python ou Rust (paridade provada)), porque o painel está migrando de Python para Rust rota a rota.",
     "title": "VerticeLab API"
   },
   "openapi": "3.1.0",
@@ -4407,7 +4407,7 @@
     },
     "/api/appearance": {
       "get": {
-        "description": "**English:** Reads account appearance. Backend today: Rust only.\n\n**Português:** Lê aparência da conta. Backend hoje: só Rust.\n\nReads this account appearance (theme, accent, wallpaper, transparency) saved on the server, or null when the account never saved one. / Lê a aparência desta conta (tema, acento, papel de parede, transparência) salva no servidor, ou null quando a conta nunca salvou.",
+        "description": "**English:** Reads account appearance. Backend today: Rust (parity proven).\n\n**Português:** Lê aparência da conta. Backend hoje: Rust (paridade provada).\n\nReads this account appearance (theme, accent, wallpaper, transparency) saved on the server, or null when the account never saved one. / Lê a aparência desta conta (tema, acento, papel de parede, transparência) salva no servidor, ou null quando a conta nunca salvou.",
         "responses": {
           "200": {
             "description": "Saved appearance or null / Aparência salva ou null"
@@ -4431,7 +4431,7 @@
         "x-verticelab-backend": "soNoRust"
       },
       "put": {
-        "description": "**English:** Replaces or updates account appearance. Backend today: Rust only.\n\n**Português:** Substitui ou atualiza aparência da conta. Backend hoje: só Rust.\n\nSaves this account appearance on the server so every device opens with the same look; the browser keeps only a cache. / Salva a aparência desta conta no servidor para todo aparelho abrir com o mesmo visual; o navegador guarda só um cache.",
+        "description": "**English:** Replaces or updates account appearance. Backend today: Rust (parity proven).\n\n**Português:** Substitui ou atualiza aparência da conta. Backend hoje: Rust (paridade provada).\n\nSaves this account appearance on the server so every device opens with the same look; the browser keeps only a cache. / Salva a aparência desta conta no servidor para todo aparelho abrir com o mesmo visual; o navegador guarda só um cache.",
         "requestBody": {
           "content": {
             "application/json": {

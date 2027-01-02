@@ -90,7 +90,7 @@ BACKENDS = {
 
 # Rotas novas só do Rust que ainda não nascem do FastAPI. Entram aqui para o
 # Swagger e a referência gerada continuarem completos e bilíngues; o backend
-# que responde é marcado por rotas_liberadas.json (soNoRust).
+# que responde é marcado por rotas_liberadas.json (liberadas).
 ROTAS_SO_RUST = {
     "/api/appearance": {
         "get": {
