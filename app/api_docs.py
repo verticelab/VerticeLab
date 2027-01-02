@@ -18,6 +18,7 @@ from pathlib import Path
 # Recurso por segmento de caminho: (inglês, português).
 RECURSOS = {
     "activity": ("activity history", "histórico de atividades"),
+    "appearance": ("account appearance", "aparência da conta"),
     "authelia": ("single sign-on (Authelia)", "login único (Authelia)"),
     "admin": ("administration", "administração"),
     "ai": ("AI connections", "conexões de IA"),
@@ -91,6 +92,19 @@ BACKENDS = {
 # Swagger e a referência gerada continuarem completos e bilíngues; o backend
 # que responde é marcado por rotas_liberadas.json (soNoRust).
 ROTAS_SO_RUST = {
+    "/api/appearance": {
+        "get": {
+            "summary": "Account appearance / Aparência da conta",
+            "description": "Reads this account appearance (theme, accent, wallpaper, transparency) saved on the server, or null when the account never saved one. / Lê a aparência desta conta (tema, acento, papel de parede, transparência) salva no servidor, ou null quando a conta nunca salvou.",
+            "responses": {"200": {"description": "Saved appearance or null / Aparência salva ou null"}},
+        },
+        "put": {
+            "summary": "Save account appearance / Salvar aparência da conta",
+            "description": "Saves this account appearance on the server so every device opens with the same look; the browser keeps only a cache. / Salva a aparência desta conta no servidor para todo aparelho abrir com o mesmo visual; o navegador guarda só um cache.",
+            "requestBody": {"required": True, "content": {"application/json": {"schema": {"type": "object", "required": ["layout", "shell", "shellChosen", "mode", "accent", "textColor", "wallpaperId", "blur", "transparency", "iconStyle"], "properties": {"layout": {"type": "string"}, "shell": {"type": "string", "enum": ["redesenho", "atual", "modulos"]}, "shellChosen": {"type": "boolean"}, "mode": {"type": "string", "enum": ["dark", "light"]}, "accent": {"type": "string"}, "textColor": {"type": "string"}, "wallpaperId": {"type": "string"}, "blur": {"type": "number"}, "transparency": {"type": "number"}, "iconStyle": {"type": "string", "enum": ["round", "square"]}}}}}},
+            "responses": {"200": {"description": "Saved appearance / Aparência salva"}},
+        },
+    },
     "/api/home-integrations": {"get": {"summary": "Home integrations / Integrações da Home", "description": "Lists this account integrations without secrets. / Lista as integrações desta conta sem segredos.", "responses": {"200": {"description": "Integrations / Integrações"}}}},
     "/api/home-integrations/{kind}": {
         "put": {"summary": "Save home integration / Salvar integração da Home", "description": "Saves URL, username, parameters and secret on the server. The secret is never returned; empty keeps the saved one. / Salva endereço, usuário, parâmetros e segredo no servidor. O segredo nunca é devolvido; vazio mantém o salvo.", "parameters": [{"name": "kind", "in": "path", "required": True, "schema": {"type": "string"}}], "requestBody": {"required": True, "content": {"application/json": {"schema": {"type": "object", "required": ["url"], "properties": {"url": {"type": "string"}, "username": {"type": "string"}, "secret": {"type": "string"}, "params": {"type": "object", "additionalProperties": {"type": "string"}}}}}}}, "responses": {"200": {"description": "Saved integration without secret / Integração salva sem segredo"}}},

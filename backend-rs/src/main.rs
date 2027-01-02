@@ -69,6 +69,7 @@ mod todos;
 mod wallpapers;
 mod shortcuts;
 mod alertas_api;
+mod aparencia;
 mod resumo_semanal;
 mod system;
 mod leituras;
@@ -285,6 +286,7 @@ async fn main() {
         .route("/api/tailscale/hosts/:id/ssh", put(tailscale_terminal::save_ssh_config))
         .route("/api/tailscale/sessions", get(tailscale_terminal::sessions))
         .route("/api/telemetria", get(telemetria::ler_estado).put(telemetria::decidir_estado))
+        .route("/api/appearance", get(aparencia::get).put(aparencia::put))
         .route("/api/hosts", get(hosts::list).post(hosts::add))
         .route("/api/hosts/plan", post(hosts::plan_add))
         .route("/api/hosts/license/plan", post(hosts::plan_license))
