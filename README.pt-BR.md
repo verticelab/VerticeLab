@@ -20,6 +20,17 @@ Plataforma de homelab inspirada na experiência do **Cosmos OS / HexCasa**, mas 
 
 As capturas da Visão Geral nova (computador e celular) acompanham as notas da v4.11.0; as capturas do assistente de primeiro uso abaixo estão em `docs/img/`. No painel real, host, sensor ou serviço que não existe fica vazio, sem valor de exemplo.
 
+## Experimente a demo pública
+
+**https://demo.hadestech.com.br** — entre com o usuário `demo`, senha
+`demo1234`. É o painel de verdade sobre um homelab fictício
+(`casa-demo`): somente leitura para a infraestrutura, widgets e layout
+editáveis, sem socket do Docker, sem `/proc` do host e sem saída de
+rede. Tudo volta ao estado inicial a cada **3 dias (72h)**. Quer
+receber novidades do VerticeLab por e-mail? Inscreva-se em
+**https://demo.hadestech.com.br/inscricao** (descadastro na mesma
+página). Detalhes em [demo/README.md](demo/README.md).
+
 ## O que ele faz
 
 - **Visão Geral operacional por padrão:** hosts, contêineres, rede, alertas agrupados, implantações recentes e estado de backup numa tela escura e densa, com histórico 24h/7d/30d, temperatura, ventoinha, SMART e carga quando o host informa.
@@ -47,7 +58,7 @@ Versão atual: [v4.24.0](https://github.com/verticelab/VerticeLab/releases/tag/v
 - **Instalar simples em 3 decisões:** endereço, quem entra (só você com login único ou sem login) e backup diário (padrão ligado), com os padrões à mostra em chips e o avançado recolhido. A validação aponta o campo errado antes de gerar o compose.
 - **Detalhe do app honesto:** app parado diz que não há métrica enquanto não roda, carregando/erro/sem leitura são explicados, tile só aparece com número de verdade e o diagnóstico vem em linguagem de gente, com próximo passo e **Tentar de novo** — sem `HTTP 500` cru tomando a aba.
 - **Correções da auditoria v4.23:** banner de nova versão dispensável por versão; segredos com estado configurado/não configurado e Substituir sem exibir o valor; senha de usuário novo com mínimo de 12, letra e número; busca da Loja instantânea, sem acento e sem Enter, com descrição curta no card; toasts ao copiar; sino que não marca tudo como lido ao abrir; limpeza e varredura de disco com cancelar/parar de acompanhar e timeout.
-- **Demo pública isolada:** painel de verdade com homelab fictício e conta pública somente leitura, sem socket do Docker, sem `/proc` do host, sem saída de rede e com reset periódico. Imagens no GHCR da organização `verticelab`.
+- **Demo pública isolada:** painel de verdade com homelab fictício e conta pública somente leitura, sem socket do Docker, sem `/proc` do host, sem saída de rede, reset a cada 3 dias (72h) e página de inscrição em atualizações em `/inscricao`. Imagens no GHCR da organização `verticelab`.
 
 Atualize em Configurações > Servidor e baixe a nova versão no Agamemnon.
 

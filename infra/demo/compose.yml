@@ -7,6 +7,18 @@
 # The panel runs with no Docker socket, no host /proc and no egress to the
 # internet or the LAN: it talks to a fictional host (demo-host) on an
 # internal network, and only the gateway shows up in Traefik.
+#
+# Reset a cada 3 dias (72h): o serviço demo-reset guarda o relógio no volume
+# demo-reset-state e grava o marcador reset-due; quem recria o stack é o
+# infra/demo/reset.sh no host (cron de hora em hora), apagando só os volumes
+# descartáveis. demo-inscricoes (inscrições em atualizações, /inscricao) e
+# demo-reset-state NUNCA são apagados no reset. Sem socket do Docker aqui.
+#
+# Reset every 3 days (72h): the demo-reset service keeps the clock on the
+# demo-reset-state volume and writes the reset-due marker; the stack is
+# recreated by infra/demo/reset.sh on the host (hourly cron), wiping only
+# the disposable volumes. demo-inscricoes (update signups, /inscricao) and
+# demo-reset-state are NEVER wiped by the reset. No Docker socket here.
 name: verticelab-demo
 
 networks:
@@ -16,6 +28,7 @@ networks:
     internal: true
 
 volumes:
+  # Descartáveis no reset de 72h / Disposable in the 72h reset:
   demo-data:
   demo-pgdata:
   demo-infra:
@@ -23,6 +36,10 @@ volumes:
   fakesys-block:
   fakesys-hwmon:
   fakesys-thermal:
+  # Permanentes (sobrevivem ao reset): inscrições/acessos e o relógio.
+  # Permanent (survive the reset): signups/access log and the clock.
+  demo-inscricoes:
+  demo-reset-state:
 
 # IMAGE_REF é o que o agente do Orfeu injeta (deploy e rollback do gateway).
 # IMAGE_REF is what the Orfeu agent injects (gateway deploy and rollback).
@@ -73,6 +90,25 @@ services:
     networks: [demo-internal]
     mem_limit: 128m
     cpus: 0.5
+
+  # Dono certo nos volumes permanentes (gateway e relógio rodam sem root).
+  # Right owner on the permanent volumes (gateway and clock run non-root).
+  inscricoes-init:
+    <<: *demo
+    user: "0:0"
+    cap_add: [CHOWN]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        mkdir -p /var/lib/demo-inscricoes /var/lib/demo-reset &&
+        chown -R 10001:10001 /var/lib/demo-inscricoes /var/lib/demo-reset &&
+        chmod 700 /var/lib/demo-inscricoes /var/lib/demo-reset
+    volumes:
+      - demo-inscricoes:/var/lib/demo-inscricoes
+      - demo-reset-state:/var/lib/demo-reset
+    network_mode: none
+    mem_limit: 64m
+    cpus: 0.25
 
   demo-postgres:
     image: postgres:16-alpine
@@ -191,7 +227,16 @@ services:
     cpus: 0.5
 
   # Única porta pública: limite por IP + bloqueios da conta compartilhada.
-  # The only public door: per-IP limit + shared-account blocks.
+  # Também serve /inscricao (atualizações) e guarda inscrição/acesso no
+  # volume demo-inscricoes, que o reset de 72h não apaga. O endpoint
+  # /demo-admin e /inscricao/admin só existem com DEMO_ADMIN_TOKEN (ou o
+  # antigo DEMO_INSCRICOES_ADMIN_TOKEN) no ambiente
+  # do host (.env ao lado do compose); sem token, 404.
+  # The only public door: per-IP limit + shared-account blocks. It also
+  # serves /inscricao (updates) and stores signups/access on the
+  # demo-inscricoes volume, which the 72h reset does not wipe. The
+  # /inscricao/admin endpoint only exists with DEMO_INSCRICOES_ADMIN_TOKEN
+  # in the host environment (.env next to the compose); no token, 404.
   gateway:
     <<: *demo
     command: ["gateway"]
@@ -199,6 +244,11 @@ services:
     environment:
       DEMO_GATEWAY_BIND: 0.0.0.0:8080
       DEMO_PANEL: panel:8000
+      DEMO_INSCRICOES_DIR: /var/lib/demo-inscricoes
+      DEMO_ADMIN_TOKEN: ${DEMO_ADMIN_TOKEN:-}
+      DEMO_INSCRICOES_ADMIN_TOKEN: ${DEMO_INSCRICOES_ADMIN_TOKEN:-}
+    volumes:
+      - demo-inscricoes:/var/lib/demo-inscricoes
     networks: [proxy, demo-internal]
     ports:
       - "127.0.0.1:8096:8080"
@@ -210,6 +260,8 @@ services:
     depends_on:
       panel:
         condition: service_started
+      inscricoes-init:
+        condition: service_completed_successfully
     mem_limit: 128m
     cpus: 0.5
     healthcheck:
@@ -217,3 +269,30 @@ services:
       interval: 10s
       timeout: 3s
       retries: 6
+
+  # Relógio do reset de 3 dias (72h): sem rede, sem socket do Docker. Só
+  # guarda o instante do último reset e grava o marcador reset-due; quem
+  # recria o stack é o infra/demo/reset.sh no host (cron de hora em hora).
+  # 3-day (72h) reset clock: no network, no Docker socket. It only keeps
+  # the last-reset instant and writes the reset-due marker; the stack is
+  # recreated by infra/demo/reset.sh on the host (hourly cron).
+  demo-reset:
+    <<: *demo
+    command: ["reset-watch"]
+    restart: unless-stopped
+    environment:
+      DEMO_RESET_DIR: /var/lib/demo-reset
+      DEMO_RESET_INTERVAL_SECS: "259200"
+    volumes:
+      - demo-reset-state:/var/lib/demo-reset
+    network_mode: none
+    depends_on:
+      inscricoes-init:
+        condition: service_completed_successfully
+    mem_limit: 64m
+    cpus: 0.25
+    healthcheck:
+      test: ["CMD", "verticelab-demo", "reset-status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

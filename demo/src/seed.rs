@@ -282,11 +282,13 @@ pub fn seed_api(panel: &str) -> Result<(), String> {
     let note_text = "Esta é a demo pública do VerticeLab: um homelab fictício (casa-demo), \
         com apps, containers, alertas e gráficos de exemplo. Nada aqui é o servidor real.\n\n\
         A conta demo é somente leitura para a infraestrutura; você pode mexer nos widgets \
-        e no layout. Tudo volta ao estado inicial a cada 6 horas.\n\n\
+        e no layout. Tudo volta ao estado inicial a cada 3 dias (72h). Quer novidades do \
+        VerticeLab? Inscreva-se em /inscricao.\n\n\
         This is the VerticeLab public demo: a fictional homelab (casa-demo) with example \
         apps, containers, alerts and charts. Nothing here is the real server. The demo \
         account is read-only for infrastructure; widgets and layout are yours to play \
-        with. Everything resets every 6 hours.";
+        with. Everything resets every 3 days (72h). Want VerticeLab news? Sign up \
+        at /inscricao.";
     let (_, note) = client.json(
         "POST",
         "/api/widgets",

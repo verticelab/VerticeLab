@@ -2,6 +2,18 @@
 
 ## Não lançado
 
+- **Demo pública: reset a cada 3 dias e inscrição em atualizações:** a demo
+  (demo.hadestech.com.br, conta demo/demo1234) volta ao estado inicial a cada
+  72h — relógio no serviço demo-reset do stack e execução pelo
+  infra/demo/reset.sh no host, apagando só os volumes descartáveis. Nova
+  página /inscricao (PT/EN/ES) para receber novidades do VerticeLab, com
+  consentimento e descadastro na mesma página; guarda só e-mail, IP,
+  data/hora, tipo e consentimento (acesso: só IP e data/hora, 1/hora por
+  IP), em volume que sobrevive ao reset, leitura só do dono em /demo-admin
+  e /inscricao/admin com token de ambiente. Rota /telemetria reservada para
+  a frente separada de telemetria opt-in anônima (sem IP), hoje 501 sem
+  gravar nada.
+
 ## v4.24.0 — 02/01/2027
 
 Redesenho aprovado: navegação única de 5 lugares como padrão, instalar
