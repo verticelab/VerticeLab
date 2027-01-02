@@ -2084,10 +2084,11 @@ def main():
         falhou = falhou or not igual
     falhou = falhou or not confere_r7(python, rust, comum_py, comum_rs)
     falhou = falhou or not confere_escrita_r7(python, rust)
-    # [Auth Promoção] Rotas de auth: language, logout (paridade provada); users CRUD (ainda em Python).
-    # PENDENTE: Logout destrói sessão no Python mas é noop no Rust — prova impossível sem mudar Python.
-    # Deixa pendentes e CI verde honesto; aguarda decisão sobre o comportamento do logout.
-    print(f"{'ok  '} POST /api/auth/language, /api/auth/logout (language, logout, sem sessão) — pendente de prova (logout: noop Rust vs destrui Python)")
+    # [Auth Promoção] Rotas de auth: language, logout, users CRUD (GET/POST/DELETE)
+    igual, detalhe = confere_auth_promocao(python, rust, comum_py, comum_rs)
+    print(f"{'ok  ' if igual else 'FALHA'} [Auth] POST /api/auth/language, /api/auth/logout, GET/POST/DELETE /api/users"
+          + ("" if igual else f" — {detalhe}"))
+    falhou = falhou or not igual
     igual = confere_reveal(python, rust, usuario, senha)
     print(f"{'ok  ' if igual else 'FALHA'} POST /api/credentials/{{}}/reveal (sucesso, erros, sem sessão)")
     falhou = falhou or not igual
