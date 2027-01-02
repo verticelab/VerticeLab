@@ -112,7 +112,7 @@ pub async fn filtra(State(_st): State<AppState>, req: Request, next: Next) -> Re
     // Sem Python: rotas pendentes retornam 404. O harness de paridade não mais funciona.
     let do_laco = pelo_avaliador(crate::avaliador::rust_avalia(), &metodo, &caminho);
     if pendente(&metodo, &caminho) && !do_laco && !paridade_pedida(chave, cabecalho.as_deref(), &metodo, &caminho) {
-        return (axum::http::StatusCode::NOT_FOUND, axum::Json(serde_json::json!({"detail": "Rota não encontrada."}))).into_response();
+        return crate::err(axum::http::StatusCode::NOT_FOUND, "Rota não encontrada.");
     }
     let do_rust = do_laco
         || liberada(&metodo, &caminho)
@@ -120,7 +120,7 @@ pub async fn filtra(State(_st): State<AppState>, req: Request, next: Next) -> Re
         || sonda(&metodo, &caminho)
         || paridade_pedida(chave, cabecalho.as_deref(), &metodo, &caminho);
     if !do_rust {
-        return (axum::http::StatusCode::NOT_FOUND, axum::Json(serde_json::json!({"detail": "Rota não encontrada."}))).into_response();
+        return crate::err(axum::http::StatusCode::NOT_FOUND, "Rota não encontrada.");
     }
     // Corpo JSON que não se lê: o Python responde (o parser de lá gera a mensagem do 422),
     // e nada é gravado aqui. Só para corpo JSON; upload binário segue para o Rust.
@@ -145,7 +145,7 @@ pub async fn filtra(State(_st): State<AppState>, req: Request, next: Next) -> Re
                     let crate::corpo_json::Decisao::Responde(status, corpo) = crate::corpo_json::recusa(&bytes);
                     req.extensions_mut().insert(CorpoRecusado(status, corpo));
                 }
-                _ => return (axum::http::StatusCode::BAD_REQUEST, axum::Json(serde_json::json!({"detail": "Corpo JSON inválido."}))).into_response(),
+                _ => return crate::err(axum::http::StatusCode::BAD_REQUEST, "Corpo JSON inválido."),
             }
         }
         req
