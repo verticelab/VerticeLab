@@ -1,6 +1,8 @@
 # Changelog
 
-## Não lançado
+## v4.27.0 — 02/01/2027
+
+Template admin em lote: aparência na conta, sol/lua em todas as telas, navegação única sem layout reserva, Discos e Histórico restaurados como abas do Sistema, registro de funcionalidades e UI componentizada.
 
 - **Aparência salva na conta e template mais firme [VL-139/141/142/148]:**
   tema, acento, papel de parede e transparência moram no servidor, por

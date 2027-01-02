@@ -11,7 +11,7 @@
 
 **Site do projeto:** https://www.hadestech.com.br/verticelab · produto open source da [HadesTech](https://www.hadestech.com.br)
 
-**Versão atual:** [v4.26.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.26.0)
+**Versão atual:** [v4.27.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.27.0)
 
 Plataforma de homelab inspirada na experiência do **Cosmos OS / HexCasa**, mas **100% orientada a GitOps**: cada app instalado vira um `docker-compose.yml` commitado no seu repositório Git, revisável, versionado e reconstruível quando você precisar.
 
@@ -49,6 +49,15 @@ página). Detalhes em [demo/README.md](demo/README.md).
 - **Conexões de IA:** testa conexões de provedores, lista modelos e acompanha o estado pelo painel.
 - **Idiomas e celular:** português (Brasil), inglês e espanhol no painel, PWA instalável e app mobile em Flutter para alertas, contêineres, logs e Loja.
 - **Backend em Rust, crescendo em paridade:** avaliação de alertas e leitura do host estão sendo portadas para Rust com testes de paridade por fixture contra o Python; o Python segue padrão até o laço em Rust estar provado ao vivo.
+
+## Novidades na 4.27.0
+
+Aparência salva na conta e sol/lua em todas as telas (computador,
+celular, login, modais); navegação única sem layout reserva; Discos
+(SMART, limpeza, órfãos) e Histórico restaurados como abas do Sistema;
+busca única, aviso nomeado com Desfazer e centro de alertas único.
+Registro em `docs/funcionalidades.json` presta conta de cada função.
+Baixe em Configurações > Servidor no host principal (Agamemnon).
 
 ## Novidades na 4.26.0
 
