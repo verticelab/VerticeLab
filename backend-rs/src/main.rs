@@ -1009,12 +1009,9 @@ async fn ai_explain(State(st): State<AppState>, Extension(user): Extension<Sessi
 }
 
 /// Sonda da frente Rust. A resposta vem do próprio Rust: `status` e `version` dizem respeito só à
-/// frente Rust, que responde mesmo que o Python atrás esteja fora. O estado do Python sai em
-/// `python` (ok ou indisponível) e os dados do painel (commit, domínio, catálogo) vêm dele quando
-/// ele responde. O atualizador lê `version` para decidir se volta a versão anterior.
-async fn health(State(st): State<AppState>) -> impl IntoResponse {
-    let python = st.upstream.get_json("/api/health").await;
-    (StatusCode::OK, Json(sonda_saude(python, &release_notes::app_version())))
+/// frente Rust. O atualizador lê `version` para decidir se volta a versão anterior.
+async fn health(_state: State<AppState>) -> impl IntoResponse {
+    (StatusCode::OK, Json(sonda_saude(None, &release_notes::app_version())))
 }
 
 fn sonda_saude(python: Option<Value>, versao_rust: &str) -> Value {
@@ -2670,12 +2667,12 @@ fn arquivos_no_rust() -> bool {
 }
 
 /// Confere o caminho, lê pelo auxiliar e responde como host_files: listagem, conteúdo ou imagem.
-async fn arquivos_responde(st: &AppState, req: Request, modo: &str) -> Response {
+async fn arquivos_responde(_st: &AppState, req: Request, modo: &str) -> Response {
     if !arquivos_no_rust() {
-        return proxy::forward(&st.upstream, req).await;
+        return (StatusCode::NOT_FOUND, Json(json!({"detail": "Rota não encontrada."}))).into_response();
     }
     let Some(caminho) = caminho_da_query(&req) else {
-        return proxy::forward(&st.upstream, req).await;
+        return (StatusCode::BAD_REQUEST, Json(json!({"detail": "Caminho não especificado."}))).into_response();
     };
     let dir = PathBuf::from(env_or("VERTICELAB_DATA_DIR", "/var/lib/verticelab"));
     let raizes = arquivos_leitura::raizes(&dir);
@@ -2754,12 +2751,12 @@ async fn files_image(State(st): State<AppState>, req: Request) -> Response {
 }
 
 /// GET /api/files/download: o corpo vai em fluxo, do auxiliar até o cliente. Se o cliente sair, o container é removido.
-async fn files_download(State(st): State<AppState>, req: Request) -> Response {
+async fn files_download(State(_st): State<AppState>, req: Request) -> Response {
     if !arquivos_no_rust() {
-        return proxy::forward(&st.upstream, req).await;
+        return (StatusCode::NOT_FOUND, Json(json!({"detail": "Rota não encontrada."}))).into_response();
     }
     let Some(caminho) = caminho_da_query(&req) else {
-        return proxy::forward(&st.upstream, req).await;
+        return (StatusCode::BAD_REQUEST, Json(json!({"detail": "Caminho não especificado."}))).into_response();
     };
     let dir = PathBuf::from(env_or("VERTICELAB_DATA_DIR", "/var/lib/verticelab"));
     let raizes = arquivos_leitura::raizes(&dir);
@@ -3041,11 +3038,11 @@ mod testes_dav_escrita {
     }
 }
 
-async fn dav_entrada(State(st): State<AppState>, Path(params): Path<Vec<String>>, req: Request) -> Response {
+async fn dav_entrada(State(_st): State<AppState>, Path(params): Path<Vec<String>>, req: Request) -> Response {
     let metodo = req.method().as_str().to_string();
     let escrita = matches!(metodo.as_str(), "PUT" | "DELETE" | "MKCOL");
     if !arquivos_no_rust() || !(matches!(metodo.as_str(), "PROPFIND" | "GET" | "HEAD" | "OPTIONS") || escrita) {
-        return proxy::forward(&st.upstream, req).await;
+        return (StatusCode::NOT_FOUND, Json(json!({"detail": "Rota não encontrada."}))).into_response();
     }
     let nome = params.first().cloned().unwrap_or_default();
     let rest = params.get(1).cloned().unwrap_or_default();
