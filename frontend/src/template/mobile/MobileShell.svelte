@@ -5,7 +5,7 @@
   import { activeRoute, searchOpen, settingsSection, themeState } from '../store.js';
   import { placeForRoute } from '../../lib/redesenho-nav.js';
   import AccountMenu from '../components/AccountMenu.svelte';
-  import ThemeToggle from '../components/ThemeToggle.svelte';
+  import ThemeToggle from '../../ui/ThemeToggle.svelte';
   import { isAdmin, me } from '../../lib/live.js';
   import { unread } from '../../lib/notifications.js';
   import { t } from '../../lib/i18n.js';

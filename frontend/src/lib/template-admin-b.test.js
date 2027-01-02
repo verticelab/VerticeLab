@@ -12,8 +12,9 @@ test('VL-140: busca Ctrl+K uma só no desktop (topbar), sem duplicada na lateral
   const topbar = read('template/components/Topbar.svelte');
   assert.ok(!sidebar.includes('searchOpen.set(true)'), 'lateral voltou a ter busca');
   assert.ok(!sidebar.includes('aria-keyshortcuts'), 'lateral voltou a anunciar Ctrl+K');
-  // Navegacao unica: um botao de busca na topbar.
-  assert.equal(topbar.match(/aria-keyshortcuts="Control\+K Meta\+K"/g).length, 1);
+  // Navegacao unica: uma busca na topbar, primitivo ui/SearchBox.
+  assert.equal(topbar.match(/<SearchBox/g).length, 1);
+  assert.match(read('ui/SearchBox.svelte'), /aria-keyshortcuts="Control\+K Meta\+K"/);
 });
 
 test('VL-140: Início com um h1 e um nome (sem Home duplicado)', () => {

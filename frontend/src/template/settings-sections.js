@@ -1,4 +1,5 @@
 // Seções de Configurações, por intenção: um assunto, um lugar.
+// Backups/Rede/IA/Hosts/Discos moram nas abas do Sistema: sem card duplicado aqui.
 // A tela e a busca (Ctrl+K) leem esta lista.
 import { ArrowUpCircle, Bell, TriangleAlert, Container, DatabaseBackup, HardDrive, KeyRound, LayoutGrid, Network, Palette, Server, SlidersHorizontal, Sparkles, Users, ArrowDownToLine, Smartphone, Wrench } from 'lucide-svelte';
 
@@ -13,12 +14,10 @@ export const SETTINGS_ALIASES = {
 export const SETTINGS_GROUPS = [
   { id: 'conta', titleKey: 'settings.group.conta', ids: ['geral', 'pwa'] },
   { id: 'aparencia', titleKey: 'settings.group.aparencia', ids: ['aparencia', 'widgets'] },
-  { id: 'apps', titleKey: 'settings.group.apps', ids: ['servicos', 'atualizar-apps', 'ferramentas', 'backup'] },
-  { id: 'ia', titleKey: 'settings.group.ia', ids: ['ia'] },
-  { id: 'hosts-rede', titleKey: 'settings.group.hosts-rede', ids: ['hosts', 'rede'] },
+  { id: 'apps', titleKey: 'settings.group.apps', ids: ['servicos', 'atualizar-apps', 'ferramentas'] },
   { id: 'seguranca', titleKey: 'settings.group.seguranca', ids: ['usuarios', 'sso', 'chaves'] },
   { id: 'notificacoes', titleKey: 'settings.group.notificacoes', ids: ['notificacoes'] },
-  { id: 'sistema', titleKey: 'settings.group.sistema', ids: ['servidor', 'armazenamento', 'importar'] },
+  { id: 'sistema', titleKey: 'settings.group.sistema', ids: ['servidor', 'importar'] },
   { id: 'perigo', titleKey: 'settings.group.perigo', ids: ['perigo'] },
 ];
 

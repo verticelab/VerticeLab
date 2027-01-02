@@ -3,7 +3,7 @@
   import { onDestroy, onMount } from 'svelte';
   import { AppWindow, LayoutGrid, Link2, HardDrive, LogOut, Play, RotateCw, ScrollText, Search, SlidersHorizontal, Square, SquareTerminal, SunMoon, Thermometer } from 'lucide-svelte';
   import SelfhIcon from '../template/components/SelfhIcon.svelte';
-  import ThemeToggle from '../template/components/ThemeToggle.svelte';
+  import ThemeToggle from '../ui/ThemeToggle.svelte';
   import { searchScreensRdFor } from '../template/nav.js';
   import { SETTINGS_SECTIONS } from '../template/settings-sections.js';
   import { activeRoute, appPanel, hostDetail, openAppPanel, settingsSection, shortcutForm, storeApp, themeState, widgetsDialog } from '../template/store.js';
@@ -73,7 +73,7 @@
         hint: n.hash.replace('#', ''), words: n.words, icon: n.icon, start: true,
         run: n.section ? goSettings(n.section) : go(n.route),
       }));
-  $: settings = SETTINGS_SECTIONS.filter((s) => isAdmin || !s.admin).flatMap((s) => {
+  $: settings = SETTINGS_SECTIONS.filter((s) => (isAdmin || !s.admin) && !['backup', 'rede', 'ia', 'hosts', 'armazenamento'].includes(s.id)).flatMap((s) => {
     const name = $t(`settings.section.${s.id}`);
     return [
       { id: `set:${s.id}`, group: $t('search.groupSetting'), label: name, hint: $t('settings.title'), icon: s.icon, run: goSettings(s.id) },

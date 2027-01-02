@@ -20,7 +20,8 @@ test('redesenho: IA, Backups e Rede só como aba do Sistema', () => {
     assert.ok(tabs.includes(id), `aba ${id} falta no Sistema`);
   }
   assert.ok(!PLACE_IDS.includes('ia') && !PLACE_IDS.includes('backups') && !PLACE_IDS.includes('rede'));
-  assert.deepEqual(systemTabsFor('user').map((t) => t.id), ['resumo', 'operacao', 'configuracoes']);
+  assert.deepEqual(systemTabsFor('user').map((t) => t.id), ['resumo', 'operacao', 'historico', 'configuracoes']);
+  for (const id of ['discos', 'historico']) assert.ok(tabs.includes(id), `aba ${id} restaurada falta`);
 });
 
 test('redesenho: hash real de cada lugar, vista e aba', () => {
@@ -47,7 +48,7 @@ test('redesenho: hash volta para a rota certa (ida e volta)', () => {
     ['inicio-apps', ''], ['apps', ''], ['gitops', ''], ['loja', ''], ['arquivos', ''],
     ['alertas', ''], ['inicio', ''], ['operacao', ''], ['sistema-hosts', ''],
     ['configuracoes', 'backup'], ['configuracoes', 'ia'], ['configuracoes', 'geral'],
-    ['configuracoes', 'usuarios'], ['historico', ''],
+    ['configuracoes', 'usuarios'], ['historico', ''], ['configuracoes', 'armazenamento'],
   ]) {
     const back = routeForHash(hashForRoute(route, section));
     assert.equal(back.route, route, `${route} não voltou do hash`);

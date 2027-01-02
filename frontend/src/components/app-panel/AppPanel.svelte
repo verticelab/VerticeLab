@@ -7,7 +7,7 @@
   import { STATES } from '../../lib/apps.js';
   import { t } from '../../lib/i18n.js';
   import SelfhIcon from '../../template/components/SelfhIcon.svelte';
-  import ThemeToggle from '../../template/components/ThemeToggle.svelte';
+  import ThemeToggle from '../../ui/ThemeToggle.svelte';
   import Loading from '../Loading.svelte';
   import AppActions from './AppActions.svelte';
   import { closeOnBack } from '../../lib/layers.js';

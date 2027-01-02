@@ -10,7 +10,7 @@
   import Sidebar from './components/Sidebar.svelte';
   import HostMetricDetail from '../components/HostMetricDetail.svelte';
   import Topbar from './components/Topbar.svelte';
-  import ThemeToggle from './components/ThemeToggle.svelte';
+  import ThemeToggle from '../ui/ThemeToggle.svelte';
   import { setLocale } from '../lib/i18n.js';
   import LoginView from './views/LoginView.svelte';
   import Screen from './Screen.svelte';
@@ -98,7 +98,7 @@
       return;
     }
     lastHash = location.hash || '#/inicio';
-    if (target.section) settingsSection.set(target.section);
+    if (target.section !== undefined) settingsSection.set(target.section);
     activeRoute.set(target.route);
   }
   function syncHash() {

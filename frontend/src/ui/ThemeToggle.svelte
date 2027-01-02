@@ -5,9 +5,9 @@
   // sessao, na conta via /api/appearance [VL-139]. Sem sessao, a escolha
   // fica pendente e sobe ao entrar (appearance-sync).
   import { Moon, Sun } from 'lucide-svelte';
-  import { themeState } from '../store.js';
-  import { markAppearancePending } from '../../lib/appearance-sync.js';
-  import { t } from '../../lib/i18n.js';
+  import { themeState } from '../template/store.js';
+  import { markAppearancePending } from '../lib/appearance-sync.js';
+  import { t } from '../lib/i18n.js';
   export let floating = false;
   function toggle() {
     markAppearancePending();

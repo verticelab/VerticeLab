@@ -39,7 +39,7 @@ test('tema claro tem estado próprio e seletor nativo herda o esquema', () => {
 });
 
 test('IA é aba do Sistema: busca, seção de Configurações e item aceso', () => {
-  assert.match(read('template/nav.js'), /id: 'sistema-ia'.*section: 'ia'/);
+  assert.match(read('lib/funcionalidades.json'), /"id": "sistema-ia"[\s\S]*?"section": "ia"/);
   assert.match(read('template/settings-sections.js'), /id: 'ia', icon: Sparkles, admin: true/);
   assert.match(read('template/views/SettingsView.svelte'), /current === 'ia'/);
   assert.equal(activeNavId('configuracoes', 'ia'), 'ia');

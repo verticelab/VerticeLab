@@ -71,7 +71,7 @@ test('foco visível único global e alvo de toque de 44px', () => {
 });
 
 test('sol/lua em todas as telas: shells, login, modal e drawer', () => {
-  const toggle = read('template/components/ThemeToggle.svelte');
+  const toggle = read('ui/ThemeToggle.svelte');
   assert.match(toggle, /width: 44px; height: 44px/);
   assert.match(toggle, /:focus-visible \{ outline: 3px solid var\(--vl-accent\)/);
   assert.match(toggle, /rd\.theme\.toggle/);
@@ -90,9 +90,11 @@ test('navegacao unica: sem Atual/Modulos, abas do Sistema fixas, tokens unicos',
     'template/components/Sidebar.svelte', 'template/mobile/MobileShell.svelte', 'template/nav.js']) {
     assert.doesNotMatch(read(file), /'atual'|'modulos'|moduleSidebarFor|topTabsFor/, file);
   }
-  const tabs = read('template/components/SystemTabs.svelte');
-  assert.match(tabs, /position: sticky; top: 0/);
-  assert.match(tabs, /background: var\(--vl-surface-solid\)/);
+  const tabs = read('modulos/sistema/SystemTabs.svelte');
+  assert.match(tabs, /<TabBar/);
+  const tabbar = read('ui/TabBar.svelte');
+  assert.match(tabbar, /position: sticky; top: 0/);
+  assert.match(tabbar, /background: var\(--vl-surface-solid\)/);
   const css = read('template/template.css');
   for (const tok of ['--vl-font-base', '--vl-weight-medium', '--vl-weight-strong', '--vl-icon']) {
     assert.match(css, new RegExp(tok + ':'), tok);

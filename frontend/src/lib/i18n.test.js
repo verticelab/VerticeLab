@@ -76,7 +76,7 @@ test('lote 5: arquivos, historico, setup, aparencia, recuperar/PWA e backup sem 
     'components/SetupWizard.svelte', 'components/SetupProblem.svelte',
     'lib/tunnel.js', 'lib/optional-tools.js',
     'template/views/AppearanceView.svelte', 'template/store.js',
-    'template/views/RecoverView.svelte', 'template/views/MoreView.svelte',
+    'template/views/RecoverView.svelte',
     'components/PwaBanners.svelte', 'lib/backup.js',
   ];
   const all = files.map(read).join('\n');

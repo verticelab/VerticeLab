@@ -28,6 +28,18 @@
   do tema escuro com contraste ≥4,5:1 e celular lendo os mesmos tokens
   (tema claro vale no mobile).
 
+- **Nada perdido na navegação única:** Discos (SMART/teste, limpeza,
+  órfãos, logs, unir, tuning, conferências) e Histórico viram abas do
+  Sistema (`#/sistema/discos`, `#/sistema/historico`); cards duplicados de
+  Backups/Rede/IA/Hosts/Discos saem de Configurações; Versões e Git e
+  Compartilhar (Samba/WebDAV) ganham entrada nomeada no Ctrl+K
+  (smart/terminal/deploy/webdav/samba); tela Mais morta removida.
+  Registro versionado em `docs/funcionalidades.json` (+ MD gerado): o
+  Ctrl+K lê dele e o teste falha se funcionalidade ativa sumir sem
+  registro de remoção aprovado. UI componentizada: `ui/` primitivos
+  (Button, IconButton, TabBar, SearchBox, EmptyState, ThemeToggle) e
+  `modulos/` compostos por domínio.
+
 ## v4.26.0 — 02/01/2027
 
 Configurações em cards: grade agrupada por intenção, cada opção abre

@@ -3,7 +3,7 @@
   import { onMount } from 'svelte';
   import { X } from 'lucide-svelte';
   import { closeOnBack } from '../lib/layers.js';
-  import ThemeToggle from '../template/components/ThemeToggle.svelte';
+  import ThemeToggle from '../ui/ThemeToggle.svelte';
   export let title = '';
   export let onClose = () => {};
   export let wide = false;
