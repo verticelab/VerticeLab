@@ -2723,7 +2723,7 @@
     }
   },
   "info": {
-    "description": "**English:** REST API of the VerticeLab homelab panel. Sign in through the panel first; every `/api/` route needs the session cookie, and administration routes need an admin account. Each operation states which backend answers it today (Rust with proven parity, Python, or Rust (parity proven)), because the panel is migrating from Python to Rust route by route.\n\n**Português:** API REST do painel de homelab VerticeLab. Entre pelo painel antes; toda rota `/api/` exige o cookie de sessão, e rotas de administração exigem conta de administrador. Cada operação diz qual backend responde hoje (Rust com paridade provada, Python ou Rust (paridade provada)), porque o painel está migrando de Python para Rust rota a rota.",
+    "description": "**English:** REST API of the VerticeLab homelab panel. Sign in through the panel first; every `/api/` route needs the session cookie, and administration routes need an admin account. Each operation states which backend answers it today (Rust with proven parity, Python, or Rust only), because the panel is migrating from Python to Rust route by route.\n\n**Português:** API REST do painel de homelab VerticeLab. Entre pelo painel antes; toda rota `/api/` exige o cookie de sessão, e rotas de administração exigem conta de administrador. Cada operação diz qual backend responde hoje (Rust com paridade provada, Python ou só Rust), porque o painel está migrando de Python para Rust rota a rota.",
     "title": "VerticeLab API"
   },
   "openapi": "3.1.0",
