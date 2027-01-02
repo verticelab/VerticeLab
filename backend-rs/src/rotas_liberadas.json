@@ -291,6 +291,14 @@
     [
       "POST",
       "/api/home-integrations/{}/test"
+    ],
+    [
+      "GET",
+      "/api/telemetria"
+    ],
+    [
+      "PUT",
+      "/api/telemetria"
     ]
   ],
   "pendentes": [
@@ -420,14 +428,6 @@
     [
       "GET",
       "/ws/tailscale-terminal/{}"
-    ],
-    [
-      "GET",
-      "/api/telemetria"
-    ],
-    [
-      "PUT",
-      "/api/telemetria"
     ]
   ],
   "sonda": [
