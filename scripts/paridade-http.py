@@ -2088,6 +2088,10 @@ def main():
     igual_auth, detalhe_auth = confere_auth_promocao(python, rust, comum_py, comum_rs)
     print(f"{'ok  ' if igual_auth else 'FALHA'} POST /api/auth/language, /api/auth/logout (language, logout, sem sessão)" + ("" if igual_auth else f" — {detalhe_auth}"))
     falhou = falhou or not igual_auth
+    # [Auth Pendentes] Rotas ainda pendentes: login, TOTP, password, recover.
+    igual_auth_pend, detalhe_auth_pend = confere_auth_pendentes(python, rust, usuario, senha)
+    print(f"{'ok  ' if igual_auth_pend else 'FALHA'} POST /api/auth/login, language, password, TOTP, recover (pendentes)" + ("" if igual_auth_pend else f" — {detalhe_auth_pend}"))
+    falhou = falhou or not igual_auth_pend
     igual = confere_reveal(python, rust, usuario, senha)
     print(f"{'ok  ' if igual else 'FALHA'} POST /api/credentials/{{}}/reveal (sucesso, erros, sem sessão)")
     falhou = falhou or not igual
@@ -2442,6 +2446,143 @@ def confere_escrita_r7(python, rust):
     print(f"{'ok  ' if igual else 'FALHA'} DELETE /api/credentials/{R7_NOME} pelo Rust: {st_rs}, some da lista")
     falhou = falhou or not igual
     return not falhou
+
+
+def confere_auth_pendentes(python, rust, usuario, senha):
+    """[Auth Pendentes] Paridade das rotas de auth ainda pendentes: login, language, TOTP, password, recover.
+
+    Testa: POST /api/auth/login, POST /api/auth/language, GET/POST de TOTP (setup, enable, disable, login),
+    POST /api/auth/password e POST /api/auth/recover/*. Retorna (sucesso, detalhe).
+    """
+    cab = {"X-VerticeLab-Paridade": "rust"}
+    diffs = []
+
+    # 1. POST /api/auth/login: credenciais corretas e incorretas
+    # Sucesso: admin login
+    corpo_login_ok = {"username": usuario, "password": senha}
+    st_py, txt_py = python.pede("/api/auth/login", "POST", corpo_login_ok)
+    st_rs, txt_rs = rust.pede("/api/auth/login", "POST", corpo_login_ok, cab)
+    if st_py != st_rs or st_py != 200:
+        diffs.append(f"POST /api/auth/login (sucesso): {st_py} != {st_rs}")
+    else:
+        try:
+            json_py, json_rs = json.loads(txt_py), json.loads(txt_rs)
+            if json_py != json_rs:
+                diffs.append("POST /api/auth/login: resposta diferente")
+        except ValueError:
+            pass
+
+    # Erro: credenciais incorretas (401/403)
+    corpo_login_errado = {"username": usuario, "password": "senha-errada"}
+    st_py_err, _ = python.pede("/api/auth/login", "POST", corpo_login_errado)
+    st_rs_err, _ = rust.pede("/api/auth/login", "POST", corpo_login_errado, cab)
+    if st_py_err != st_rs_err or st_py_err not in (401, 403):
+        diffs.append(f"POST /api/auth/login (erro): {st_py_err} != {st_rs_err}")
+
+    # 2. GET /api/auth/totp: retorna se TOTP está ativo e QR code de setup
+    st_py, txt_py = python.pede("/api/auth/totp")
+    st_rs, txt_rs = rust.pede("/api/auth/totp", cabecalhos=cab)
+    if st_py != st_rs or st_py != 200:
+        diffs.append(f"GET /api/auth/totp (status): {st_py} != {st_rs}")
+    else:
+        try:
+            json_py, json_rs = json.loads(txt_py), json.loads(txt_rs)
+            # Compara estrutura (ignorando valores voláteis como QR code)
+            if set(json_py.keys()) != set(json_rs.keys()):
+                diffs.append(f"GET /api/auth/totp: campos diferentes")
+        except ValueError:
+            diffs.append("GET /api/auth/totp: resposta não é JSON")
+
+    # 3. POST /api/auth/language: mudar idioma do usuário
+    corpo_language = {"language": "pt"}
+    st_py, txt_py = python.pede("/api/auth/language", "POST", corpo_language)
+    st_rs, txt_rs = rust.pede("/api/auth/language", "POST", corpo_language, cab)
+    if st_py != st_rs or st_py != 200:
+        diffs.append(f"POST /api/auth/language: {st_py} != {st_rs}")
+
+    # Idioma inválido
+    corpo_lang_errado = {"language": "xx"}
+    st_py_err, _ = python.pede("/api/auth/language", "POST", corpo_lang_errado)
+    st_rs_err, _ = rust.pede("/api/auth/language", "POST", corpo_lang_errado, cab)
+    if st_py_err != st_rs_err or st_py_err not in (400, 422):
+        diffs.append(f"POST /api/auth/language (erro): {st_py_err} != {st_rs_err}")
+
+    # 4. POST /api/auth/password: mudar senha (requer senha correta)
+    corpo_password = {"current_password": senha, "new_password": "nova-senha-teste-123"}
+    st_py, _ = python.pede("/api/auth/password", "POST", corpo_password)
+    st_rs, _ = rust.pede("/api/auth/password", "POST", corpo_password, cab)
+    if st_py != st_rs or st_py != 200:
+        diffs.append(f"POST /api/auth/password (sucesso): {st_py} != {st_rs}")
+
+    # Senha atual errada
+    corpo_password_errado = {"current_password": "errada", "new_password": "nova"}
+    st_py_err, _ = python.pede("/api/auth/password", "POST", corpo_password_errado)
+    st_rs_err, _ = rust.pede("/api/auth/password", "POST", corpo_password_errado, cab)
+    if st_py_err != st_rs_err or st_py_err not in (400, 403):
+        diffs.append(f"POST /api/auth/password (erro): {st_py_err} != {st_rs_err}")
+
+    # Restaurar senha original
+    corpo_restore = {"current_password": "nova-senha-teste-123", "new_password": senha}
+    python.pede("/api/auth/password", "POST", corpo_restore)
+    rust.pede("/api/auth/password", "POST", corpo_restore, cab)
+
+    # 5. POST /api/auth/recover/request: solicitar recuperação (sem sessão)
+    anon_py, anon_rs = Cliente(python.base), Cliente(rust.base)
+    corpo_recover = {"username": usuario}
+    st_py, _ = anon_py.pede("/api/auth/recover/request", "POST", corpo_recover)
+    st_rs, _ = anon_rs.pede("/api/auth/recover/request", "POST", corpo_recover, cab)
+    if st_py != st_rs or st_py not in (200, 202):
+        diffs.append(f"POST /api/auth/recover/request: {st_py} != {st_rs}")
+
+    # 6. POST /api/auth/recover/confirm: confirmar recuperação (token simulado)
+    corpo_confirm = {"token": "token-teste-nao-valido", "new_password": "nova"}
+    st_py, _ = anon_py.pede("/api/auth/recover/confirm", "POST", corpo_confirm)
+    st_rs, _ = anon_rs.pede("/api/auth/recover/confirm", "POST", corpo_confirm, cab)
+    if st_py != st_rs or st_py not in (400, 401, 422):  # Token inválido
+        diffs.append(f"POST /api/auth/recover/confirm (erro): {st_py} != {st_rs}")
+
+    # 7. POST /api/auth/totp/setup: gerar QR code
+    st_py, txt_py = python.pede("/api/auth/totp/setup", "POST")
+    st_rs, txt_rs = rust.pede("/api/auth/totp/setup", "POST", None, cab)
+    if st_py != st_rs or st_py != 200:
+        diffs.append(f"POST /api/auth/totp/setup: {st_py} != {st_rs}")
+
+    # 8. POST /api/auth/totp/enable: ativar TOTP (requer código)
+    corpo_totp_enable = {"code": "000000"}  # Código inválido para teste
+    st_py, _ = python.pede("/api/auth/totp/enable", "POST", corpo_totp_enable)
+    st_rs, _ = rust.pede("/api/auth/totp/enable", "POST", corpo_totp_enable, cab)
+    if st_py != st_rs or st_py not in (400, 422, 403):
+        diffs.append(f"POST /api/auth/totp/enable (erro): {st_py} != {st_rs}")
+
+    # 9. POST /api/auth/totp/disable: desativar TOTP (requer código)
+    corpo_totp_disable = {"code": "000000"}
+    st_py, _ = python.pede("/api/auth/totp/disable", "POST", corpo_totp_disable)
+    st_rs, _ = rust.pede("/api/auth/totp/disable", "POST", corpo_totp_disable, cab)
+    if st_py != st_rs or st_py not in (400, 422, 403):
+        diffs.append(f"POST /api/auth/totp/disable (erro): {st_py} != {st_rs}")
+
+    # 10. POST /api/auth/login/totp: login com TOTP (requer código + sessão/token)
+    corpo_login_totp = {"code": "000000"}
+    st_py, _ = anon_py.pede("/api/auth/login/totp", "POST", corpo_login_totp)
+    st_rs, _ = anon_rs.pede("/api/auth/login/totp", "POST", corpo_login_totp, cab)
+    if st_py != st_rs or st_py not in (400, 401, 422, 403):
+        diffs.append(f"POST /api/auth/login/totp (erro): {st_py} != {st_rs}")
+
+    # 11. Sem sessão em rotas que exigem
+    for rota in ["/api/auth/language", "/api/auth/password"]:
+        caminho = rota
+        s_py, _ = anon_py.pede(caminho, "POST", {"language": "pt"} if "language" in rota else {"current_password": "x", "new_password": "y"})
+        s_rs, _ = anon_rs.pede(caminho, "POST", {"language": "pt"} if "language" in rota else {"current_password": "x", "new_password": "y"}, cab)
+        if s_py != s_rs or s_py != 401:
+            diffs.append(f"{rota} sem sessão: {s_py} != {s_rs}")
+
+    # GET /api/auth/totp sem sessão (requer POST para /setup, mas GET base também requer sessão)
+    s_py_totp, _ = anon_py.pede("/api/auth/totp", "GET")
+    s_rs_totp, _ = anon_rs.pede("/api/auth/totp", "GET", None, cab)
+    if s_py_totp != s_rs_totp or s_py_totp != 401:
+        diffs.append(f"/api/auth/totp sem sessão: {s_py_totp} != {s_rs_totp}")
+
+    return not diffs, "; ".join(diffs)
 
 
 def confere_auth_promocao(python, rust, comum_py, comum_rs):
