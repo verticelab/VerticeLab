@@ -19,5 +19,5 @@ jobs:
         env:
           KOPIA_E2E: "1"
         run: |
-          python3 -m pip install -q docker httpx
+          python3 -m pip install -q -r app/requirements.txt docker httpx
           python3 -m unittest discover -s tests/e2e -p "test_*.py" -v
