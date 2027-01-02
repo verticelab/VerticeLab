@@ -45,7 +45,7 @@
 <style>
   h3 { margin: 16px 0 8px; font-size: 12px; font-weight: 600; color: var(--vl-text-muted); }
   h3:first-child { margin-top: 0; }
-  .src { padding: 10px 12px; border: 1px solid var(--vl-border); border-radius: 10px; margin-bottom: 8px; }
+  .src { padding: 10px 12px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); margin-bottom: 8px; }
   .name { font-size: 13px; font-weight: 600; margin-bottom: 4px; overflow-wrap: anywhere; }
   .row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
   .row strong { min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }

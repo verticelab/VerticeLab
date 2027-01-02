@@ -42,7 +42,7 @@
 
 <style>
   .group { flex: none; display: flex; gap: 4px; }
-  button { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--vl-border); border-radius: 8px; background: none; color: var(--vl-text); cursor: pointer; }
+  button { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-sm); background: none; color: var(--vl-text); cursor: pointer; }
   button:hover { background: var(--vl-surface-hover); }
   p { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--vl-red); overflow-wrap: anywhere; }
 </style>

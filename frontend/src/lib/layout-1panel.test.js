@@ -10,21 +10,21 @@ import { activeNavId } from './nav-rules.js';
 const src = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(src, p), 'utf8');
 
-test('tokens de radius respeitam o teto de 10px da identidade', () => {
+test('tokens de radius: item/botao 4, card 6, modal 8 no maximo', () => {
   const css = read('template/template.css');
-  assert.match(css, /--vl-radius-sm: 6px/);
-  assert.match(css, /--vl-radius-md: 8px/);
-  assert.match(css, /--vl-radius-lg: 10px/);
+  assert.match(css, /--vl-radius-sm: 4px/);
+  assert.match(css, /--vl-radius-md: 6px/);
+  assert.match(css, /--vl-radius-lg: 8px/);
 });
 
-test('nenhum border-radius fixo entre 11px e 49px (pílula de estado fica)', () => {
+test('nenhum border-radius fixo entre 9px e 49px (pilula de estado fica)', () => {
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
   for (const file of walk(src)) {
     if (!/\.(svelte|css)$/.test(file)) continue;
     for (const m of readFileSync(file, 'utf8').matchAll(/border-radius:\s*(\d+)px/g)) {
       const v = Number(m[1]);
-      assert.ok(v <= 10 || v >= 50, `${file}: border-radius ${v}px acima do teto`);
+      assert.ok(v <= 8 || v >= 50, `${file}: border-radius ${v}px acima do teto`);
     }
   }
 });
@@ -43,4 +43,11 @@ test('IA é aba do Sistema: busca, seção de Configurações e item aceso', () 
   assert.match(read('template/settings-sections.js'), /id: 'ia', icon: Sparkles, admin: true/);
   assert.match(read('template/views/SettingsView.svelte'), /current === 'ia'/);
   assert.equal(activeNavId('configuracoes', 'ia'), 'ia');
+});
+
+test('selecao ativa da lateral: barra 3px, fundo solido, sem pilula', () => {
+  const sidebar = read('template/components/Sidebar.svelte');
+  assert.match(sidebar, /\.nav-item\.active \{[\s\S]*?box-shadow: inset 3px 0 0 var\(--vl-accent\)/);
+  assert.match(sidebar, /\.nav-item \{[\s\S]*?border-radius: var\(--vl-radius-sm\)/);
+  assert.doesNotMatch(sidebar, /nav-item\.active::before/);
 });

@@ -171,7 +171,7 @@
 </section>
 
 <style>
-  .versions { padding: 16px; border-radius: 10px; display: flex; flex-direction: column; gap: 12px; }
+  .versions { padding: 16px; border-radius: var(--vl-radius-md); display: flex; flex-direction: column; gap: 12px; }
   .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .head h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
   .nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -180,7 +180,7 @@
   .msg.ok { color: var(--vl-green); }
   .msg.warn { color: var(--vl-amber); }
   .msg.error { color: var(--vl-red); }
-  .confirm { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px; border-radius: 10px; border: 1px solid var(--vl-border-strong); background: var(--vl-surface-hover); }
+  .confirm { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px; border-radius: var(--vl-radius-md); border: 1px solid var(--vl-border-strong); background: var(--vl-surface-hover); }
   .confirm p { margin: 0; font-size: 13px; flex: 1 1 240px; }
   .risk { flex: 1 1 100%; display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
   .risk p { flex: none; }
@@ -194,7 +194,7 @@
   .detail dd { margin: 0; overflow-wrap: anywhere; }
   .detail ul { margin: 0; padding-left: 16px; }
   .detail small { color: var(--vl-text-muted); }
-  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 10px; border-radius: 10px; background: var(--vl-inset); border: 1px solid var(--vl-border); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 10px; border-radius: var(--vl-radius-md); background: var(--vl-inset); border: 1px solid var(--vl-border); }
   .row.current { border-color: var(--vl-green); }
   .info { flex: 1 1 160px; min-width: 0; }
   .subject { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }

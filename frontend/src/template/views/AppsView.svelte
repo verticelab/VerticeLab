@@ -46,6 +46,6 @@
 <style>
   .page { display: flex; flex-direction: column; gap: 16px; }
   .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .view-toggle { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--vl-border); border-radius: 10px; }
+  .view-toggle { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); }
   .view-toggle .vl-btn[aria-pressed='true'] { background: var(--vl-accent-soft); color: var(--vl-text); font-weight: 700; }
 </style>

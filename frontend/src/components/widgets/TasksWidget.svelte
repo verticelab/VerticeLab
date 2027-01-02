@@ -56,7 +56,7 @@
 </section>
 
 <style>
-  .widget { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; border-radius: 10px; }
+  .widget { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; border-radius: var(--vl-radius-md); }
   header { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
   small { font-size: 12px; color: var(--vl-text-muted); }
   ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }

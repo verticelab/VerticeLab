@@ -122,7 +122,7 @@
   .legend { display: flex; gap: 14px; font-size: 12px; color: var(--vl-text-muted); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   i { flex: none; width: 14px; height: 3px; border-radius: 2px; }
-  .plot { position: relative; height: 170px; min-width: 0; border-radius: 8px; touch-action: pan-y; }
+  .plot { position: relative; height: 170px; min-width: 0; border-radius: var(--vl-radius-sm); touch-action: pan-y; }
   .plot:focus-visible { outline: 2px solid var(--vl-accent); outline-offset: 3px; }
   svg { display: block; position: absolute; }
   .grid { stroke: var(--vl-border); }
@@ -130,7 +130,7 @@
   .tick { font-size: 11px; fill: var(--vl-text-muted); font-variant-numeric: tabular-nums; }
   .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .dot { stroke: var(--vl-surface-solid); stroke-width: 2; }
-  .tip { position: absolute; top: 6px; z-index: 2; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border: 1px solid var(--vl-border-strong); border-radius: 10px; background: var(--vl-surface-solid); box-shadow: var(--vl-shadow); font-size: 12px; color: var(--vl-text-muted); white-space: nowrap; pointer-events: none; }
+  .tip { position: absolute; top: 6px; z-index: 2; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border: 1px solid var(--vl-border-strong); border-radius: var(--vl-radius-md); background: var(--vl-surface-solid); box-shadow: var(--vl-shadow); font-size: 12px; color: var(--vl-text-muted); white-space: nowrap; pointer-events: none; }
   .tip div { display: flex; align-items: center; gap: 6px; }
   .tip strong { font-size: 13px; color: var(--vl-text); }
   .tip small { padding-left: 20px; }

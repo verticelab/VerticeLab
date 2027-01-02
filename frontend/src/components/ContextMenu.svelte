@@ -190,7 +190,7 @@
     flex-direction: column;
     min-width: 230px;
     padding: 6px;
-    border-radius: 10px;
+    border-radius: var(--vl-radius-md);
     animation: ctx-in 120ms ease-out;
     transform-origin: top left;
   }
@@ -201,7 +201,7 @@
     min-height: 40px;
     padding: 9px 10px;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--vl-radius-sm);
     background: none;
     color: var(--vl-text);
     font: inherit;

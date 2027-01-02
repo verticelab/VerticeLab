@@ -61,7 +61,7 @@
   .telemetria {
     display: flex; flex-direction: column; gap: 8px;
     padding: 12px 14px; border: 1px solid var(--vl-border, rgba(127,127,127,.35));
-    border-radius: 10px; font-size: 14px;
+    border-radius: var(--vl-radius-md); font-size: 14px;
   }
   .telemetria.flutuante {
     position: fixed; right: 16px; bottom: 16px; z-index: 60;

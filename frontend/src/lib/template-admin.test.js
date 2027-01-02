@@ -33,7 +33,7 @@ test('item ativo e avatar por token, legíveis nos dois temas', () => {
   assert.ok(contrast(toRgb('#f4f6f8'), toRgb(dark['--vl-nav-active-bg'])) >= 4.5);
   assert.ok(contrast(toRgb('#0f172a'), toRgb(light['--vl-nav-active-bg'])) >= 4.5);
   const sidebar = read('template/components/Sidebar.svelte');
-  assert.match(sidebar, /\.nav-item\.active \{ background: var\(--vl-nav-active-bg\)/);
+  assert.match(sidebar, /\.nav-item\.active \{[\s\S]*?background: var\(--vl-nav-active-bg\)/);
   assert.doesNotMatch(sidebar, /#1a222e|#1b2430/);
   for (const file of ['template/components/Topbar.svelte', 'template/components/AccountMenu.svelte']) {
     assert.doesNotMatch(read(file), /#[0-9a-fA-F]{6}\b/, `${file} com cor fixa fora de token`);

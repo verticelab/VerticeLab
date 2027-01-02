@@ -13,7 +13,7 @@
 </section>
 
 <style>
-  .widget { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 16px; border-radius: 10px; }
+  .widget { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 16px; border-radius: var(--vl-radius-md); }
   .time { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .muted { font-size: 13px; color: var(--vl-text-muted); text-transform: capitalize; }
 </style>

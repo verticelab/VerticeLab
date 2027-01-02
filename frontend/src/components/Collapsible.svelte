@@ -51,7 +51,7 @@
     font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; min-height: 44px;
   }
   .toggle:disabled { cursor: default; opacity: 1; }
-  .toggle:focus-visible { outline: 2px solid var(--vl-accent); outline-offset: 2px; border-radius: 8px; }
+  .toggle:focus-visible { outline: 2px solid var(--vl-accent); outline-offset: 2px; border-radius: var(--vl-radius-sm); }
   .title { overflow-wrap: anywhere; }
   .badge { font-size: 12px; font-weight: 600; color: var(--vl-text-muted); }
   .chevron { display: flex; flex: none; transition: transform 0.15s ease; color: var(--vl-text-muted); }

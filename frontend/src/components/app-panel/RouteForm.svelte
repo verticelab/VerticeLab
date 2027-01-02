@@ -115,7 +115,7 @@
   small, .muted { font-size: 13px; color: var(--vl-text-muted); }
   .bad { color: var(--vl-red); }
   p { margin: 0; }
-  .risk { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 10px; border: 1px solid var(--vl-border-strong); font-size: 13px; }
+  .risk { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--vl-radius-md); border: 1px solid var(--vl-border-strong); font-size: 13px; }
   .msg { font-size: 13px; }
   .msg.ok { color: var(--vl-green); }
   .msg.warn { color: var(--vl-amber); }

@@ -63,7 +63,7 @@
 <style>
   .charts, .list { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .stale { opacity: 0.55; }
-  .honest { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px dashed var(--vl-border-strong); border-radius: 10px; }
+  .honest { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px dashed var(--vl-border-strong); border-radius: var(--vl-radius-md); }
   .honest strong { font-size: 14px; }
   .honest p { margin: 0; font-size: 13px; color: var(--vl-text-muted); }
   .honest small { font-size: 12px; color: var(--vl-text-muted); }

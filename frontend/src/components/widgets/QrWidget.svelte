@@ -31,9 +31,9 @@
 </section>
 
 <style>
-  .widget { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; padding: 16px; border-radius: 10px; }
+  .widget { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; padding: 16px; border-radius: var(--vl-radius-md); }
   header { align-self: stretch; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .qr { width: min(200px, 100%); background: #fff; padding: 6px; border-radius: 10px; }
+  .qr { width: min(200px, 100%); background: #fff; padding: 6px; border-radius: var(--vl-radius-md); }
   .qr :global(svg) { display: block; width: 100%; height: auto; }
   small { max-width: 100%; font-size: 12px; color: var(--vl-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   p { margin: 0; font-size: 13px; color: var(--vl-text-muted); }

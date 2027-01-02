@@ -126,33 +126,34 @@
   .nav-scroll.places { padding-top: 2px; }
   .nav-item {
     position: relative; width: 100%; min-height: 44px; display: flex; align-items: center; gap: 11px;
-    padding: 8px 11px; border: 0; border-radius: 7px; background: transparent;
+    padding: 8px 11px; border: 0; border-radius: var(--vl-radius-sm); background: transparent;
     color: var(--vl-text-muted); font: inherit; font-size: var(--vl-font-md); font-weight: var(--vl-weight-medium);
     text-align: left; cursor: pointer;
   }
   .nav-item span { flex: 1; min-width: 0; }
   .nav-item small {
-    min-width: 22px; padding: 2px 6px; border-radius: 999px;
+    min-width: 22px; padding: 2px 6px; border-radius: var(--vl-radius-sm);
     background: var(--vl-surface-hover); color: var(--vl-text-muted);
     font-size: 10px; font-weight: 700; text-align: center;
   }
   .nav-item:hover { background: var(--vl-surface-hover); color: var(--vl-text); }
-  .nav-item.active { background: var(--vl-nav-active-bg); color: var(--vl-text); font-weight: var(--vl-weight-strong); }
-  .nav-item.active::before {
-    content: ''; position: absolute; left: -10px; top: 7px; bottom: 7px; width: 3px;
-    border-radius: 0 3px 3px 0; background: var(--vl-accent);
+  /* Selecao ativa: barra lateral 3px + fundo solido discreto, sem pilula. */
+  .nav-item.active {
+    background: var(--vl-nav-active-bg); color: var(--vl-text);
+    font-weight: var(--vl-weight-strong);
+    box-shadow: inset 3px 0 0 var(--vl-accent);
   }
   .nav-item.active :global(.lucide) { color: var(--vl-accent); }
   .sidebar-footer { padding: 12px 10px 14px; border-top: 1px solid var(--vl-border); display: grid; gap: 8px; }
   .host-card {
     width: 100%; display: flex; gap: 10px; padding: 11px;
-    border: 1px solid var(--vl-border); border-radius: 8px;
+    border: 1px solid var(--vl-border); border-radius: var(--vl-radius-sm);
     background: var(--vl-inset); color: inherit; font: inherit; text-align: left; cursor: pointer;
   }
   .host-card:hover { border-color: var(--vl-border-strong); background: var(--vl-surface-hover); }
   .host-icon {
     flex: none; width: 32px; height: 32px; display: grid; place-items: center;
-    border: 1px solid var(--vl-border); border-radius: 7px; color: var(--vl-text-muted);
+    border: 1px solid var(--vl-border); border-radius: var(--vl-radius-sm); color: var(--vl-text-muted);
   }
   .host-copy { min-width: 0; display: grid; gap: 2px; }
   .host-copy strong { font-size: 12px; overflow-wrap: anywhere; }
@@ -163,7 +164,7 @@
   .account-btn {
     width: 100%; display: flex; align-items: center; gap: 10px;
     padding: 8px 10px; min-height: 48px;
-    border: 0; border-radius: 8px; background: transparent;
+    border: 0; border-radius: var(--vl-radius-sm); background: transparent;
     color: inherit; font: inherit; text-align: left; cursor: pointer;
   }
   .account-btn:hover { background: var(--vl-surface-hover); }

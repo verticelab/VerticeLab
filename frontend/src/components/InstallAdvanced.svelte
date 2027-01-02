@@ -104,7 +104,7 @@
 </details>
 
 <style>
-  details { border: 1px solid var(--vl-border-strong); border-radius: 10px; min-width: 0; }
+  details { border: 1px solid var(--vl-border-strong); border-radius: var(--vl-radius-md); min-width: 0; }
   summary { padding: 12px; cursor: pointer; font-size: 14px; font-weight: 600; }
   summary span { font-weight: 400; font-size: 13px; color: var(--vl-text-muted); }
   .body { padding: 4px 12px 14px; display: flex; flex-direction: column; gap: 14px; }
@@ -113,8 +113,8 @@
   .check { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; }
   .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .caps { height: auto; }
-  .socket { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 8px; border: 2px solid var(--vl-red); }
-  .danger { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 10px; border: 1px solid var(--vl-amber); min-width: 0; }
+  .socket { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--vl-radius-sm); border: 2px solid var(--vl-red); }
+  .danger { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: var(--vl-radius-md); border: 1px solid var(--vl-amber); min-width: 0; }
   h3, p { margin: 0; }
   h3 { font-size: 14px; }
   p { font-size: 13px; color: var(--vl-text-muted); overflow-wrap: anywhere; }

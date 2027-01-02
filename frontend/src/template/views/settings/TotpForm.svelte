@@ -134,7 +134,7 @@
   .muted { font-size: 13px; color: var(--vl-text-muted); }
   .key-label { font-size: 13px; margin-top: 8px; }
   /* Fundo branco e margem de silêncio: é o que o leitor do app autenticador espera, também no tema escuro. */
-  .qr { width: min(208px, 100%); background: #fff; padding: 8px; border-radius: 10px; }
+  .qr { width: min(208px, 100%); background: #fff; padding: 8px; border-radius: var(--vl-radius-md); }
   .qr :global(svg) { display: block; width: 100%; height: auto; }
   details summary { cursor: pointer; font-size: 13px; }
   details .key { display: block; margin-top: 6px; }

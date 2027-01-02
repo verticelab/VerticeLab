@@ -42,7 +42,7 @@
 </section>
 
 <style>
-  .widget { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 16px; border-radius: 10px; }
+  .widget { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 16px; border-radius: var(--vl-radius-md); }
   .name { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
   .big { font-size: 24px; font-weight: 600; color: inherit; overflow-wrap: anywhere; }
   .muted { font-size: 13px; color: var(--vl-text-muted); }

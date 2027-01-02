@@ -179,7 +179,7 @@
   .group-title { margin: 14px 2px 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--vl-text-muted); }
   .group-title:first-child { margin-top: 0; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; }
-  .card { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--vl-border, transparent); border-radius: 10px; color: var(--vl-text); font: inherit; text-align: left; cursor: pointer; min-height: 64px; }
+  .card { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--vl-border, transparent); border-radius: var(--vl-radius-md); color: var(--vl-text); font: inherit; text-align: left; cursor: pointer; min-height: 64px; }
   .card:hover { background: var(--vl-surface-hover); }
   .card:focus-visible, .back:focus-visible { outline: 2px solid var(--vl-accent); outline-offset: 2px; }
   .card.danger { color: var(--vl-red); }
@@ -191,7 +191,7 @@
   .card-state { font-size: 11px; font-weight: 600; color: var(--vl-accent-text); background: var(--vl-accent-soft); border-radius: 999px; padding: 1px 7px; vertical-align: 1px; }
   .detail-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .detail-head h2 { margin: 0; font-size: 18px; font-weight: 700; }
-  .back { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--vl-border, transparent); border-radius: 10px; background: none; color: var(--vl-text); font: inherit; font-size: 13px; cursor: pointer; min-height: 40px; }
+  .back { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--vl-border, transparent); border-radius: var(--vl-radius-md); background: none; color: var(--vl-text); font: inherit; font-size: 13px; cursor: pointer; min-height: 40px; }
   .back:hover { background: var(--vl-surface-hover); }
   .section-body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .settings-error { color: var(--vl-red); margin: 0; font-size: 13px; }

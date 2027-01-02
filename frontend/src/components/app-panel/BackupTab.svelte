@@ -220,7 +220,7 @@
   .freq select { width: auto; }
   h3 { margin: 22px 0 10px; font-size: 14px; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  li { padding: 10px; border: 1px solid var(--vl-border); border-radius: 10px; }
+  li { padding: 10px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); }
   li label, .copy { display: flex; align-items: center; gap: 10px; }
   .who { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .who strong { font-size: 13px; overflow-wrap: anywhere; }

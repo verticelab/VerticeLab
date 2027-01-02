@@ -44,7 +44,7 @@
 <style>
   .problemas { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
   h3 { margin: 0; font-size: 14px; }
-  article { padding: 12px; border: 1px solid var(--vl-border); border-radius: 10px; display: flex; flex-direction: column; gap: 6px; }
+  article { padding: 12px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); display: flex; flex-direction: column; gap: 6px; }
   strong { font-size: 13px; }
   p, li { font-size: 12px; color: var(--vl-text-muted); margin: 0; }
   ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }

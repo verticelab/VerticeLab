@@ -127,7 +127,7 @@
   .notif-bar { margin-bottom: 10px; }
   .notif-item.unread .notif-text { font-weight: 650; }
   .notif-slug { color: var(--vl-text-dim); font-size: 11px; }
-  .notif-item { border-radius: 10px; padding: 8px 8px 8px 10px; background: var(--vl-inset); border-left: 3px solid var(--tone, var(--vl-text-dim)); }
+  .notif-item { border-radius: var(--vl-radius-md); padding: 8px 8px 8px 10px; background: var(--vl-inset); border-left: 3px solid var(--tone, var(--vl-text-dim)); }
   .notif-row { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; }
   .notif-row input { flex: none; margin: 4px 0 0; width: 18px; height: 18px; }
   .notif-icon { flex: none; margin-top: 2px; color: var(--tone, var(--vl-text-dim)); }

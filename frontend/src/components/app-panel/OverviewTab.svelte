@@ -126,7 +126,7 @@
   a { color: var(--vl-accent-text); }
   h3 { margin: 22px 0 10px; font-size: 14px; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--vl-border); border-radius: 10px; }
+  li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); }
   .who { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
   .who strong { font-size: 13px; }
   .who strong, small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

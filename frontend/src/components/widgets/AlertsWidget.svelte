@@ -17,7 +17,7 @@
 </section>
 
 <style>
-  .widget { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; border-radius: 10px; }
+  .widget { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; border-radius: var(--vl-radius-md); }
   header { font-size: 14px; }
   header strong { display: flex; align-items: center; gap: 7px; }
   p { margin: 0; font-size: 13px; color: var(--vl-text-muted); }

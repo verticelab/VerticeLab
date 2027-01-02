@@ -44,7 +44,7 @@
 </section>
 
 <style>
-  .widget { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px; border-radius: 10px; }
+  .widget { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px; border-radius: var(--vl-radius-md); }
   header { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; }
   header strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row { display: flex; align-items: baseline; gap: 10px; font-size: 14px; }

@@ -29,7 +29,7 @@
   .toast {
     pointer-events: auto; display: flex; align-items: center; gap: 10px;
     max-width: 100%; min-height: 44px; padding: 8px 8px 8px 14px;
-    border: 1px solid var(--vl-border-strong, var(--vl-border)); border-radius: 10px;
+    border: 1px solid var(--vl-border-strong, var(--vl-border)); border-radius: var(--vl-radius-md);
     background: var(--vl-surface-solid, var(--vl-surface)); color: var(--vl-text);
     box-shadow: var(--vl-shadow); font-size: 14px;
   }
@@ -40,7 +40,7 @@
     border: 0; background: transparent; color: var(--vl-text-muted); cursor: pointer;
   }
   .toast button.undo {
-    width: auto; min-height: 36px; padding: 0 10px; border-radius: 8px;
+    width: auto; min-height: 36px; padding: 0 10px; border-radius: var(--vl-radius-sm);
     color: var(--vl-accent-text, var(--vl-text)); font: inherit; font-weight: 650;
   }
   .toast button.undo:hover { background: var(--vl-surface-hover); }
