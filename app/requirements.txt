@@ -17,6 +17,8 @@ attrs==26.2.0
     # via aiohttp
 bcrypt==5.1.0
     # via -r app/requirements.txt
+scrypt==0.8.20
+    # via -r app/requirements.txt
 certifi==2026.11.20
     # via
     #   httpcore
