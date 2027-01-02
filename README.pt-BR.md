@@ -11,7 +11,7 @@
 
 **Site do projeto:** https://www.hadestech.com.br/verticelab · produto open source da [HadesTech](https://www.hadestech.com.br)
 
-**Versão atual:** [v4.24.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.24.0)
+**Versão atual:** [v4.25.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.25.0)
 
 Plataforma de homelab inspirada na experiência do **Cosmos OS / HexCasa**, mas **100% orientada a GitOps**: cada app instalado vira um `docker-compose.yml` commitado no seu repositório Git, revisável, versionado e reconstruível quando você precisar.
 
@@ -49,6 +49,15 @@ página). Detalhes em [demo/README.md](demo/README.md).
 - **Conexões de IA:** testa conexões de provedores, lista modelos e acompanha o estado pelo painel.
 - **Idiomas e celular:** português (Brasil), inglês e espanhol no painel, PWA instalável e app mobile em Flutter para alertas, contêineres, logs e Loja.
 - **Backend em Rust, crescendo em paridade:** avaliação de alertas e leitura do host estão sendo portadas para Rust com testes de paridade por fixture contra o Python; o Python segue padrão até o laço em Rust estar provado ao vivo.
+
+## Novidades na 4.25.0
+
+Versão atual: [v4.25.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.25.0). As notas completas estão no [CHANGELOG](CHANGELOG.md) e na [release v4.25.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.25.0).
+
+- **Demo pública, reset a cada 3 dias:** a demo em demo.hadestech.com.br (demo/demo1234) volta ao estado inicial a cada 72h, com página de inscrição em atualizações em `/inscricao` (PT/EN/ES, consentimento e descadastro na mesma página). Leitura só do dono em `/demo-admin` com token de ambiente.
+- **Estatísticas anônimas de uso (opt-in):** pergunta curta e discreta no setup/primeiro acesso, detalhe recolhido em "o que é enviado". Só com aceite, envia 1x/dia código aleatório da instalação, versão, sistema e arquitetura — sem nome de apps, hostname, domínio ou dado pessoal, e o servidor não guarda IP. Recusou, nunca envia; desligável em Configurações → Geral. Ver [Estatísticas anônimas de uso (opt-in)](#estatísticas-anônimas-de-uso-opt-in).
+
+Atualize em Configurações > Servidor e baixe a versão nova no host principal (Agamemnon).
 
 ## Novidades na 4.24.0
 
