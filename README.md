@@ -11,7 +11,7 @@
 
 **Project site:** https://www.hadestech.com.br/verticelab · open source product of [HadesTech](https://www.hadestech.com.br)
 
-**Current version:** [v4.23.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.23.0)
+**Current version:** [v4.24.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.24.0)
 
 A homelab platform inspired by **Cosmos OS / HexCasa**, but **fully GitOps-driven**: every app you install becomes a `docker-compose.yml` committed to your Git repository, reviewed, versioned and rebuilt whenever you need.
 
@@ -38,6 +38,24 @@ Screenshots of the new overview (desktop and mobile) ship with the v4.11.0 relea
 - **AI provider connections:** test connections, list models and watch their status from the panel.
 - **Languages and mobile:** Portuguese (Brazil), English and Spanish in the panel, an installable PWA, and a Flutter mobile app for alerts, containers, logs and the store.
 - **Rust backend, growing in parity:** alert evaluation and host reading are being ported to Rust with fixture-based parity tests against the Python backend; the Python backend remains the default until the Rust loop is proven live.
+
+## What's new in 4.24.0
+
+Current version: [v4.24.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.24.0). Full notes are in the [CHANGELOG](CHANGELOG.md) and in the [v4.24.0 release](https://github.com/verticelab/VerticeLab/releases/tag/v4.24.0).
+
+- **Single navigation, 5 places:** Home, Apps, Store, Files and System in one sidebar (bottom bar on the phone), no duplicated top menu. Every screen has a real address (`#/inicio`, `#/apps`, `#/loja`, `#/arquivos`, `#/sistema/resumo`, `#/alertas`…), System becomes tabs (Summary, Operation, Hosts, Backups, Network, Hades AI, Settings), Hosts is a real page and Apps gains a Containers view. Dead destinations left the menu and Ctrl+K; the alert counter lives only on the bell and the account menu has a visible Sign out. The previous Current/Modules layouts stay in Appearance as a fallback.
+- **Simple install in 3 decisions:** address, who can sign in (only you with single sign-on, or no sign-in) and daily backup (on by default), with defaults shown as chips and advanced options collapsed. Validation points at the wrong field before generating the compose.
+- **Honest app details:** a stopped app says there is no metric while it is not running, loading/error/no-reading states are explained, tiles only show real numbers, and diagnostics speak plain language with a next step and **Try again** — no raw `HTTP 500` taking over the tab.
+- **v4.23 audit fixes:** new-version banner dismissible per version; secrets showing configured/not configured with Replace and never displaying the value; new-user passwords need 12+ characters with a letter and a number; instant Store search without accents or Enter, with the short description on the card; copy toasts; the bell no longer marks everything read on open; cleanup and disk scan with cancel/stop-following and timeouts.
+- **Isolated public demo:** the real panel over a fictional homelab with a read-only public account, no Docker socket, no host `/proc`, no network egress and periodic reset. Images published to the `verticelab` GHCR organisation.
+
+Update from Settings > Server and download the new version on the main host (Agamemnon).
+
+![Redesign, single navigation](docs/img/redesenho-fatia1-inicio.png)
+
+![Redesign, System > Hosts](docs/img/redesenho-fatia1-sistema-hosts.png)
+
+![Redesign on the phone, System](docs/img/redesenho-fatia1-mobile-sistema.png)
 
 ## What's new in 4.23.0
 
