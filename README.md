@@ -20,6 +20,16 @@ A homelab platform inspired by **Cosmos OS / HexCasa**, but **fully GitOps-drive
 
 Screenshots of the new overview (desktop and mobile) ship with the v4.11.0 release notes; the setup wizard screenshots below are in `docs/img/`. On a real panel, missing hosts, sensors or services stay empty instead of showing example values.
 
+## Try the public demo
+
+**https://demo.hadestech.com.br** — sign in with user `demo`, password
+`demo1234`. It is the real panel over a fictional homelab (`casa-demo`):
+read-only for infrastructure, widgets and layout editable, no Docker
+socket, no host `/proc`, no network egress. Everything resets to the
+initial state every **3 days (72h)**. Want VerticeLab news by e-mail?
+Sign up at **https://demo.hadestech.com.br/inscricao** (unsubscribe on
+the same page). Details in [demo/README.md](demo/README.md).
+
 ## What it does
 
 - **Operational overview by default:** hosts, containers, network, grouped alerts, recent deployments and backup status on one dense dark screen, with 24h/7d/30d history, temperature, fan, SMART and load when the host reports them.
@@ -47,7 +57,7 @@ Current version: [v4.24.0](https://github.com/verticelab/VerticeLab/releases/tag
 - **Simple install in 3 decisions:** address, who can sign in (only you with single sign-on, or no sign-in) and daily backup (on by default), with defaults shown as chips and advanced options collapsed. Validation points at the wrong field before generating the compose.
 - **Honest app details:** a stopped app says there is no metric while it is not running, loading/error/no-reading states are explained, tiles only show real numbers, and diagnostics speak plain language with a next step and **Try again** — no raw `HTTP 500` taking over the tab.
 - **v4.23 audit fixes:** new-version banner dismissible per version; secrets showing configured/not configured with Replace and never displaying the value; new-user passwords need 12+ characters with a letter and a number; instant Store search without accents or Enter, with the short description on the card; copy toasts; the bell no longer marks everything read on open; cleanup and disk scan with cancel/stop-following and timeouts.
-- **Isolated public demo:** the real panel over a fictional homelab with a read-only public account, no Docker socket, no host `/proc`, no network egress and periodic reset. Images published to the `verticelab` GHCR organisation.
+- **Isolated public demo:** the real panel over a fictional homelab with a read-only public account, no Docker socket, no host `/proc`, no network egress and reset every 3 days (72h), with an update signup page at `/inscricao`. Images published to the `verticelab` GHCR organisation.
 
 Update from Settings > Server and download the new version on the main host (Agamemnon).
 

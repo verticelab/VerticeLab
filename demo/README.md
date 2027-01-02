@@ -7,7 +7,10 @@ nenhum servidor real.
 - **Endereço:** https://demo.hadestech.com.br
 - **Conta pública:** usuário `demo`, senha `demo1234` (somente leitura
   para a infraestrutura; widgets e layout são editáveis)
-- **Reset:** tudo volta ao estado inicial a cada 6 horas.
+- **Reset:** tudo volta ao estado inicial a cada **3 dias (72h)**.
+- **Atualizações:** https://demo.hadestech.com.br/inscricao — deixe o
+  e-mail para receber novidades do VerticeLab (descadastro na mesma
+  página). O link também aparece na página inicial da demo.
 
 ## Como o isolamento funciona
 
@@ -44,20 +47,124 @@ visitante -> Cloudflare Tunnel -> Traefik (Orfeu) -> gateway -> painel
   `no-new-privileges`, painel com rootfs somente leitura e usuário
   sem privilégio. Nenhum segredo real entra na demo: a senha do
   Postgres é só da demo e o banco só existe na rede interna.
-- Estado descartável: o reset apaga os volumes e sobe tudo de novo
-  com o seed (contas, widgets, alertas encerrados, atividade e 7 dias
-  de séries de métricas fictícias). Os alertas ativos nascem das
-  condições do host fictício (um app parado, um sem responder à
-  verificação de saúde).
+- Estado descartável: o reset apaga os volumes descartáveis e sobe
+  tudo de novo com o seed (contas, widgets, alertas encerrados,
+  atividade e 7 dias de séries de métricas fictícias). Os alertas
+  ativos nascem das condições do host fictício (um app parado, um sem
+  responder à verificação de saúde). Os volumes de inscrições e do
+  relógio do reset **não** são apagados (ver abaixo).
+
+## Reset a cada 3 dias (72h)
+
+Nenhum container da demo tem socket do Docker, então nenhum deles
+consegue apagar volume ou parar outro serviço — de propósito. O reset
+tem duas peças:
+
+1. **Relógio dentro do stack** — o serviço `demo-reset` do compose
+   (`verticelab-demo reset-watch`, sem rede) guarda o instante do
+   último reset no volume `demo-reset-state` e, vencidas as 72h,
+   grava o marcador `reset-due` nesse volume. O volume sobrevive a
+   deploy do agente do Orfeu (pull-only de imagens GHCR), a restart de
+   container e ao próprio reset: a contagem não reinicia a cada subida.
+2. **Execução no host** — `infra/demo/reset.sh`, chamado por cron de
+   hora em hora no Orfeu, confere o marcador dentro do container
+   `demo-reset` e, se vencido: `docker compose down` (sem `-v`), apaga
+   **somente** os volumes descartáveis (`demo-data`, `demo-pgdata`,
+   `demo-infra`, `fakeproc`, `fakesys-block`, `fakesys-hwmon`,
+   `fakesys-thermal`), reinicia o relógio (`reset-mark`) e sobe o
+   stack de novo, esperando o gateway ficar saudável.
+   `demo-inscricoes` e `demo-reset-state` nunca entram na lista — o
+   script recusa se um dia entrarem.
+
+Como o cron roda de hora em hora e o relógio é de 72h a partir do
+último reset, o reset acontece na primeira hora cheia depois de
+vencidas as 72h. Para resetar na mão: `infra/demo/reset.sh --force`.
+Para ver o relógio:
+`docker compose -f infra/demo/compose.yml exec demo-reset verticelab-demo reset-status`.
+
+Cron no Orfeu (usuário `orfeu`, substituindo o cron antigo de 6h —
+apague a linha antiga):
+
+```cron
+7 * * * * /srv/orfeu/apps/verticelab-demo/reset.sh >> /srv/orfeu/apps/verticelab-demo/reset.log 2>&1
+```
+
+(ajuste o caminho para onde `reset.sh` e o compose vivem no host; o
+script detecta `compose.yml` ou `infra/demo/compose.yml` na pasta do
+app, ou aceita `DEMO_APP_DIR`/`COMPOSE_FILE`.)
+
+## Inscrição em atualizações (`/inscricao`)
+
+Página servida pelo gateway (não é rota da API do produto, por isso
+não entra no Swagger), em português, inglês e espanhol
+(`?lang=pt|en|es` ou `Accept-Language`), com link discreto injetado na
+página inicial da demo:
+
+- `GET /inscricao` — formulário: e-mail + caixa de consentimento com a
+  finalidade declarada (receber novidades do VerticeLab). Sem
+  consentimento ou com e-mail inválido, nada é gravado.
+- `POST /inscricao` — registra a inscrição. Limite de 5 tentativas por
+  IP por hora, campo honeypot contra robô, sem egress: nada é enviado
+  para fora (sem e-mail de confirmação — o descadastro é na página).
+- `POST /inscricao/descadastro` — descadastra o e-mail na hora, com
+  resposta igual exista ou não a inscrição (sem enumerar e-mails).
+- `GET /inscricao/admin` — **só do dono**: exige o token de
+  `DEMO_ADMIN_TOKEN` (ou o nome antigo `DEMO_INSCRICOES_ADMIN_TOKEN`;
+  variável no `.env` do host, ao lado do compose) no cabeçalho
+  `Authorization: Bearer <token>` (ou `X-Demo-Admin-Token`). Sem token
+  no ambiente, o endpoint responde 404 — não existe listagem pública.
+  Devolve JSON com `ativos` (inscritos atuais), `inscricoes` (todos os
+  eventos) e `acessos`; `?format=csv` devolve só os e-mails ativos, um
+  por linha.
+- `GET /demo-admin` — leitura administrativa **unificada** da demo, com
+  o mesmo token: `inscricoes` (`ativos` + `eventos`), `acessos` e
+  `telemetria` (hoje `null`; as contagens da futura telemetria entram
+  aqui, sem duplicar serviço nem endpoint admin).
+
+**O que é guardado — e só isso:** e-mail digitado, IP
+(`CF-Connecting-IP`, senão primeiro `X-Forwarded-For`, senão o IP da
+conexão), timestamp (unix, UTC), tipo (`inscricao`/`descadastro`) e
+consentimento. Acesso à demo guarda só IP + timestamp, no máximo um
+registro por IP por hora. **Nunca** senha nem qualquer outro dado — o
+corpo dos pedidos ao painel não é gravado.
+
+**Onde fica:** volume `demo-inscricoes`, montado só no gateway, em
+`/var/lib/demo-inscricoes/inscricoes.jsonl` e `acessos.jsonl`
+(permissão 0600). Esse volume sobrevive ao reset de 72h e a deploy.
+Leitura direta no host, sem passar pelo endpoint:
+
+```bash
+docker compose -f infra/demo/compose.yml exec gateway cat /var/lib/demo-inscricoes/inscricoes.jsonl
+docker compose -f infra/demo/compose.yml exec gateway cat /var/lib/demo-inscricoes/acessos.jsonl
+```
+
+## Telemetria futura (frente separada, não implementada)
+
+A telemetria opt-in virá em frente separada e **não** atrasa a demo.
+O espaço já está reservado neste mesmo gateway, sem serviço novo:
+
+- `POST /telemetria` é a rota reservada. Hoje ela responde `501` e
+  **nada é gravado** — nem o IP de acesso dessa rota.
+- Quando entrar: só contagens agregadas e anônimas (ex.: versão,
+  sistema, contagem de instalações ativas), com opt-in explícito no
+  painel. **Sem IP, sem e-mail, sem identificador** — diferente da
+  inscrição, que guarda IP como prova de consentimento. Limite por IP
+  em memória no gateway (para conter abuso) sem persistir o IP.
+- Persistência em arquivo próprio no volume permanente (ex.:
+  `telemetria.jsonl` em `demo-inscricoes` ou volume irmão), sobrevivendo
+  ao reset de 72h como as inscrições.
+- Leitura só do dono, na seção `telemetria` do `GET /demo-admin`
+  unificado — nenhum endpoint administrativo novo.
 
 ## Peças
 
 | Peça | Onde |
 |---|---|
-| Host fictício, gateway e seed (Rust) | `demo/src/` (`host.rs`, `gateway.rs`, `seed.rs`) |
+| Host fictício, gateway, seed, inscrição e relógio do reset (Rust) | `demo/src/` (`host.rs`, `gateway.rs`, `seed.rs`, `inscricao.rs`, `reset.rs`) |
 | Compose da demo | `infra/demo/compose.yml` |
+| Reset de 72h no host | `infra/demo/reset.sh` (cron de hora em hora) |
 | Imagens GHCR | `ghcr.io/verticelab/verticelab-panel:prod` e `ghcr.io/verticelab/verticelab-demo:prod` (workflow `.github/workflows/demo.yml`) |
-| Hospedagem | Orfeu, app `verticelab-demo` em `/srv/orfeu/apps/`, agente pull-only com health e rollback; reset por cron do usuário `orfeu` |
+| Hospedagem | Orfeu, app `verticelab-demo` em `/srv/orfeu/apps/`, agente pull-only com health e rollback; reset pelo `reset.sh` no cron do usuário `orfeu` |
 
 ## Rodar localmente
 
@@ -65,13 +172,15 @@ visitante -> Cloudflare Tunnel -> Traefik (Orfeu) -> gateway -> painel
 docker network create proxy || true
 docker compose -f infra/demo/compose.yml up -d --build
 # gateway em http://127.0.0.1:8096 (conta demo / demo1234)
-docker compose -f infra/demo/compose.yml down -v   # reset completo
+# inscrição em http://127.0.0.1:8096/inscricao
+docker compose -f infra/demo/compose.yml down -v   # apaga TUDO, inclusive inscrições (só local)
 ```
 
 Sem `--build`, o compose baixa as imagens `prod` do GHCR. Para testar
 uma versão específica do painel, fixe `PANEL_IMAGE` com a tag
 `sha-<commit>`; a imagem da demo segue `IMAGE_REF` (é o que o agente do
-Orfeu injeta no deploy e no rollback do gateway).
+Orfeu injeta no deploy e no rollback do gateway). Para testar o admin
+localmente: `DEMO_INSCRICOES_ADMIN_TOKEN=um-token-longo docker compose -f infra/demo/compose.yml up -d`.
 
 ## Rota pública (Cloudflare)
 
@@ -85,12 +194,19 @@ O Traefik roteia pelo `Host` para o gateway (label no compose).
 
 ---
 
-# VerticeLab public demo (English summary)
+# VerticeLab public demo (English)
 
 A fictional homelab (`casa-demo`) anyone can open: sign in with the
 public account `demo` / `demo1234` (read-only for infrastructure,
-widgets and layout editable) and see the real VerticeLab panel. It
-resets every 6 hours.
+widgets and layout editable) and see the real VerticeLab panel.
+
+- **Address:** https://demo.hadestech.com.br
+- **Public account:** user `demo`, password `demo1234`
+- **Reset:** everything returns to the initial state every **3 days
+  (72h)**.
+- **Updates:** https://demo.hadestech.com.br/inscricao — leave your
+  e-mail to get VerticeLab news (unsubscribe on the same page). The
+  link also shows on the demo home page.
 
 Isolation: the panel runs with no Docker socket, no host `/proc` or
 `/sys`, and no egress (internal Docker network). It talks to
@@ -104,3 +220,57 @@ per IP and blocks shared-account abuse (password change, 2FA, recovery,
 setup wizard, secret integrations, server-side-fetch widgets, terminal).
 Per-container CPU/memory/PID limits, `cap_drop: ALL`,
 `no-new-privileges`, read-only panel rootfs, no real secrets anywhere.
+
+**72h reset:** no demo container has the Docker socket, so none of them
+can wipe a volume or stop another service — by design. The compose
+`demo-reset` service (`reset-watch`, no network) keeps the last-reset
+instant on the `demo-reset-state` volume and writes a `reset-due`
+marker once 72h pass; that volume survives Orfeu agent deploys
+(pull-only GHCR images), container restarts and the reset itself.
+`infra/demo/reset.sh`, run hourly from host cron, checks the marker and
+recreates the stack wiping **only** the disposable volumes
+(`demo-data`, `demo-pgdata`, `demo-infra`, `fakeproc`, `fakesys-*`),
+then restarts the clock (`reset-mark`) and waits for the gateway to be
+healthy. `demo-inscricoes` and `demo-reset-state` are never wiped.
+Manual reset: `infra/demo/reset.sh --force`. Clock status:
+`docker compose -f infra/demo/compose.yml exec demo-reset verticelab-demo reset-status`.
+
+**Update signup (`/inscricao`):** a gateway page (not a product API
+route, so it is not in Swagger) in Portuguese, English and Spanish
+(`?lang=pt|en|es` or `Accept-Language`), linked discreetly from the
+demo home page. `GET /inscricao` shows the form (e-mail + consent box
+stating the purpose: VerticeLab news); `POST /inscricao` records it
+(5 attempts/IP/hour, honeypot, no egress, no confirmation e-mail);
+`POST /inscricao/descadastro` unsubscribes immediately, with the same
+response whether or not the e-mail was subscribed.
+`GET /inscricao/admin` is owner-only: it requires the
+`DEMO_ADMIN_TOKEN` (or legacy `DEMO_INSCRICOES_ADMIN_TOKEN`) host
+environment token as
+`Authorization: Bearer <token>` (or `X-Demo-Admin-Token`); with no
+token set it returns 404 — there is no public listing. It returns JSON
+(`ativos`, `inscricoes`, `acessos`) or, with `?format=csv`, just the
+active e-mails. `GET /demo-admin` is the unified owner read for the
+demo with the same token: `inscricoes` (`ativos` + `eventos`),
+`acessos` and `telemetria` (currently `null`).
+
+**Future telemetry (separate front, not implemented):** opt-in
+telemetry does not block the demo. Its space is reserved on this same
+gateway, with no new service: `POST /telemetria` is the reserved route
+and currently returns `501` storing nothing — not even the access IP
+for that route. When it lands it will accept only anonymous aggregate
+counts (e.g. version, OS, active-install count) with explicit panel
+opt-in: **no IP, no e-mail, no identifier** (unlike signup, which
+stores IP as consent proof), in-memory per-IP rate limiting without
+persisting the IP, its own file on the permanent volume surviving the
+72h reset, and owner-only reading in the `telemetria` section of the
+unified `GET /demo-admin`.
+
+Stored data — and only this: typed e-mail, IP (`CF-Connecting-IP`,
+else first `X-Forwarded-For`, else peer IP), timestamp (unix, UTC),
+kind (`inscricao`/`descadastro`) and consent. Demo access stores only
+IP + timestamp, at most one record per IP per hour. Never passwords or
+anything else; panel request bodies are never recorded. Files live on
+the `demo-inscricoes` volume (gateway only,
+`/var/lib/demo-inscricoes/inscricoes.jsonl` and `acessos.jsonl`, mode
+0600), which survives the 72h reset and deploys. Read them directly on
+the host with `docker compose -f infra/demo/compose.yml exec gateway cat /var/lib/demo-inscricoes/inscricoes.jsonl`.
