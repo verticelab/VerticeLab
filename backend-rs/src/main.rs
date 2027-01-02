@@ -395,6 +395,7 @@ async fn main() {
         .route("/api/auth/recover/request", post(auth_recover_request))
         .route("/api/auth/recover/confirm", post(auth_recover_confirm))
         .route("/api/auth/password", post(auth_password))
+        .route("/api/auth/logout", post(auth_logout))
         .route("/api/users", get(usuarios::list).post(usuarios::create))
         .route("/api/users/:username", delete(usuarios::delete))
         .route("/api/authelia/plan", get(authelia_plan))
@@ -542,6 +543,11 @@ struct PasswordChangeResponse {
     warnings: Vec<String>,
 }
 
+#[derive(Serialize)]
+struct LogoutResponse {
+    status: String,
+}
+
 /// [R11] Resposta de GET /api/auth/me, igual ao Python: 401 sem sessão válida, senão usuário, troca
 /// pendente, papel e idioma. Pura: recebe a sessão já lida do arquivo compartilhado.
 pub fn me_resposta(auth: &Auth, token: Option<&str>) -> (StatusCode, Value) {
@@ -631,6 +637,23 @@ async fn auth_password(
         }
         Err(msg) => err(StatusCode::BAD_REQUEST, &msg),
     }
+}
+
+async fn auth_logout(
+    State(st): State<AppState>,
+    headers: HeaderMap,
+) -> Response {
+    if let Some(token) = session_token(&headers) {
+        let _ = st.auth.destroy_session(&token);
+    }
+    let cookie_header = format!("{}=; Path=/; Max-Age=0", SESSION_COOKIE);
+    let mut resp = (StatusCode::OK, Json(LogoutResponse {
+        status: "logged_out".to_string(),
+    })).into_response();
+    if let Ok(header_value) = axum::http::HeaderValue::from_str(&cookie_header) {
+        resp.headers_mut().insert(axum::http::header::SET_COOKIE, header_value);
+    }
+    resp
 }
 
 /// Sessão vinda do Authelia, com domínio, ligado e o segredo do Traefik (ver auth::sso_candidate).
