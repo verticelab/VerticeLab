@@ -483,8 +483,8 @@ Portuguese version: [API.pt-BR.md](API.pt-BR.md).
 
 | Method | Route | Summary | Backend today |
 |---|---|---|---|
-| GET | `/api/telemetria` | Anonymous opt-in telemetry state / Estado da telemetria anônima opt-in | Rust only |
-| PUT | `/api/telemetria` | Decide anonymous opt-in telemetry / Decidir a telemetria anônima opt-in | Rust only |
+| GET | `/api/telemetria` | Anonymous opt-in telemetry state / Estado da telemetria anônima opt-in | Rust (parity proven) |
+| PUT | `/api/telemetria` | Decide anonymous opt-in telemetry / Decidir a telemetria anônima opt-in | Rust (parity proven) |
 
 ## to-do items / tarefas
 

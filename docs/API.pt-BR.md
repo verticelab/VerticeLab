@@ -483,8 +483,8 @@ Versão em inglês: [API.en.md](API.en.md).
 
 | Método | Rota | Resumo | Backend hoje |
 |---|---|---|---|
-| GET | `/api/telemetria` | Anonymous opt-in telemetry state / Estado da telemetria anônima opt-in | só Rust |
-| PUT | `/api/telemetria` | Decide anonymous opt-in telemetry / Decidir a telemetria anônima opt-in | só Rust |
+| GET | `/api/telemetria` | Anonymous opt-in telemetry state / Estado da telemetria anônima opt-in | Rust (paridade provada) |
+| PUT | `/api/telemetria` | Decide anonymous opt-in telemetry / Decidir a telemetria anônima opt-in | Rust (paridade provada) |
 
 ## to-do items / tarefas
 
