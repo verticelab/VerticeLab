@@ -1,4 +1,10 @@
-:root,
+:root {
+  /* Escala unica: fonte, peso e icone. Componente usa token, nao numero solto. */
+  --vl-font-xs: 11px; --vl-font-sm: 12px; --vl-font-base: 13px;
+  --vl-font-md: 14px; --vl-font-lg: 18px; --vl-font-xl: 24px;
+  --vl-weight-normal: 400; --vl-weight-medium: 550; --vl-weight-strong: 700;
+  --vl-icon-sm: 15px; --vl-icon: 17px; --vl-icon-lg: 18px; --vl-icon-xl: 20px;
+}
 [data-theme='dark'] {
   --vl-accent: #E11D48;
   --vl-accent-soft: rgba(225, 29, 72, 0.16);
@@ -25,7 +31,7 @@
   --vl-input-bg: rgba(5, 8, 12, 0.72);
   --vl-text: #f4f6f8;
   --vl-text-muted: #9aa7b4;
-  --vl-text-dim: #687586;
+  --vl-text-dim: #8593a5;
   --vl-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
   --vl-shadow-overlay: 0 16px 48px rgba(0, 0, 0, 0.55);
   --vl-raised: #0a0e14;
@@ -91,6 +97,8 @@
 * {
   box-sizing: border-box;
 }
+
+.lucide { stroke-width: 2; }
 
 body {
   margin: 0;

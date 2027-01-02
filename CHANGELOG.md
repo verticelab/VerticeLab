@@ -19,6 +19,15 @@
   uma busca só, título Início, widgets sem duplicar, aviso nomeado com
   Desfazer e centro de alertas único (contador só no sino).
 
+- **Navegação única, sem layout reserva:** saem Atual e Módulos (código,
+  seletor em Aparência e telas mobile antigas); preferência antiga salva
+  cai na navegação de 5 lugares, rotas e hashes intactos. Abas do Sistema
+  (Resumo, Operação, Hosts, Backups, Rede e domínio, IA do Hades,
+  Configurações) fixas na barra ao rolar. Revisão fina: escala única de
+  fonte/peso/ícone por token, traço de ícone consistente, texto esmaecido
+  do tema escuro com contraste ≥4,5:1 e celular lendo os mesmos tokens
+  (tema claro vale no mobile).
+
 ## v4.26.0 — 02/01/2027
 
 Configurações em cards: grade agrupada por intenção, cada opção abre

@@ -77,10 +77,33 @@ test('sol/lua em todas as telas: shells, login, modal e drawer', () => {
   assert.match(toggle, /rd\.theme\.toggle/);
   assert.match(toggle, /markAppearancePending/);
   const count = (file) => (read(file).match(/<ThemeToggle/g) || []).length;
-  assert.equal(count('template/components/Topbar.svelte'), 2, 'desktop redesenho + atual/modulos');
-  assert.equal(count('template/mobile/MobileShell.svelte'), 2, 'mobile redesenho + atual');
+  assert.equal(count('template/components/Topbar.svelte'), 1, 'desktop navegacao unica');
+  assert.equal(count('template/mobile/MobileShell.svelte'), 1, 'mobile navegacao unica');
   assert.match(read('template/AdminTemplate.svelte'), /<ThemeToggle floating \/>/, 'login/assistente sem shell');
   assert.equal(count('components/Modal.svelte'), 1, 'modais pelo Modal central');
   assert.equal(count('components/app-panel/AppPanel.svelte'), 1, 'drawer do app');
   assert.equal(count('components/SearchDialog.svelte'), 1, 'busca');
+});
+
+test('navegacao unica: sem Atual/Modulos, abas do Sistema fixas, tokens unicos', () => {
+  for (const file of ['template/AdminTemplate.svelte', 'template/components/Topbar.svelte',
+    'template/components/Sidebar.svelte', 'template/mobile/MobileShell.svelte', 'template/nav.js']) {
+    assert.doesNotMatch(read(file), /'atual'|'modulos'|moduleSidebarFor|topTabsFor/, file);
+  }
+  const tabs = read('template/components/SystemTabs.svelte');
+  assert.match(tabs, /position: sticky; top: 0/);
+  assert.match(tabs, /background: var\(--vl-surface-solid\)/);
+  const css = read('template/template.css');
+  for (const tok of ['--vl-font-base', '--vl-weight-medium', '--vl-weight-strong', '--vl-icon']) {
+    assert.match(css, new RegExp(tok + ':'), tok);
+  }
+  assert.match(css, /\.lucide \{ stroke-width: 2; \}/);
+  const dark = tokens(css.slice(css.indexOf("[data-theme='dark']"), css.indexOf("[data-theme='light']")));
+  const light = tokens(css.slice(css.indexOf("[data-theme='light']"), css.indexOf('@font-face')));
+  for (const [name, t] of [['escuro', dark], ['claro', light]]) {
+    for (const fg of ['--vl-text', '--vl-text-muted', '--vl-text-dim']) {
+      assert.ok(contrast(toRgb(t[fg]), toRgb(t['--vl-surface-solid'])) >= 4.5, `${name} ${fg} sem contraste`);
+    }
+  }
+  assert.match(read('template/mobile/MobileShell.svelte'), /--mv-bg: var\(--vl-bg\)/);
 });

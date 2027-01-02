@@ -1,44 +1,18 @@
 <script>
+  // Lateral da navegacao unica: marca, 5 lugares, host e conta no rodape.
   import { Server } from 'lucide-svelte';
-  import { sidebarFor, moduleSidebarFor, activeNavId, placeItemsFor } from '../nav.js';
-  import { moduleForRoute } from '../../lib/shell-layout.js';
+  import { placeItemsFor } from '../nav.js';
   import { appCount, placeForRoute } from '../../lib/redesenho-nav.js';
-  import { activeRoute, hostDetail, settingsSection, themeState } from '../store.js';
-  import { alerts, containers, health, installedApps, me, network, system } from '../../lib/live.js';
-  import { api } from '../../lib/api.js';
+  import { activeRoute, hostDetail, settingsSection } from '../store.js';
+  import { alerts, health, installedApps, me, network, system } from '../../lib/live.js';
   import { groupAlerts } from '../../lib/alerts.js';
   import { formatUptime } from '../../lib/host.js';
   import BrandMark from '../../components/BrandMark.svelte';
   import AccountMenu from './AccountMenu.svelte';
   import { t } from '../../lib/i18n.js';
 
-  let serverCount = null;
-  let serverRequested = false;
   let accountOpen = false;
-
-  async function loadServerCount() {
-    if ($me.data?.role !== 'admin' || serverRequested) return;
-    serverRequested = true;
-    try {
-      const result = await api('/api/hosts');
-      serverCount = result.hosts?.length ?? null;
-    } catch {
-      serverCount = null;
-    }
-  }
-  $: if ($me.data?.role === 'admin') loadServerCount();
-
-  $: redesenho = $themeState.shell === 'redesenho';
-  $: containerCount = $containers.data?.containers?.length ?? null;
   $: groupedAlerts = groupAlerts($alerts.data?.alerts ?? []);
-  $: backupAlert = groupedAlerts.some((a) => a.kind === 'backup');
-  $: current = activeNavId($activeRoute, $settingsSection);
-  // Layout opcional: a lateral mostra as opções do módulo aberto no topo.
-  $: groups = $themeState.shell === 'modulos'
-    ? moduleSidebarFor(moduleForRoute($activeRoute, $settingsSection), $me.data?.role)
-    : sidebarFor($me.data?.role);
-  // Redesenho: uma navegação só, 5 lugares. Contagem de apps derivada da
-  // mesma lista da tela Apps; nenhum badge de alerta aqui (contador é o sino).
   $: places = placeItemsFor($me.data?.role);
   $: currentPlace = placeForRoute($activeRoute, $settingsSection);
   $: appsBadge = $installedApps.data ? appCount($installedApps.data) : null;
@@ -58,70 +32,41 @@
   }
 </script>
 
-<aside class="sidebar" class:modulos={$themeState.shell === 'modulos'} class:redesenho aria-label={redesenho ? $t('rd.nav.aria') : $t('sidebar.aria')}>
-  {#if redesenho}
-    <button type="button" class="brand" aria-label={$t('nav.goHome')} on:click={() => activeRoute.set('inicio-apps')}>
-      <span class="brand-mark"><BrandMark size={24} /></span>
-      <span class="brand-copy">
-        <strong>VerticeLab</strong>
-        <small>Hades Tech</small>
-      </span>
-    </button>
-    <!-- [VL-140] Busca Ctrl+K uma só: fica na topbar, junto do título e do sino. -->
-    <nav class="nav-scroll places">
-      {#each places as place (place.id)}
-        <button
-          type="button"
-          class="nav-item"
-          class:active={currentPlace === place.id}
-          aria-current={currentPlace === place.id ? 'page' : undefined}
-          on:click={() => go(place)}
-        >
-          <svelte:component this={place.icon} size={17} />
-          <span>{$t(place.labelKey)}</span>
-          {#if place.id === 'apps' && appsBadge}<small>{appsBadge}</small>{/if}
-        </button>
-      {/each}
-    </nav>
-  {:else}
-    <nav class="nav-scroll">
-      {#each groups as group (group.titleKey)}
-        <div class="nav-group">
-          <h2>{$t(group.titleKey)}</h2>
-          {#each group.items as item (item.id)}
-            <button
-              type="button"
-              class="nav-item"
-              class:active={current === item.id}
-              aria-current={current === item.id ? 'page' : undefined}
-              on:click={() => go(item)}
-            >
-              <svelte:component this={item.icon} size={17} />
-              <span>{$t(item.labelKey)}</span>
-              {#if item.countKey === 'hosts' && serverCount !== null}
-                <small>{serverCount}</small>
-              {:else if item.countKey === 'containers' && containerCount !== null}
-                <small>{containerCount}</small>
-              {:else if item.alertKey === 'backup' && backupAlert}
-                <i class="alert-dot" aria-label={$t('sidebar.backupAlert')}></i>
-              {/if}
-            </button>
-          {/each}
-        </div>
-      {/each}
-    </nav>
-  {/if}
+<aside class="sidebar" aria-label={$t('rd.nav.aria')}>
+  <button type="button" class="brand" aria-label={$t('nav.goHome')} on:click={() => activeRoute.set('inicio-apps')}>
+    <span class="brand-mark"><BrandMark size={24} /></span>
+    <span class="brand-copy">
+      <strong>VerticeLab</strong>
+      <small>Hades Tech</small>
+    </span>
+  </button>
+  <!-- [VL-140] Busca Ctrl+K uma so: fica na topbar, junto do titulo e do sino. -->
+  <nav class="nav-scroll places">
+    {#each places as place (place.id)}
+      <button
+        type="button"
+        class="nav-item"
+        class:active={currentPlace === place.id}
+        aria-current={currentPlace === place.id ? 'page' : undefined}
+        on:click={() => go(place)}
+      >
+        <svelte:component this={place.icon} size={17} />
+        <span>{$t(place.labelKey)}</span>
+        {#if place.id === 'apps' && appsBadge}<small>{appsBadge}</small>{/if}
+      </button>
+    {/each}
+  </nav>
 
   <div class="sidebar-footer">
     <button
       type="button"
       class="host-card"
-      on:click={() => activeRoute.set(redesenho && $me.data?.role === 'admin' ? 'sistema-hosts' : 'operacao')}
-      title={redesenho ? $t('nav.hosts') : $t('top.openOps')}
+      on:click={() => activeRoute.set($me.data?.role === 'admin' ? 'sistema-hosts' : 'operacao')}
+      title={$t('nav.hosts')}
     >
       <span class="host-icon"><Server size={17} /></span>
       <span class="host-copy">
-        {#if redesenho}<small class="you-are">{$t('rd.youAreIn')}</small>{/if}
+        <small class="you-are">{$t('rd.youAreIn')}</small>
         <strong>{hostName}</strong>
         {#if hostAddress}<small>{hostAddress}</small>{/if}
         <small class:online>
@@ -134,33 +79,31 @@
         {#if $health.data?.version}<small>VerticeLab v{$health.data.version}</small>{/if}
       </span>
     </button>
-    {#if redesenho}
-      <div class="account-wrap">
-        <button
-          type="button"
-          class="account-btn"
-          aria-haspopup="menu"
-          aria-expanded={accountOpen}
-          aria-label={$t('top.accountMenu')}
-          on:click={() => { accountOpen = !accountOpen; }}
-        >
-          <span class="account-avatar" aria-hidden="true">{initials}</span>
-          <span class="account-copy">
-            <strong>{$me.data?.username ?? '—'}</strong>
-            <small>{$me.data?.role === 'admin' ? $t('role.admin') : $t('role.user')}</small>
-          </span>
-        </button>
-        <div class="account-menu-anchor">
-          <AccountMenu open={accountOpen} onClose={() => { accountOpen = false; }} />
-        </div>
+    <div class="account-wrap">
+      <button
+        type="button"
+        class="account-btn"
+        aria-haspopup="menu"
+        aria-expanded={accountOpen}
+        aria-label={$t('top.accountMenu')}
+        on:click={() => { accountOpen = !accountOpen; }}
+      >
+        <span class="account-avatar" aria-hidden="true">{initials}</span>
+        <span class="account-copy">
+          <strong>{$me.data?.username ?? '—'}</strong>
+          <small>{$me.data?.role === 'admin' ? $t('role.admin') : $t('role.user')}</small>
+        </span>
+      </button>
+      <div class="account-menu-anchor">
+        <AccountMenu open={accountOpen} onClose={() => { accountOpen = false; }} />
       </div>
-    {/if}
+    </div>
   </div>
 </aside>
 
 <style>
   .sidebar {
-    width: 208px;
+    width: 216px;
     flex: none;
     min-height: 0;
     display: flex;
@@ -170,16 +113,6 @@
     background: var(--vl-surface-solid);
     color: var(--vl-text);
   }
-  /* Modo módulos: lateral um pouco mais larga e vidro sobre o papel de parede. */
-  .sidebar.modulos { width: 224px; }
-  /* Redesenho: lateral sólida (vidro só no Início e em overlay), marca e
-     Ctrl+K visível no topo, conta no rodapé. */
-  .sidebar.redesenho {
-    width: 216px;
-    background: var(--vl-surface-solid);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
   .brand {
     display: flex; align-items: center; gap: 10px;
     padding: 16px 16px 12px; border: 0; background: none;
@@ -187,22 +120,16 @@
   }
   .brand-mark { color: var(--vl-accent); display: grid; place-items: center; }
   .brand-copy { display: grid; line-height: 1.15; }
-  .brand-copy strong { font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
+  .brand-copy strong { font-size: var(--vl-font-lg); font-weight: var(--vl-weight-strong); letter-spacing: -.02em; }
   .brand-copy small { color: var(--vl-text-muted); font-size: 11px; }
   .nav-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 10px 12px; }
   .nav-scroll.places { padding-top: 2px; }
-  .nav-group + .nav-group { margin-top: 28px; }
-  .nav-group h2 {
-    margin: 0 10px 9px; color: var(--vl-text-dim); font-size: 11px;
-    font-weight: 600; letter-spacing: .02em;
-  }
   .nav-item {
     position: relative; width: 100%; min-height: 44px; display: flex; align-items: center; gap: 11px;
     padding: 8px 11px; border: 0; border-radius: 7px; background: transparent;
-    color: var(--vl-text-muted); font: inherit; font-size: 13px; font-weight: 550;
+    color: var(--vl-text-muted); font: inherit; font-size: var(--vl-font-md); font-weight: var(--vl-weight-medium);
     text-align: left; cursor: pointer;
   }
-  .redesenho .nav-item { min-height: 44px; font-size: 14px; }
   .nav-item span { flex: 1; min-width: 0; }
   .nav-item small {
     min-width: 22px; padding: 2px 6px; border-radius: 999px;
@@ -210,13 +137,12 @@
     font-size: 10px; font-weight: 700; text-align: center;
   }
   .nav-item:hover { background: var(--vl-surface-hover); color: var(--vl-text); }
-  .nav-item.active { background: var(--vl-nav-active-bg); color: var(--vl-text); font-weight: 700; }
+  .nav-item.active { background: var(--vl-nav-active-bg); color: var(--vl-text); font-weight: var(--vl-weight-strong); }
   .nav-item.active::before {
     content: ''; position: absolute; left: -10px; top: 7px; bottom: 7px; width: 3px;
     border-radius: 0 3px 3px 0; background: var(--vl-accent);
   }
   .nav-item.active :global(.lucide) { color: var(--vl-accent); }
-  .alert-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--vl-red); }
   .sidebar-footer { padding: 12px 10px 14px; border-top: 1px solid var(--vl-border); display: grid; gap: 8px; }
   .host-card {
     width: 100%; display: flex; gap: 10px; padding: 11px;
@@ -244,7 +170,7 @@
   .account-avatar {
     flex: none; width: 32px; height: 32px; display: grid; place-items: center;
     border-radius: 50%; background: var(--vl-avatar-bg); color: var(--vl-text);
-    font-size: 11px; font-weight: 750;
+    font-size: 11px; font-weight: var(--vl-weight-strong);
   }
   .account-copy { min-width: 0; display: grid; line-height: 1.2; }
   .account-copy strong { font-size: 13px; overflow-wrap: anywhere; }

@@ -62,10 +62,6 @@
     themeState.update((s) => ({ ...s, mode }));
   }
 
-  function setShell(shell) {
-    // Escolha registrada: passa a valer no lugar do padrao (redesenho).
-    themeState.update((s) => ({ ...s, shell, shellChosen: true }));
-  }
 
   function setIconStyle(iconStyle) {
     themeState.update((s) => ({ ...s, iconStyle }));
@@ -216,48 +212,6 @@
         </div>
       </div>
 
-      <div class="panel vl-glass">
-        <div class="panel-title"><LayoutDashboard size={16} /> {$t('layout.title')}</div>
-        <div class="theme-grid">
-          <button
-            class="theme-opt"
-            class:selected={($themeState.shell ?? 'redesenho') === 'redesenho'}
-            aria-pressed={($themeState.shell ?? 'redesenho') === 'redesenho'}
-            on:click={() => setShell('redesenho')}
-          >
-            <LayoutGrid size={18} />
-            <div>
-              <strong>{$t('layout.redesenho')}</strong>
-              <span>{$t('layout.redesenhoHint')}</span>
-            </div>
-          </button>
-          <button
-            class="theme-opt"
-            class:selected={$themeState.shell === 'atual'}
-            aria-pressed={$themeState.shell === 'atual'}
-            on:click={() => setShell('atual')}
-          >
-            <LayoutDashboard size={18} />
-            <div>
-              <strong>{$t('layout.current')}</strong>
-              <span>{$t('layout.currentHint')}</span>
-            </div>
-          </button>
-          <button
-            class="theme-opt"
-            class:selected={$themeState.shell === 'modulos'}
-            aria-pressed={$themeState.shell === 'modulos'}
-            on:click={() => setShell('modulos')}
-          >
-            <LayoutGrid size={18} />
-            <div>
-              <strong>{$t('layout.modules')}</strong>
-              <span>{$t('layout.modulesHint')}</span>
-            </div>
-          </button>
-        </div>
-        <p class="note">{$t('layout.note')}</p>
-      </div>
 
       <div class="panel vl-glass">
         <div class="panel-title">{$t('ap2.theme')}</div>

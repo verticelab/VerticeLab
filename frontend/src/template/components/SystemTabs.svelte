@@ -25,7 +25,7 @@
       aria-current={current === tab.id ? 'page' : undefined}
       on:click={() => go(tab)}
     >
-      <svelte:component this={tab.icon} size={15} />
+      <svelte:component this={tab.icon} size={17} />
       <span>{$t(tab.labelKey)}</span>
     </button>
   {/each}
@@ -33,19 +33,23 @@
 
 <style>
   .system-tabs {
+    /* Abas do Sistema fixas na barra: grudam no topo ao rolar, solidas. */
+    position: sticky; top: 0; z-index: 20;
     display: flex; gap: 2px; flex-wrap: wrap;
     padding: 10px 18px 0;
+    background: var(--vl-surface-solid);
+    border-bottom: 1px solid var(--vl-border);
   }
   .system-tabs button {
     display: inline-flex; align-items: center; gap: 7px;
     min-height: 44px; padding: 8px 12px;
     border: 0; border-bottom: 2px solid transparent; border-radius: 7px 7px 0 0;
     background: transparent; color: var(--vl-text-muted);
-    font: inherit; font-size: 13px; font-weight: 550; cursor: pointer;
+    font: inherit; font-size: var(--vl-font-base); font-weight: var(--vl-weight-medium); cursor: pointer;
   }
   .system-tabs button:hover { background: var(--vl-surface-hover); color: var(--vl-text); }
   .system-tabs button.active {
-    color: var(--vl-text); font-weight: 700;
+    color: var(--vl-text); font-weight: var(--vl-weight-strong);
     border-bottom-color: var(--vl-accent);
   }
   .system-tabs button.active :global(.lucide) { color: var(--vl-accent); }

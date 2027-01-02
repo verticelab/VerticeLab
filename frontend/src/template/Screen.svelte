@@ -3,7 +3,7 @@
   // No redesenho, as rotas do Sistema ganham a barra de abas por cima do
   // conteúdo reusado, e Backups/Rede/IA mostram só a seção (sem a coluna de
   // 19 entradas de Configurações duplicando a navegação).
-  import { activeRoute, gitopsApp, settingsSection, themeState } from './store.js';
+  import { activeRoute, gitopsApp, settingsSection } from './store.js';
   import { placeForRoute } from '../lib/redesenho-nav.js';
   import SystemTabs from './components/SystemTabs.svelte';
   import HomeView from './views/HomeView.svelte';
@@ -26,9 +26,8 @@
     activeRoute.set('gitops');
   }
 
-  $: redesenho = $themeState.shell === 'redesenho';
-  $: inSystem = redesenho && placeForRoute($activeRoute, $settingsSection) === 'sistema';
-  $: soloSection = redesenho && $activeRoute === 'configuracoes'
+  $: inSystem = placeForRoute($activeRoute, $settingsSection) === 'sistema';
+  $: soloSection = $activeRoute === 'configuracoes'
     && ['backup', 'rede', 'ia'].includes($settingsSection);
 </script>
 

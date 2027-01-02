@@ -49,7 +49,7 @@ test('shell traduzido: navegação, busca e notificações sem português fixo (
   const shell = [
     'template/components/Topbar.svelte', 'template/components/Sidebar.svelte',
     'components/SearchDialog.svelte', 'template/views/AlertsView.svelte',
-    'template/components/AlertBanner.svelte', 'template/components/NotificationList.svelte',
+    'template/components/NotificationList.svelte',
     'template/components/HomeWidgets.svelte',
   ].map(read).join('\n');
   for (const fixed of ['Buscar host, serviço', 'Notificações</strong>', '>Ignorar tudo', 'Nenhuma notificação',
