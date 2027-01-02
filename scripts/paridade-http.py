@@ -2495,6 +2495,14 @@ def confere_auth_promocao(python, rust, comum_py, comum_rs):
         except ValueError:
             pass
 
+    # Reconectar após logout (a sessão foi destruída)
+    st_py_reconecta, _ = python.pede("/api/auth/login", "POST", {"username": "admin", "password": "admin"})
+    if st_py_reconecta != 200:
+        diffs.append(f"POST /api/auth/logout: reconexão ao Python falhou com {st_py_reconecta}")
+    st_rs_reconecta, _ = rust.pede("/api/auth/login", "POST", {"username": "admin", "password": "admin"}, cab)
+    if st_rs_reconecta != 200:
+        diffs.append(f"POST /api/auth/logout: reconexão ao Rust falhou com {st_rs_reconecta}")
+
     # 3. GET /api/users: listar usuários
     # Admin lista
     st_py, txt_py = python.pede("/api/users")
