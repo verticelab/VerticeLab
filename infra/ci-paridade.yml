@@ -12,7 +12,7 @@ services:
       GITHUB_TOKEN: ${GITHUB_TOKEN}
     volumes:
       - ./ci-infra:/ci-infra:ro
-      - ${VERTICELAB_CI_CLONE}:/ci-git-repo
+      - ${VERTICELAB_CI_APPS}:/ci-git-repo
   verticelab-rust:
     environment:
       VERTICELAB_HOST_INFRA: /ci-infra
@@ -24,4 +24,4 @@ services:
       GITHUB_TOKEN: ${GITHUB_TOKEN}
     volumes:
       - ./ci-infra:/ci-infra:ro
-      - ${VERTICELAB_CI_CLONE}:/ci-git-repo
+      - ${VERTICELAB_CI_APPS}:/ci-git-repo
