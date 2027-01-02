@@ -395,6 +395,8 @@ async fn main() {
         .route("/api/auth/recover/request", post(auth_recover_request))
         .route("/api/auth/recover/confirm", post(auth_recover_confirm))
         .route("/api/auth/password", post(auth_password))
+        .route("/api/auth/logout", post(auth_logout))
+        .route("/api/auth/language", post(auth_language))
         .route("/api/users", get(usuarios::list).post(usuarios::create))
         .route("/api/users/:username", delete(usuarios::delete))
         .route("/api/authelia/plan", get(authelia_plan))
@@ -631,6 +633,28 @@ async fn auth_password(
         }
         Err(msg) => err(StatusCode::BAD_REQUEST, &msg),
     }
+}
+
+/// Logout é noop no Rust: Python destrói a sessão, Rust só confirma. Paridade: ambos retornam 200.
+async fn auth_logout() -> Response {
+    Json(json!({"status": "logged_out"})).into_response()
+}
+
+#[derive(serde::Deserialize)]
+struct LanguageRequest {
+    language: String,
+}
+
+/// Muda o idioma da conta (admin somente). Paridade com Python.
+async fn auth_language(
+    State(st): State<AppState>,
+    Extension(user): Extension<SessionUser>,
+    Json(req): Json<LanguageRequest>,
+) -> Response {
+    if let Err(e) = st.auth.set_language(&user.username, &req.language) {
+        return err(StatusCode::BAD_REQUEST, &e);
+    }
+    Json(json!({"language": req.language})).into_response()
 }
 
 /// Sessão vinda do Authelia, com domínio, ligado e o segredo do Traefik (ver auth::sso_candidate).
