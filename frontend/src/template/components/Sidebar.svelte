@@ -175,9 +175,8 @@
     display: flex;
     flex-direction: column;
     border-right: 1px solid var(--vl-border);
-    background: var(--vl-surface);
-    backdrop-filter: blur(var(--vl-blur));
-    -webkit-backdrop-filter: blur(var(--vl-blur));
+    /* Lateral sólida em todo shell [VL-139]: vidro fica no Início. */
+    background: var(--vl-surface-solid);
     color: var(--vl-text);
   }
   /* Modo módulos: lateral um pouco mais larga e vidro sobre o papel de parede. */
@@ -220,7 +219,7 @@
     font-weight: 600; letter-spacing: .02em;
   }
   .nav-item {
-    position: relative; width: 100%; min-height: 40px; display: flex; align-items: center; gap: 11px;
+    position: relative; width: 100%; min-height: 44px; display: flex; align-items: center; gap: 11px;
     padding: 8px 11px; border: 0; border-radius: 7px; background: transparent;
     color: var(--vl-text-muted); font: inherit; font-size: 13px; font-weight: 550;
     text-align: left; cursor: pointer;
@@ -233,7 +232,7 @@
     font-size: 10px; font-weight: 700; text-align: center;
   }
   .nav-item:hover { background: var(--vl-surface-hover); color: var(--vl-text); }
-  .nav-item.active { background: #1a222e; color: var(--vl-text); font-weight: 700; }
+  .nav-item.active { background: var(--vl-nav-active-bg); color: var(--vl-text); font-weight: 700; }
   .nav-item.active::before {
     content: ''; position: absolute; left: -10px; top: 7px; bottom: 7px; width: 3px;
     border-radius: 0 3px 3px 0; background: var(--vl-accent);
@@ -266,7 +265,7 @@
   .account-btn:hover { background: var(--vl-surface-hover); }
   .account-avatar {
     flex: none; width: 32px; height: 32px; display: grid; place-items: center;
-    border-radius: 50%; background: #1b2430; color: var(--vl-text);
+    border-radius: 50%; background: var(--vl-avatar-bg); color: var(--vl-text);
     font-size: 11px; font-weight: 750;
   }
   .account-copy { min-width: 0; display: grid; line-height: 1.2; }

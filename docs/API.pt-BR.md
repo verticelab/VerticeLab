@@ -75,6 +75,13 @@ Versão em inglês: [API.en.md](API.en.md).
 | POST | `/api/app-updates/{name}/check` | Check | Python |
 | POST | `/api/app-updates/{name}/run` | Run | Python |
 
+## account appearance / aparência da conta
+
+| Método | Rota | Resumo | Backend hoje |
+|---|---|---|---|
+| GET | `/api/appearance` | Account appearance / Aparência da conta | só Rust |
+| PUT | `/api/appearance` | Save account appearance / Salvar aparência da conta | só Rust |
+
 ## apps / apps
 
 | Método | Rota | Resumo | Backend hoje |

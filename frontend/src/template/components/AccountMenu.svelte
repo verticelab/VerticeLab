@@ -65,20 +65,20 @@
   }
   .account-avatar {
     flex: none; width: 34px; height: 34px; display: grid; place-items: center;
-    border-radius: 50%; background: #1b2430; color: var(--vl-text);
+    border-radius: 50%; background: var(--vl-avatar-bg); color: var(--vl-text);
     font-size: 12px; font-weight: 750;
   }
   .account-copy { min-width: 0; display: grid; }
   .account-copy strong { font-size: 14px; overflow-wrap: anywhere; }
   .account-copy small { color: var(--vl-text-muted); font-size: 11px; }
   .account-menu button {
-    width: 100%; min-height: 42px; display: flex; align-items: center; gap: 10px;
+    width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px;
     padding: 8px 10px; border: 0; border-radius: 7px; background: transparent;
     color: var(--vl-text-muted); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
   }
   .account-menu button span { flex: 1; min-width: 0; }
   .account-menu button .route { color: var(--vl-text-dim); font-size: 11px; }
   .account-menu button:hover { background: var(--vl-surface-hover); color: var(--vl-text); }
-  .account-menu button.sign-out { color: var(--vl-red); border: 1px solid rgba(239, 68, 68, .35); margin-top: 4px; }
-  .account-menu button.sign-out:hover { background: rgba(239, 68, 68, .1); color: var(--vl-red); }
+  .account-menu button.sign-out { color: var(--vl-red); border: 1px solid var(--vl-red); margin-top: 4px; }
+  .account-menu button.sign-out:hover { background: var(--vl-red-soft); color: var(--vl-red); }
 </style>

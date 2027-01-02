@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+- **Aparência salva na conta e template mais firme [VL-139/141/142/148]:**
+  tema, acento, papel de parede e transparência moram no servidor, por
+  conta (`GET/PUT /api/appearance`, só Rust); o navegador guarda só cache e
+  outro aparelho abre com o mesmo visual. Borda sólida de 1px com contraste
+  mínimo nos dois temas, lateral/topo/modal/tabela sólidos e sombra só onde
+  eleva; item ativo legível no tema claro, sem cor fixa fora de token no
+  shell; conteúdo com largura máxima de 1600px e grade de apps com colunas
+  previsíveis por faixa de largura; foco visível único e alvo de toque de
+  44px no celular.
+
 ## v4.25.0 — 02/01/2027
 
 Demo pública com reset a cada 3 dias e inscrição em atualizações, e

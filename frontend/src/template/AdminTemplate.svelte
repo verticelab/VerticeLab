@@ -17,7 +17,8 @@
   import MobileShell from './mobile/MobileShell.svelte';
   import SetupWizard from '../components/SetupWizard.svelte';
   import SetupProblem from '../components/SetupProblem.svelte';
-  import { api } from '../lib/api.js';
+  import { api, apiPost } from '../lib/api.js';
+  import { syncAppearance } from '../lib/appearance-sync.js';
   import Loading from '../components/Loading.svelte';
   import StorageDetail from '../components/StorageDetail.svelte';
   import SensorsDetail from '../components/SensorsDetail.svelte';
@@ -36,6 +37,17 @@
   // Primeiro acesso: o assistente aparece sozinho, sem login e sem o template em volta.
   // Login só vira a tela principal depois que o assistente conclui.
   let user = null, setupStatus = null, loaded = false;
+  // Aparência da conta no servidor [VL-139]: o localStorage só pinta a
+  // primeira tela; com sessão, a conta manda e cada troca grava nela.
+  let appearanceSync = null;
+  function startAppearanceSync() {
+    if (appearanceSync || !user) return;
+    appearanceSync = syncAppearance({
+      store: themeState,
+      load: async () => (await api('/api/appearance')).appearance,
+      save: (payload) => apiPost('/api/appearance', payload, 'PUT'),
+    });
+  }
   $: setupPending = !!setupStatus && setupStatus.db_ok && !setupStatus.complete;
   // Sem resposta do painel ou do banco não dá para saber a etapa: mostra o problema, não o login.
   $: setupProblem = !setupStatus || (!setupStatus.db_ok && !setupStatus.complete);
@@ -50,6 +62,7 @@
     if (!pending) {
       user = await api('/api/auth/me').catch(() => null);
       if (user?.language) setLocale(user.language);
+      startAppearanceSync();
     }
     loaded = true;
   }
@@ -70,6 +83,7 @@
     if (setupPending) { await loadSession(); return; }
     user = await api('/api/auth/me').catch(() => null);
     if (user?.language) setLocale(user.language);
+    startAppearanceSync();
   }
 
   // ---- Hash real (redesenho): #/inicio #/apps #/sistema/hosts ... ----
@@ -291,6 +305,11 @@
     min-height: 0;
     overflow-y: auto;
     padding: 0 4px 18px;
+    /* [VL-142] Largura máxima estável: monitor maior ganha margem, não
+       colunas novas reorganizando a grade. */
+    width: 100%;
+    max-width: var(--vl-content-max);
+    margin-inline: auto;
   }
 
   /* Telas antigas ganham respiro dentro do shell operacional; a Visão Geral

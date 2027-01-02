@@ -210,9 +210,8 @@
     gap: 10px;
     padding: 0 14px;
     border-bottom: 1px solid var(--vl-border);
-    background: var(--vl-raised);
-    backdrop-filter: blur(var(--vl-blur));
-    -webkit-backdrop-filter: blur(var(--vl-blur));
+    /* Topo sólido [VL-139], igual à lateral. */
+    background: var(--vl-surface-solid);
     color: var(--vl-text);
   }
   .brand {
@@ -239,7 +238,7 @@
   .top-tabs button.active::after {
     content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px;
     border-radius: 2px 2px 0 0; background: var(--vl-accent);
-    box-shadow: 0 3px 0 rgba(225, 29, 72, .28);
+    box-shadow: 0 3px 0 var(--vl-accent-soft);
   }
   .search-box {
     align-self: center; flex: none; width: 300px; height: 38px;
@@ -261,7 +260,7 @@
   .bell-count {
     position: absolute; top: 1px; right: 0; min-width: 16px; height: 16px; padding: 0 4px;
     display: grid; place-items: center; border-radius: 999px;
-    background: var(--vl-accent); color: white; font-size: 9px; font-weight: 800;
+    background: var(--vl-accent); color: var(--vl-on-accent); font-size: 9px; font-weight: 800;
   }
   .system-state {
     height: 36px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px;
@@ -269,14 +268,14 @@
     background: var(--vl-inset); color: var(--vl-text); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
     white-space: nowrap;
   }
-  .system-state.attention { border-color: rgba(245, 158, 11, .45); color: #fcd34d; }
+  .system-state.attention { border-color: var(--vl-amber); color: var(--vl-amber); background: var(--vl-amber-soft); }
   .clock { display: grid; justify-items: end; line-height: 1.15; color: var(--vl-text-muted); font-size: 10px; white-space: nowrap; }
   .clock strong { color: var(--vl-text); font-size: 12px; font-variant-numeric: tabular-nums; }
   .clock small { font-size: 9px; }
   .account-wrap { position: relative; }
   .avatar {
     position: relative; width: 38px; height: 38px; border: 1px solid var(--vl-border-strong);
-    border-radius: 50%; background: #1b2430; color: var(--vl-text);
+    border-radius: 50%; background: var(--vl-avatar-bg); color: var(--vl-text);
     font: inherit; font-size: 12px; font-weight: 750; cursor: pointer;
   }
   .presence {
@@ -293,7 +292,7 @@
   .account-head strong, .account-head span { display: block; }
   .account-head span { margin-top: 2px; color: var(--vl-text-muted); font-size: 11px; }
   .account-menu button {
-    width: 100%; min-height: 40px; display: flex; align-items: center; gap: 10px;
+    width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px;
     padding: 8px 10px; border: 0; border-radius: 7px; background: transparent;
     color: var(--vl-text-muted); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
   }

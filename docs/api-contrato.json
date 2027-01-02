@@ -4405,6 +4405,123 @@
         "x-verticelab-backend": "python"
       }
     },
+    "/api/appearance": {
+      "get": {
+        "description": "**English:** Reads account appearance. Backend today: Rust only.\n\n**Português:** Lê aparência da conta. Backend hoje: só Rust.\n\nReads this account appearance (theme, accent, wallpaper, transparency) saved on the server, or null when the account never saved one. / Lê a aparência desta conta (tema, acento, papel de parede, transparência) salva no servidor, ou null quando a conta nunca salvou.",
+        "responses": {
+          "200": {
+            "description": "Saved appearance or null / Aparência salva ou null"
+          },
+          "401": {
+            "description": "Not signed in / Sem sessão"
+          },
+          "403": {
+            "description": "Admin only, or password change required / Só administrador, ou troca de senha pendente"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Account appearance / Aparência da conta",
+        "tags": [
+          "appearance"
+        ],
+        "x-verticelab-backend": "soNoRust"
+      },
+      "put": {
+        "description": "**English:** Replaces or updates account appearance. Backend today: Rust only.\n\n**Português:** Substitui ou atualiza aparência da conta. Backend hoje: só Rust.\n\nSaves this account appearance on the server so every device opens with the same look; the browser keeps only a cache. / Salva a aparência desta conta no servidor para todo aparelho abrir com o mesmo visual; o navegador guarda só um cache.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "accent": {
+                    "type": "string"
+                  },
+                  "blur": {
+                    "type": "number"
+                  },
+                  "iconStyle": {
+                    "enum": [
+                      "round",
+                      "square"
+                    ],
+                    "type": "string"
+                  },
+                  "layout": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "enum": [
+                      "dark",
+                      "light"
+                    ],
+                    "type": "string"
+                  },
+                  "shell": {
+                    "enum": [
+                      "redesenho",
+                      "atual",
+                      "modulos"
+                    ],
+                    "type": "string"
+                  },
+                  "shellChosen": {
+                    "type": "boolean"
+                  },
+                  "textColor": {
+                    "type": "string"
+                  },
+                  "transparency": {
+                    "type": "number"
+                  },
+                  "wallpaperId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "layout",
+                  "shell",
+                  "shellChosen",
+                  "mode",
+                  "accent",
+                  "textColor",
+                  "wallpaperId",
+                  "blur",
+                  "transparency",
+                  "iconStyle"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved appearance / Aparência salva"
+          },
+          "401": {
+            "description": "Not signed in / Sem sessão"
+          },
+          "403": {
+            "description": "Admin only, or password change required / Só administrador, ou troca de senha pendente"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Save account appearance / Salvar aparência da conta",
+        "tags": [
+          "appearance"
+        ],
+        "x-verticelab-backend": "soNoRust"
+      }
+    },
     "/api/apps": {
       "get": {
         "description": "**English:** Reads apps. Backend today: Python.\n\n**Português:** Lê apps. Backend hoje: Python.\n\nApps conhecidos: pastas de stacks no repositório GitOps e containers rodando no Docker.\n\nNão inventa lista: se o repositório ainda não foi sincronizado, mostra só o que roda.",
@@ -15902,6 +16019,10 @@
     {
       "description": "app updates / atualizações de apps",
       "name": "app-updates"
+    },
+    {
+      "description": "account appearance / aparência da conta",
+      "name": "appearance"
     },
     {
       "description": "apps / apps",

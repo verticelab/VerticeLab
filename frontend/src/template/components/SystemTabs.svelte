@@ -38,7 +38,7 @@
   }
   .system-tabs button {
     display: inline-flex; align-items: center; gap: 7px;
-    min-height: 40px; padding: 8px 12px;
+    min-height: 44px; padding: 8px 12px;
     border: 0; border-bottom: 2px solid transparent; border-radius: 7px 7px 0 0;
     background: transparent; color: var(--vl-text-muted);
     font: inherit; font-size: 13px; font-weight: 550; cursor: pointer;

@@ -90,6 +90,7 @@
     <div>
       <h1>{$t('ap2.title')}</h1>
       <p>{$t('ap2.subtitle')}</p>
+      <p class="saved-note">{$t('ap2.savedToAccount')}</p>
     </div>
   </div>
   {/if}
@@ -369,6 +370,7 @@
 </section>
 
 <style>
+  .saved-note { margin-top: 4px; font-size: 12.5px; color: var(--vl-text-muted); }
   .page {
     display: flex;
     flex-direction: column;
