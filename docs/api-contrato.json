@@ -4428,7 +4428,7 @@
         "tags": [
           "appearance"
         ],
-        "x-verticelab-backend": "soNoRust"
+        "x-verticelab-backend": "liberadas"
       },
       "put": {
         "description": "**English:** Replaces or updates account appearance. Backend today: Rust (parity proven).\n\n**Português:** Substitui ou atualiza aparência da conta. Backend hoje: Rust (paridade provada).\n\nSaves this account appearance on the server so every device opens with the same look; the browser keeps only a cache. / Salva a aparência desta conta no servidor para todo aparelho abrir com o mesmo visual; o navegador guarda só um cache.",
@@ -4519,7 +4519,7 @@
         "tags": [
           "appearance"
         ],
-        "x-verticelab-backend": "soNoRust"
+        "x-verticelab-backend": "liberadas"
       }
     },
     "/api/apps": {
