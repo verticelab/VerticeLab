@@ -308,7 +308,7 @@
   .panel { padding: 16px; border-radius: var(--vl-radius-lg); display: flex; flex-direction: column; gap: 12px; }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; min-width: 0; color: var(--vl-text-muted); }
-  .crumbs button { padding: 4px 6px; border: 0; border-radius: 6px; background: none; color: var(--vl-accent-text); font: inherit; font-size: 14px; overflow-wrap: anywhere; text-align: left; cursor: pointer; }
+  .crumbs button { padding: 4px 6px; border: 0; border-radius: var(--vl-radius-md); background: none; color: var(--vl-accent-text); font: inherit; font-size: 14px; overflow-wrap: anywhere; text-align: left; cursor: pointer; }
   .crumbs button:hover { background: var(--vl-surface-hover); }
   .crumbs button[aria-current] { color: var(--vl-text); font-weight: 600; }
   .entries { list-style: none; margin: 0; padding: 0; }
@@ -326,7 +326,7 @@
   li { display: flex; align-items: center; gap: 6px; padding-right: 40px; }
   li.managed { padding-right: 0; }
   li + li { border-top: 1px solid var(--vl-border); }
-  .entry { flex: 1; min-width: 0; display: grid; grid-template-columns: 20px minmax(0, 1fr) 90px 130px; align-items: center; gap: 12px; min-height: 42px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--vl-text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+  .entry { flex: 1; min-width: 0; display: grid; grid-template-columns: 20px minmax(0, 1fr) 90px 130px; align-items: center; gap: 12px; min-height: 42px; padding: 6px 8px; border: 0; border-radius: var(--vl-radius-sm); background: none; color: var(--vl-text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
   .entry:hover:not(:disabled) { background: var(--vl-surface-hover); }
   .entry:disabled { cursor: default; }
   .icon { display: grid; color: var(--vl-text-muted); }

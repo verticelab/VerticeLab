@@ -80,12 +80,12 @@
 
 <style>
   .menu-wrap { position: relative; display: inline-grid; flex: none; }
-  .more { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: none; color: var(--vl-text-muted); cursor: pointer; }
+  .more { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: var(--vl-radius-md); background: none; color: var(--vl-text-muted); cursor: pointer; }
   .more:hover, .more:focus-visible { background: var(--vl-surface-hover); color: var(--vl-text); }
   .more:focus-visible { outline: 2px solid var(--vl-accent); outline-offset: -2px; }
   :global(.mobile-shell) .more { width: 44px; height: 44px; }
-  .menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 60; display: flex; flex-direction: column; min-width: 230px; padding: 6px; border-radius: 10px; }
-  .menu button { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 9px 10px; border: 0; border-radius: 8px; background: none; color: var(--vl-text); font: inherit; font-size: 13px; text-align: left; white-space: nowrap; cursor: pointer; }
+  .menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 60; display: flex; flex-direction: column; min-width: 230px; padding: 6px; border-radius: var(--vl-radius-md); }
+  .menu button { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 9px 10px; border: 0; border-radius: var(--vl-radius-sm); background: none; color: var(--vl-text); font: inherit; font-size: 13px; text-align: left; white-space: nowrap; cursor: pointer; }
   .menu button:hover, .menu button:focus-visible { background: var(--vl-surface-hover); }
   .menu-label { display: flex; align-items: center; gap: 7px; padding: 10px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--vl-text-dim); }
   .menu { max-height: min(70vh, 560px); overflow-y: auto; }

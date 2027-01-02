@@ -15,9 +15,9 @@
 
 <style>
   .data-warning {
-    display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 10px; min-width: 0;
+    display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--vl-radius-md); min-width: 0;
     font-size: 13px; background: var(--vl-amber-soft); border: 1px solid var(--vl-amber); overflow-wrap: anywhere;
   }
   p { margin: 0; }
-  pre { margin: 0; padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 12px; background: rgba(0, 0, 0, 0.16); border: 1px solid var(--vl-border); }
+  pre { margin: 0; padding: 10px; border-radius: var(--vl-radius-sm); overflow-x: auto; font-size: 12px; background: rgba(0, 0, 0, 0.16); border: 1px solid var(--vl-border); }
 </style>

@@ -192,7 +192,7 @@
   .brand-logo {
     width: 44px;
     height: 44px;
-    border-radius: 10px;
+    border-radius: var(--vl-radius-md);
     background: var(--vl-accent);
     color: var(--vl-on-accent);
     display: flex;

@@ -557,7 +557,7 @@
   }
   .main-column, .side-column { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
   .panel {
-    border: 1px solid var(--vl-border); border-radius: 9px;
+    border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md);
     background: var(--vl-surface); box-shadow: 0 10px 28px rgba(0, 0, 0, .18);
     backdrop-filter: blur(var(--vl-blur));
     -webkit-backdrop-filter: blur(var(--vl-blur));
@@ -569,17 +569,17 @@
   .page-head p { margin: 5px 0 0; color: var(--vl-text-muted); font-size: 12px; }
   .head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .period {
-    display: flex; padding: 3px; border: 1px solid var(--vl-border); border-radius: 7px;
+    display: flex; padding: 3px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-sm);
     background: var(--vl-inset);
   }
   .period button {
-    min-width: 42px; min-height: 30px; padding: 4px 10px; border: 0; border-radius: 5px;
+    min-width: 42px; min-height: 30px; padding: 4px 10px; border: 0; border-radius: var(--vl-radius-sm);
     background: transparent; color: var(--vl-text-muted); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer;
   }
   .period button.active { background: #202936; color: var(--vl-text); box-shadow: inset 0 0 0 1px var(--vl-border-strong); }
   .head-btn, .outline-btn, .danger-outline {
     min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    padding: 7px 12px; border: 1px solid var(--vl-border-strong); border-radius: 7px;
+    padding: 7px 12px; border: 1px solid var(--vl-border-strong); border-radius: var(--vl-radius-sm);
     background: var(--vl-inset); color: var(--vl-text); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
   }
   .head-btn:hover, .outline-btn:hover { background: var(--vl-surface-hover); }
@@ -592,7 +592,7 @@
   .host-head { display: flex; align-items: flex-start; gap: 13px; }
   .host-icon {
     flex: none; width: 48px; height: 48px; display: grid; place-items: center;
-    border: 1px solid var(--vl-border-strong); border-radius: 8px; color: var(--vl-text-muted);
+    border: 1px solid var(--vl-border-strong); border-radius: var(--vl-radius-sm); color: var(--vl-text-muted);
     background: var(--vl-inset);
   }
   .host-title { flex: 1; min-width: 0; }
@@ -620,7 +620,7 @@
   .metric small { color: var(--vl-text-muted); font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; }
   .metric-empty {
     height: 54px; display: grid; place-items: center; border: 1px dashed var(--vl-border);
-    border-radius: 6px; color: var(--vl-text-dim); font-size: 10px;
+    border-radius: var(--vl-radius-md); color: var(--vl-text-dim); font-size: 10px;
   }
   .spark { width: 100%; height: 54px; display: block; }
   .spark.memory { height: 34px; }
@@ -650,7 +650,7 @@
   .load-box small { display: block; margin-top: 3px; color: var(--vl-text-dim); font-size: 10px; text-align: center; }
   .load-empty {
     height: 54px; display: grid; place-items: center; border: 1px dashed var(--vl-border);
-    border-radius: 6px; color: var(--vl-text-dim); font-size: 10px;
+    border-radius: var(--vl-radius-md); color: var(--vl-text-dim); font-size: 10px;
   }
   .host-foot {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -694,7 +694,7 @@
   }
   .empty-block {
     min-height: 190px; display: grid; place-items: center; margin-top: 10px;
-    border: 1px dashed var(--vl-border); border-radius: 8px;
+    border: 1px dashed var(--vl-border); border-radius: var(--vl-radius-sm);
     color: var(--vl-text-dim); font-size: 12px; text-align: center; padding: 18px;
   }
   .container-bars { display: grid; gap: 15px; margin: 20px 0; }
@@ -732,7 +732,7 @@
   }
   .item-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 9px; }
   .item-actions button {
-    min-height: 30px; padding: 5px 10px; border: 1px solid var(--vl-border-strong); border-radius: 6px;
+    min-height: 30px; padding: 5px 10px; border: 1px solid var(--vl-border-strong); border-radius: var(--vl-radius-md);
     background: var(--vl-inset); color: var(--vl-text-muted); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
   }
   .item-actions button.danger-outline { color: #fca5a5; }
@@ -745,7 +745,7 @@
   .resolved-row strong { color: var(--vl-text); }
   .deploy-icon {
     flex: none; width: 30px; height: 30px; display: grid; place-items: center;
-    border-radius: 7px; background: var(--vl-green-soft); color: var(--vl-green);
+    border-radius: var(--vl-radius-sm); background: var(--vl-green-soft); color: var(--vl-green);
   }
   .deploy-icon.failed { background: var(--vl-red-soft); color: var(--vl-red); }
   .deploy-icon.recorded { background: var(--vl-surface-hover); color: var(--vl-text-muted); }

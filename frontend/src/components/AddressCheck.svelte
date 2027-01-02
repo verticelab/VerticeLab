@@ -39,7 +39,7 @@
 <style>
   p { margin: 0; overflow-wrap: anywhere; }
   .muted { font-size: 13px; color: var(--vl-text-muted); }
-  .box { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 10px; font-size: 13px; }
+  .box { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: var(--vl-radius-md); font-size: 13px; }
   .ok { background: linear-gradient(var(--vl-green-soft), var(--vl-green-soft)), var(--vl-surface); border: 1px solid var(--vl-green); }
   .warn { background: linear-gradient(var(--vl-amber-soft), var(--vl-amber-soft)), var(--vl-surface); border: 1px solid var(--vl-amber); }
   a { color: var(--vl-accent-text); text-decoration: underline; font-weight: 600; }

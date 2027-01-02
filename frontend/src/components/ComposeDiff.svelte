@@ -14,7 +14,7 @@
 {/if}
 
 <style>
-  pre { margin: 0; max-height: 300px; overflow: auto; padding: 8px 0; border-radius: 8px; border: 1px solid var(--vl-border); background: var(--vl-inset); font-size: 12px; line-height: 1.5; }
+  pre { margin: 0; max-height: 300px; overflow: auto; padding: 8px 0; border-radius: var(--vl-radius-sm); border: 1px solid var(--vl-border); background: var(--vl-inset); font-size: 12px; line-height: 1.5; }
   span { display: block; width: max-content; min-width: 100%; box-sizing: border-box; padding: 0 10px; white-space: pre; }
   .add { background: var(--vl-green-soft); color: var(--vl-green); }
   .del { background: var(--vl-red-soft); color: var(--vl-red); }

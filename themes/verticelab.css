@@ -11,8 +11,8 @@
   --vl-success: #35b26f;
   --vl-warning: #d97706;
   --vl-danger: #e5484d;
-  --vl-radius-card: 14px;
-  --vl-radius-control: 10px;
+  --vl-radius-card: 6px;
+  --vl-radius-control: 4px;
   --vl-wallpaper-blur: 18px;
   --vl-panel-opacity: 0.88;
 }

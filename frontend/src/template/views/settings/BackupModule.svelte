@@ -156,7 +156,7 @@
   form .hour { flex: 0 0 110px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-  li button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid var(--vl-border); border-radius: 10px; background: none; color: var(--vl-text); font: inherit; text-align: left; cursor: pointer; }
+  li button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); background: none; color: var(--vl-text); font: inherit; text-align: left; cursor: pointer; }
   li button:hover { background: var(--vl-surface-hover); }
   .who { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .who strong { font-size: 13px; }

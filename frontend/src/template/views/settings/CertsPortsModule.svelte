@@ -119,7 +119,7 @@
 <style>
   h4 { margin: 0.5rem 0 0.25rem; font-size: 14px; }
   .lista { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
-  .busca { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; padding: 0 10px; min-height: 44px; border: 1px solid var(--vl-border); border-radius: 8px; background: var(--vl-inset); color: var(--vl-text-muted); }
+  .busca { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; padding: 0 10px; min-height: 44px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-sm); background: var(--vl-inset); color: var(--vl-text-muted); }
   .busca input { flex: 1; min-width: 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: 16px; outline: none; }
   .tabela-wrap { overflow-x: auto; }
   table.portas { width: 100%; border-collapse: collapse; font-size: 13px; }

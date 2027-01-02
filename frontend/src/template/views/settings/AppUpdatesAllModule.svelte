@@ -96,7 +96,7 @@
   .warn { color: var(--vl-amber); font-size: 12px; }
   .changes { color: var(--vl-text-muted); font-size: 12px; }
   ul { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  li { display: flex; flex-direction: column; gap: 4px; padding: 10px; border: 1px solid var(--vl-border); border-radius: 10px; font-size: 13px; }
+  li { display: flex; flex-direction: column; gap: 4px; padding: 10px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); font-size: 13px; }
   li.risk { border-color: var(--vl-amber); }
   .row { display: flex; flex-wrap: wrap; gap: 8px; }
   .check { display: flex; align-items: center; gap: 8px; font-size: 13px; }

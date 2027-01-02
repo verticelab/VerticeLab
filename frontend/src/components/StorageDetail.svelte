@@ -126,7 +126,7 @@
 </Modal>
 
 <style>
-  section { padding: 14px; border: 1px solid var(--vl-border); border-radius: 10px; }
+  section { padding: 14px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); }
   section + section { margin-top: 12px; }
   .head, .line { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   .head .vl-badge { flex: none; }

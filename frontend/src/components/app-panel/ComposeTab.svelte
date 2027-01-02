@@ -131,7 +131,7 @@
   .field span { font-size: 13px; color: var(--vl-muted); }
   textarea {
     width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
-    background: var(--vl-surface); color: var(--vl-text); border: 1px solid var(--vl-border); border-radius: 8px; padding: 10px;
+    background: var(--vl-surface); color: var(--vl-text); border: 1px solid var(--vl-border); border-radius: var(--vl-radius-sm); padding: 10px;
     box-sizing: border-box; resize: vertical;
   }
   .hint { font-size: 13px; color: var(--vl-muted); margin: 8px 0; }

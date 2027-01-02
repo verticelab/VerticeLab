@@ -121,7 +121,7 @@
   .segmented { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; }
   .segmented label {
     display: flex; align-items: center; gap: 10px; min-height: 44px;
-    padding: 10px 12px; border: 1px solid var(--vl-border); border-radius: 10px; cursor: pointer;
+    padding: 10px 12px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); cursor: pointer;
   }
   .segmented label.active { border-color: var(--vl-accent); background: var(--vl-accent-soft); }
   .segmented input { flex: none; }

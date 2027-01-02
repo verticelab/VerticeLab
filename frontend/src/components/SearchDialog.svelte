@@ -157,15 +157,15 @@
 </dialog>
 
 <style>
-  dialog { width: min(620px, calc(100vw - 24px)); max-height: min(70vh, 620px); margin: 12vh auto auto; padding: 0; border: 1px solid var(--vl-border-strong); border-radius: 10px; background: var(--vl-surface-solid); color: var(--vl-text); box-shadow: var(--vl-shadow); overflow: hidden; }
+  dialog { width: min(620px, calc(100vw - 24px)); max-height: min(70vh, 620px); margin: 12vh auto auto; padding: 0; border: 1px solid var(--vl-border-strong); border-radius: var(--vl-radius-md); background: var(--vl-surface-solid); color: var(--vl-text); box-shadow: var(--vl-shadow); overflow: hidden; }
   dialog[open] { display: flex; flex-direction: column; }
   dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
   @media (max-width: 600px) { dialog { margin-top: 12px; max-height: calc(100dvh - 24px); } }
   .field { flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--vl-border); color: var(--vl-text-muted); }
   input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--vl-text); font: inherit; font-size: 16px; }
-  .field .esc { padding: 3px 8px; border: 1px solid var(--vl-border); border-radius: 6px; background: none; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+  .field .esc { padding: 3px 8px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); background: none; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
   ul { flex: 1; min-height: 0; margin: 0; padding: 8px; list-style: none; overflow-y: auto; }
-  li { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; cursor: pointer; }
+  li { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: var(--vl-radius-md); cursor: pointer; }
   li[aria-selected='true'] { background: var(--vl-accent-soft); }
   .glyph { flex: none; display: grid; place-items: center; width: 24px; }
   .label { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; }

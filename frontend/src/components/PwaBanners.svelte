@@ -96,7 +96,7 @@
     min-height: 48px;
     padding: 8px 12px;
     border: 1px solid var(--vl-border-strong, var(--vl-border));
-    border-radius: 10px;
+    border-radius: var(--vl-radius-md);
     background: var(--vl-raised, var(--vl-surface));
     color: var(--vl-text);
     box-shadow: var(--vl-shadow);
@@ -107,7 +107,7 @@
     min-height: 40px;
     padding: 0 14px;
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--vl-radius-md);
     background: var(--vl-accent);
     color: var(--vl-on-accent, #fff);
     font-weight: 700;

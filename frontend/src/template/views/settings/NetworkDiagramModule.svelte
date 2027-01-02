@@ -394,7 +394,7 @@
   .draft { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
   .draft label, .pick { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--vl-text-muted); }
   .draft .note { grid-column: span 2; }
-  input, select { font: inherit; font-size: 13px; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--vl-border); background: var(--vl-surface); color: var(--vl-text); min-width: 0; }
+  input, select { font: inherit; font-size: 13px; padding: 7px 9px; border-radius: var(--vl-radius-sm); border: 1px solid var(--vl-border); background: var(--vl-surface); color: var(--vl-text); min-width: 0; }
   .devices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
   .devices li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; }
   .devices .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -405,7 +405,7 @@
   .tools .check { flex-direction: row; align-items: center; gap: 6px; }
   .tools .hint { margin: 0; font-size: 12px; color: var(--vl-text-muted); }
   .views { display: flex; gap: 6px; }
-  .views button { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--vl-border); background: none; color: var(--vl-text-muted); cursor: pointer; }
+  .views button { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: var(--vl-radius-sm); border: 1px solid var(--vl-border); background: none; color: var(--vl-text-muted); cursor: pointer; }
   .views button.active { background: var(--vl-accent-soft); color: var(--vl-accent-text); font-weight: 600; }
   .warn { margin: 0; font-size: 13px; color: var(--vl-red); }
   .inventory { width: 100%; border-collapse: collapse; font-size: 13px; }

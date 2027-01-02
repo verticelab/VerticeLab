@@ -162,7 +162,7 @@
   .tabs { display: flex; gap: 8px; }
   .tabs .active { background: var(--vl-accent-soft); color: var(--vl-accent-text); }
   .apps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .apps li { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 10px; border: 1px solid var(--vl-border, #0002); }
+  .apps li { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: var(--vl-radius-md); border: 1px solid var(--vl-border, #0002); }
   .apps li.blocked { opacity: 0.7; }
   .apps label { display: flex; align-items: center; gap: 8px; }
 </style>

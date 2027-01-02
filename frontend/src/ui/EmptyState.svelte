@@ -13,7 +13,7 @@
 <style>
   .ui-empty {
     display: grid; gap: 6px; justify-items: start;
-    padding: 18px; border: 1px solid var(--vl-border); border-radius: 10px;
+    padding: 18px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md);
     background: var(--vl-surface-solid); color: var(--vl-text);
     font-size: var(--vl-font-base);
   }

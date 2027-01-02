@@ -77,13 +77,13 @@
 </section>
 
 <style>
-  .card { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 10px; }
+  .card { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: var(--vl-radius-md); }
   .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
   p { margin: 0; font-size: 13px; color: var(--vl-text-muted); }
   .hint { color: var(--vl-text-muted); }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-  li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--vl-inset); font-size: 14px; }
+  li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--vl-radius-md); background: var(--vl-inset); font-size: 14px; }
   li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   li.empty { justify-content: center; color: var(--vl-text-muted); background: none; }
   :global(.mobile-shell) .vl-icon-btn, :global(.mobile-shell) .vl-btn { min-height: 44px; min-width: 44px; }

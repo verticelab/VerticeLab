@@ -37,7 +37,7 @@
 {#if clean}<p class="cc cc-ok" role="status">{$t(check.images.length === 1 ? 'st.compose.validOne' : 'st.compose.validMany')}</p>{/if}
 
 <style>
-  .cc { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; overflow-wrap: anywhere; }
+  .cc { margin: 0; padding: 10px 12px; border-radius: var(--vl-radius-md); font-size: 13px; overflow-wrap: anywhere; }
   ul { margin: 6px 0 0; padding-left: 18px; }
   .cc-err { background: linear-gradient(var(--vl-red-soft), var(--vl-red-soft)), var(--vl-surface); border: 1px solid var(--vl-red); }
   .cc-warn { background: linear-gradient(var(--vl-amber-soft), var(--vl-amber-soft)), var(--vl-surface); border: 1px solid var(--vl-amber); }

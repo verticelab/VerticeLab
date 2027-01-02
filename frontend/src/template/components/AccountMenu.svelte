@@ -55,7 +55,7 @@
 <style>
   .account-menu {
     position: absolute; z-index: 60; width: 280px; max-width: calc(100vw - 24px);
-    padding: 6px; border: 1px solid var(--vl-border-strong); border-radius: 10px;
+    padding: 6px; border: 1px solid var(--vl-border-strong); border-radius: var(--vl-radius-md);
     background: var(--vl-surface-solid); box-shadow: var(--vl-shadow-overlay);
     color: var(--vl-text);
   }
@@ -73,7 +73,7 @@
   .account-copy small { color: var(--vl-text-muted); font-size: 11px; }
   .account-menu button {
     width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px;
-    padding: 8px 10px; border: 0; border-radius: 7px; background: transparent;
+    padding: 8px 10px; border: 0; border-radius: var(--vl-radius-sm); background: transparent;
     color: var(--vl-text-muted); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
   }
   .account-menu button span { flex: 1; min-width: 0; }

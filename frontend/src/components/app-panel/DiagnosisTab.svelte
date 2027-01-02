@@ -111,18 +111,18 @@
 <style>
   p { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
   .muted { font-size: 12px; color: var(--vl-text-muted); flex: 1 1 0; min-width: 120px; }
-  .honest { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; margin-bottom: 10px; border: 1px dashed var(--vl-border-strong); border-radius: 10px; }
+  .honest { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; margin-bottom: 10px; border: 1px dashed var(--vl-border-strong); border-radius: var(--vl-radius-md); }
   .honest strong { font-size: 14px; }
   .honest p { color: var(--vl-text-muted); }
   .honest small { font-size: 12px; color: var(--vl-text-muted); }
-  .outcome { border: 1px solid var(--vl-border); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+  .outcome { border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); padding: 10px; margin-bottom: 10px; }
   .status { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-  .facts { border: 1px solid var(--vl-border); border-radius: 10px; padding: 10px; margin-bottom: 12px; }
+  .facts { border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); padding: 10px; margin-bottom: 12px; }
   .facts h3 { margin: 0 0 8px; font-size: 13px; }
   .facts dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 14px; }
   .facts dt { font-size: 11px; color: var(--vl-text-muted); text-transform: uppercase; letter-spacing: .04em; }
   .facts dd { margin: 2px 0 0; font-size: 12px; overflow-wrap: anywhere; }
-  .cause { border: 1px solid var(--vl-border); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .cause { border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); padding: 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
   .cause.info { opacity: 0.85; }
   .cause-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
   .cause h3 { margin: 0; font-size: 14px; flex: 1 1 auto; }

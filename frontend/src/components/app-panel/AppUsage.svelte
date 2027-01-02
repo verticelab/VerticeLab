@@ -80,12 +80,12 @@
 
 <style>
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
-  .tiles div { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px; border: 1px solid var(--vl-border); border-radius: 10px; }
+  .tiles div { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); }
   span, small { font-size: 12px; color: var(--vl-text-muted); }
   strong { font-size: 18px; font-variant-numeric: tabular-nums; }
   .honest {
     display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px;
-    padding: 12px; border: 1px dashed var(--vl-border-strong); border-radius: 10px;
+    padding: 12px; border: 1px dashed var(--vl-border-strong); border-radius: var(--vl-radius-md);
   }
   .honest strong { font-size: 14px; }
   .honest p { margin: 0; font-size: 13px; color: var(--vl-text-muted); }

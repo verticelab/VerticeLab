@@ -46,7 +46,7 @@
 </section>
 
 <style>
-  .widget { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; border-radius: 10px; }
+  .widget { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; border-radius: var(--vl-radius-md); }
   header { display: flex; align-items: center; gap: 8px; }
   header input { flex: 1; min-width: 0; padding: 2px 0; border: 0; border-bottom: 1px solid transparent; background: none; color: var(--vl-text); font: inherit; font-size: 14px; font-weight: 600; outline: none; }
   header input::placeholder { color: var(--vl-text); opacity: 1; }
@@ -57,7 +57,7 @@
   .problem { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: 13px; }
   .problem p { margin: 0; }
   .problem div { display: flex; flex-wrap: wrap; gap: 8px; }
-  blockquote { width: 100%; max-height: 120px; margin: 0; padding: 8px 10px; overflow: auto; border-radius: 8px; background: var(--vl-inset); white-space: pre-wrap; overflow-wrap: anywhere; }
+  blockquote { width: 100%; max-height: 120px; margin: 0; padding: 8px 10px; overflow: auto; border-radius: var(--vl-radius-sm); background: var(--vl-inset); white-space: pre-wrap; overflow-wrap: anywhere; }
   /* Abaixo de 16px o iPhone aproxima a tela ao tocar no campo. */
   :global(.mobile-shell) header input, :global(.mobile-shell) textarea { font-size: 16px; }
 </style>

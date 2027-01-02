@@ -125,7 +125,7 @@
   .vl-alert { margin: 10px 0; font-size: 13px; overflow-wrap: anywhere; }
   h3 { margin: 22px 0 10px; font-size: 14px; }
   ul { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 10px; border: 1px solid var(--vl-border); border-radius: 10px; font-size: 13px; overflow-wrap: anywhere; }
+  li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 10px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); font-size: 13px; overflow-wrap: anywhere; }
   li span { color: var(--vl-text-muted); }
   .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   .check { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; }

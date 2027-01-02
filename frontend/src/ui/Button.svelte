@@ -12,7 +12,7 @@
 <style>
   .ui-btn {
     min-height: 44px; display: inline-flex; align-items: center; gap: 7px;
-    padding: 8px 14px; border: 1px solid var(--vl-border-strong); border-radius: 8px;
+    padding: 8px 14px; border: 1px solid var(--vl-border-strong); border-radius: var(--vl-radius-sm);
     background: var(--vl-surface-solid); color: var(--vl-text);
     font: inherit; font-size: var(--vl-font-base); font-weight: var(--vl-weight-medium); cursor: pointer;
   }

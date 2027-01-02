@@ -108,7 +108,7 @@
   .warn { color: var(--vl-amber); }
   .diff summary { cursor: pointer; font-size: 13px; font-weight: 600; min-height: 32px; }
   .diff .path { margin: 8px 0 4px; font-size: 12px; overflow-wrap: anywhere; }
-  .diff pre { margin: 0; padding: 10px; border: 1px solid var(--vl-border); border-radius: 10px; font-size: 12px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .diff pre { margin: 0; padding: 10px; border: 1px solid var(--vl-border); border-radius: var(--vl-radius-md); font-size: 12px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
   .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .row button { min-height: 36px; }
   @media (prefers-reduced-motion: reduce) { .badge { transition: none; } }

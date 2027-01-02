@@ -280,7 +280,7 @@
   label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--vl-text-muted); }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
   .hosts, .sessions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-  .hosts li { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--vl-border, rgba(127,127,127,.25)); border-radius: 10px; }
+  .hosts li { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--vl-border, rgba(127,127,127,.25)); border-radius: var(--vl-radius-md); }
   .host-line { display: flex; gap: 8px; align-items: center; min-width: 0; }
   .host-name { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
   .host-name small { color: var(--vl-text-muted); }
@@ -288,7 +288,7 @@
   .dot.online { background: var(--vl-green, #16a34a); }
   .port { width: 96px; }
   .danger { color: var(--vl-red, #c00); }
-  .screen { min-height: 320px; padding: 10px; border-radius: 10px; background: #0b0d11; overflow: hidden; }
+  .screen { min-height: 320px; padding: 10px; border-radius: var(--vl-radius-md); background: #0b0d11; overflow: hidden; }
   button { min-height: 44px; }
   @media (max-width: 640px) {
     .screen { min-height: 260px; }

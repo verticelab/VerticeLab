@@ -55,6 +55,6 @@
   .notes { min-width: 0; overflow-wrap: anywhere; padding: 4px 0 10px; }
   .release { min-width: 0; border-top: 1px solid var(--vl-border); padding-top: 6px; }
   .release summary { cursor: pointer; padding: 6px 0; overflow-wrap: anywhere; }
-  .tag { margin-left: 6px; padding: 0 6px; border-radius: 6px; border: 1px solid currentColor; font-size: 0.8em; }
+  .tag { margin-left: 6px; padding: 0 6px; border-radius: var(--vl-radius-md); border: 1px solid currentColor; font-size: 0.8em; }
   .muted { color: var(--vl-text-muted); }
 </style>

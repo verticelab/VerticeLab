@@ -148,7 +148,7 @@ body {
   height: 34px;
   padding: 0;
   border: 1px solid var(--vl-border);
-  border-radius: 9px;
+  border-radius: var(--vl-radius-md);
   background: var(--vl-surface);
   color: var(--vl-text);
   cursor: pointer;
@@ -195,7 +195,7 @@ body {
   justify-content: center;
   gap: 6px;
   padding: 7px 13px;
-  border-radius: 8px;
+  border-radius: var(--vl-radius-sm);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -256,9 +256,9 @@ body {
   --vl-space-5: 20px;
   --vl-space-6: 24px;
   --vl-space-8: 32px;
-  --vl-radius-sm: 6px;
-  --vl-radius-md: 8px;
-  --vl-radius-lg: 10px;
+  --vl-radius-sm: 4px;
+  --vl-radius-md: 6px;
+  --vl-radius-lg: 8px;
   /* [VL-142] Conteúdo para de crescer aqui: monitor maior ganha margem. */
   --vl-content-max: 1600px;
 }
@@ -624,12 +624,12 @@ body {
 .vl-md h4 { margin: 12px 0 6px; font-size: 14px; font-weight: 600; }
 .vl-md ul, .vl-md ol { margin: 0 0 8px; padding-left: 20px; }
 .vl-md li { margin: 2px 0; }
-.vl-md blockquote { margin: 8px 0; padding: 6px 12px; border: 1px solid var(--vl-border-strong); background: var(--vl-surface-hover); border-radius: 0 8px 8px 0; }
+.vl-md blockquote { margin: 8px 0; padding: 6px 12px; border: 1px solid var(--vl-border-strong); background: var(--vl-surface-hover); border-radius: 0 var(--vl-radius-sm) var(--vl-radius-sm) 0; }
 .vl-md blockquote p { margin: 0; }
 .vl-md hr { border: 0; border-top: 1px solid var(--vl-border); margin: 12px 0; }
 .vl-md a { color: var(--vl-accent-text); text-decoration: underline; }
-.vl-md code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--vl-inset); }
-.vl-md pre { margin: 8px 0; padding: 10px 12px; border-radius: 8px; background: var(--vl-inset); overflow-x: auto; max-width: 100%; }
+.vl-md code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding: 1px 5px; border-radius: var(--vl-radius-sm); background: var(--vl-inset); }
+.vl-md pre { margin: 8px 0; padding: 10px 12px; border-radius: var(--vl-radius-sm); background: var(--vl-inset); overflow-x: auto; max-width: 100%; }
 .vl-md pre code { padding: 0; background: none; white-space: pre; }
 .vl-md .c-ok { color: var(--vl-green); }
 .vl-md .c-warn { color: var(--vl-amber); }
@@ -674,7 +674,7 @@ body {
 }
 
 /* Redesenho (02/01/2027): vidro/wallpaper so no Inicio e nos overlays.
-   Fora do Inicio o painel e solido e denso; radius segue o teto de 10px. */
+   Fora do Inicio o painel e solido e denso; radius: item/botao 4, card 6, modal 8 no maximo. */
 .vl-root[data-shell='redesenho']:not([data-place='inicio']) .vl-wallpaper,
 .vl-root[data-shell='redesenho']:not([data-place='inicio']) .vl-backdrop {
   display: none;
