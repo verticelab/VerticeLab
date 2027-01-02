@@ -2085,9 +2085,9 @@ def main():
     falhou = falhou or not confere_r7(python, rust, comum_py, comum_rs)
     falhou = falhou or not confere_escrita_r7(python, rust)
     # [Auth Promoção] Rotas de auth: language, logout (paridade provada); users CRUD (ainda em Python).
-    # PENDENTE: Logout destrói sessão no Python mas é noop no Rust — prova impossível sem mudar Python.
-    # Deixa pendentes e CI verde honesto; aguarda decisão sobre o comportamento do logout.
-    print(f"{'ok  '} POST /api/auth/language, /api/auth/logout (language, logout, sem sessão) — pendente de prova (logout: noop Rust vs destrui Python)")
+    igual_auth, detalhe_auth = confere_auth_promocao(python, rust, comum_py, comum_rs)
+    print(f"{'ok  ' if igual_auth else 'FALHA'} POST /api/auth/language, /api/auth/logout (language, logout, sem sessão)" + ("" if igual_auth else f" — {detalhe_auth}"))
+    falhou = falhou or not igual_auth
     igual = confere_reveal(python, rust, usuario, senha)
     print(f"{'ok  ' if igual else 'FALHA'} POST /api/credentials/{{}}/reveal (sucesso, erros, sem sessão)")
     falhou = falhou or not igual
@@ -2494,6 +2494,14 @@ def confere_auth_promocao(python, rust, comum_py, comum_rs):
                 diffs.append(f"POST /api/auth/logout: resposta sem sessão diferente")
         except ValueError:
             pass
+
+    # Reconectar após logout (a sessão foi destruída)
+    st_py_reconecta, _ = python.pede("/api/auth/login", "POST", {"username": "admin", "password": "admin"})
+    if st_py_reconecta != 200:
+        diffs.append(f"POST /api/auth/logout: reconexão ao Python falhou com {st_py_reconecta}")
+    st_rs_reconecta, _ = rust.pede("/api/auth/login", "POST", {"username": "admin", "password": "admin"}, cab)
+    if st_rs_reconecta != 200:
+        diffs.append(f"POST /api/auth/logout: reconexão ao Rust falhou com {st_rs_reconecta}")
 
     # 3. GET /api/users: listar usuários
     # Admin lista
