@@ -5909,7 +5909,7 @@
     },
     "/api/auth/password": {
       "post": {
-        "description": "**English:** Changes user password. Backend today: Rust (parity proven).\n\n**Português:** Altera senha do usuário. Backend hoje: Rust (paridade provada).",
+        "description": "**English:** Creates or runs authentication. Backend today: Python (Rust port pending parity).\n\n**Português:** Cria ou executa autenticação. Backend hoje: Python (porte Rust aguardando paridade).",
         "operationId": "auth_password_api_auth_password_post",
         "requestBody": {
           "content": {
@@ -5929,9 +5929,6 @@
               }
             },
             "description": "Successful Response"
-          },
-          "400": {
-            "description": "Invalid password / Senha inválida"
           },
           "401": {
             "description": "Not signed in / Sem sessão"
@@ -5959,12 +5956,12 @@
         "tags": [
           "auth"
         ],
-        "x-verticelab-backend": "liberadas"
+        "x-verticelab-backend": "pendentes"
       }
     },
     "/api/auth/recover/confirm": {
       "post": {
-        "description": "**English:** Confirms recovery code and sets new password. Backend today: Rust (parity proven).\n\n**Português:** Confirma código de recuperação e define nova senha. Backend hoje: Rust (paridade provada).",
+        "description": "**English:** Creates or runs authentication. Backend today: Python (Rust port pending parity).\n\n**Português:** Cria ou executa autenticação. Backend hoje: Python (porte Rust aguardando paridade).",
         "operationId": "auth_recover_confirm_api_auth_recover_confirm_post",
         "requestBody": {
           "content": {
@@ -5984,9 +5981,6 @@
               }
             },
             "description": "Successful Response"
-          },
-          "400": {
-            "description": "Invalid code or password / Código ou senha inválida"
           },
           "401": {
             "description": "Not signed in / Sem sessão"
@@ -6014,12 +6008,12 @@
         "tags": [
           "auth"
         ],
-        "x-verticelab-backend": "liberadas"
+        "x-verticelab-backend": "pendentes"
       }
     },
     "/api/auth/recover/request": {
       "post": {
-        "description": "**English:** Requests password recovery code. Backend today: Rust (parity proven).\n\n**Português:** Solicita código de recuperação de senha. Backend hoje: Rust (paridade provada).",
+        "description": "**English:** Creates or runs authentication. Backend today: Python (Rust port pending parity).\n\n**Português:** Cria ou executa autenticação. Backend hoje: Python (porte Rust aguardando paridade).",
         "operationId": "auth_recover_request_api_auth_recover_request_post",
         "requestBody": {
           "content": {
@@ -6066,7 +6060,7 @@
         "tags": [
           "auth"
         ],
-        "x-verticelab-backend": "liberadas"
+        "x-verticelab-backend": "pendentes"
       }
     },
     "/api/auth/totp": {
