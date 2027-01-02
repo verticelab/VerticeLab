@@ -3,6 +3,7 @@
   import { Play, RotateCw, Square } from 'lucide-svelte';
   import { ACTION_LABELS, containerAction } from '../../lib/app-actions.js';
   import { t } from '../../lib/i18n.js';
+  import { showToast } from '../../lib/toast.js';
   import Loading from '../Loading.svelte';
   export let container;
 
@@ -11,9 +12,21 @@
   let error = '';
   $: actions = ['running', 'restarting'].includes(container.status) ? ['restart', 'stop'] : ['start'];
 
-  async function run(action) {
+  const UNDO = { start: 'stop', stop: 'start' };
+  async function run(action, undoable = true) {
     busy = true; error = '';
-    try { await containerAction(container.name, action); } catch (e) { error = e.message; }
+    try {
+      await containerAction(container.name, action);
+      const inverse = undoable ? UNDO[action] : null;
+      showToast(
+        $t(`toast.done.${action}`).replace('{name}', container.name),
+        'ok', undefined,
+        inverse ? { label: $t('toast.undo'), run: () => run(inverse, false) } : null,
+      );
+    } catch (e) {
+      error = e.message;
+      showToast($t('toast.failedNamed').replace('{name}', container.name).replace('{error}', e.message), 'error');
+    }
     busy = false;
   }
 </script>

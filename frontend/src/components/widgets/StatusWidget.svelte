@@ -7,18 +7,19 @@
 
   $: container = widget.kind === 'container';
   $: source = container ? $containers : $routes;
-  $: item = container
-    ? (source.data?.containers ?? []).find((c) => c.name === widget.target)
-    : (source.data?.routes ?? []).find((r) => r.name === widget.target);
+  $: pool = container ? (source.data?.containers ?? []) : (source.data?.routes ?? []);
+  $: item = pool.find((c) => c.name === widget.target || c.id === widget.target || c.key === widget.target);
   $: ok = item && (item.status === 'running' || item.ok);
+  // [VL-140] Alvo que sumiu do servidor não é "fora do ar": é referência velha.
+  $: gone = !item && !!source.data && !source.loading;
 </script>
 
 <section class="widget vl-glass">
   <div class="name">{widget.title}</div>
   <div class="muted">{container ? $t('hm.w.status.container') : $t('hm.w.status.service')}</div>
   <div class="muted">
-    <span class="vl-dot {ok ? 'vl-dot-green' : 'vl-dot-red'}"></span>
-    {!item ? (source.loading ? $t('hm.w.status.reading') : $t('hm.w.status.notFound')) : container ? statusLabel(item.status, $t) : ok ? $t('hm.w.status.online') : $t('hm.w.status.unavailable')}
+    <span class="vl-dot {ok ? 'vl-dot-green' : gone ? '' : 'vl-dot-red'}"></span>
+    {!item ? (gone ? $t('hm.w.status.gone') : $t('hm.w.status.reading')) : container ? statusLabel(item.status, $t) : ok ? $t('hm.w.status.online') : $t('hm.w.status.unavailable')}
   </div>
 </section>
 

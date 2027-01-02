@@ -2,7 +2,7 @@
   // Feedback curto (link copiado, falha ao copiar): sólido, acima da barra
   // inferior no celular e dispensável. Quem dispara é lib/toast.js.
   import { Check, TriangleAlert, X } from 'lucide-svelte';
-  import { dismissToast, toasts } from '../lib/toast.js';
+  import { dismissToast, runToastAction, toasts } from '../lib/toast.js';
   import { t } from '../lib/i18n.js';
 </script>
 
@@ -12,6 +12,7 @@
       <div class="toast" class:error={toast.tone === 'error'} role="status">
         {#if toast.tone === 'error'}<TriangleAlert size={16} />{:else}<Check size={16} />{/if}
         <span>{toast.text}</span>
+        {#if toast.action}<button type="button" class="undo" on:click={() => runToastAction(toast.id)}>{toast.action.label}</button>{/if}
         <button type="button" aria-label={$t('toast.dismiss')} on:click={() => dismissToast(toast.id)}><X size={15} /></button>
       </div>
     {/each}
@@ -38,6 +39,11 @@
     width: 36px; height: 36px; display: grid; place-items: center; flex: none;
     border: 0; background: transparent; color: var(--vl-text-muted); cursor: pointer;
   }
+  .toast button.undo {
+    width: auto; min-height: 36px; padding: 0 10px; border-radius: 8px;
+    color: var(--vl-accent-text, var(--vl-text)); font: inherit; font-weight: 650;
+  }
+  .toast button.undo:hover { background: var(--vl-surface-hover); }
   @media (min-width: 769px) {
     .toasts { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
   }

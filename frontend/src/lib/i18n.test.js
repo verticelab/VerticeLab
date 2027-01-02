@@ -48,7 +48,7 @@ test('shell traduzido: navegação, busca e notificações sem português fixo (
   // Texto visível do shell passa pelo $t, não fica em português no inglês/espanhol.
   const shell = [
     'template/components/Topbar.svelte', 'template/components/Sidebar.svelte',
-    'components/SearchDialog.svelte', 'template/components/NotificationsPanel.svelte',
+    'components/SearchDialog.svelte', 'template/views/AlertsView.svelte',
     'template/components/AlertBanner.svelte', 'template/components/NotificationList.svelte',
     'template/components/HomeWidgets.svelte',
   ].map(read).join('\n');

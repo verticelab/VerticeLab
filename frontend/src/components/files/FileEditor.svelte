@@ -7,6 +7,7 @@
   import { baseName, downloadUrl, fromEditor, toEditor, usesCrlf } from '../../lib/files.js';
   import { fileDraft } from '../../template/store.js';
   import Modal from '../Modal.svelte';
+  import { showToast } from '../../lib/toast.js';
   import Loading from '../Loading.svelte';
 
   export let onSaved = () => {};
@@ -36,10 +37,14 @@
       changed = false;
       if ($fileDraft?.path === path) fileDraft.update((d) => ({ ...d, original: content, version: saved.version }));
       info = $t('fl.saved');
+      showToast($t('toast.savedNamed').replace('{name}', baseName(path)));
       onSaved();
     } catch (e) {
       if (e.code === 'changed') changed = true;
-      else error = e.message;
+      else {
+        error = e.message;
+        showToast($t('toast.failedNamed').replace('{name}', baseName(path)).replace('{error}', e.message), 'error');
+      }
     } finally { busy = false; }
   }
 

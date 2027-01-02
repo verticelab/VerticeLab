@@ -7,6 +7,7 @@
   import { containers, routes, widgets } from '../../lib/live.js';
   import { noteText } from '../../lib/notes.js';
   import { t, locale, DICT } from '../../lib/i18n.js';
+  import { hasSingletonWidget } from '../../lib/home-widgets.js';
   export let city = null;
   export let onClose = () => {};
 
@@ -93,7 +94,7 @@
       <h3>{$t('common.add')}</h3>
       <div class="add">
         {#each ADD as [kind, name, Icon]}
-          <button type="button" class="vl-btn" disabled={busy || full} aria-expanded={kind === 'notes' ? undefined : adding === kind} on:click={() => choose(kind)}><Icon size={16} /> {$t(name)}</button>
+          <button type="button" class="vl-btn" disabled={busy || full || hasSingletonWidget(list, kind)} title={hasSingletonWidget(list, kind) ? $t('hm.wd.alreadyOnHome') : undefined} aria-expanded={kind === 'notes' ? undefined : adding === kind} on:click={() => choose(kind)}><Icon size={16} /> {$t(name)}{#if hasSingletonWidget(list, kind)} · {$t('hm.wd.alreadyOnHome')}{/if}</button>
         {/each}
       </div>
       {#if full}<p>{$t('hm.wd.full').replace('{count}', list.length.toLocaleString($locale))}</p>{/if}

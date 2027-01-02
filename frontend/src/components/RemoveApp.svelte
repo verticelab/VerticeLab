@@ -5,6 +5,7 @@
   import { apiPost } from '../lib/api.js';
   import { me } from '../lib/live.js';
   import { t } from '../lib/i18n.js';
+  import { showToast } from '../lib/toast.js';
   import Loading from './Loading.svelte';
 
   export let name;
@@ -25,8 +26,13 @@
     busy = true; error = '';
     try {
       const r = await apiPost(`/api/apps/${encodeURIComponent(name)}`, { delete_data: wipe, confirm: typed }, 'DELETE');
+      // [VL-144] Nomeia o objeto; sem Desfazer: remoção não é reversível aqui.
+      showToast($t('toast.removedNamed').replace('{name}', name));
       onRemoved(r);
-    } catch (e) { error = e.message; }
+    } catch (e) {
+      error = e.message;
+      showToast($t('toast.failedNamed').replace('{name}', name).replace('{error}', e.message), 'error');
+    }
     finally { busy = false; }
   }
 </script>

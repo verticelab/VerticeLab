@@ -2,25 +2,24 @@
   // Widgets do Início, da conta de quem entrou. Adicionar, ordenar e remover ficam em WidgetsDialog.
   import { onDestroy, onMount } from 'svelte';
   import { SlidersHorizontal, Plus, Trash2, Maximize2, ArrowUpToLine } from 'lucide-svelte';
-  import { widgets } from '../../lib/live.js';
+  import { containers, routes, widgets } from '../../lib/live.js';
   import { apiPost } from '../../lib/api.js';
   import { moveLocalWidgets } from '../../lib/prefs.js';
   import { widgetsDialog } from '../store.js';
   import { WIDGET_KINDS as KINDS } from '../../lib/widget-kinds.js';
   import StatusWidget from '../../components/widgets/StatusWidget.svelte';
   import { t } from '../../lib/i18n.js';
+  import { visibleHomeWidgets } from '../../lib/home-widgets.js';
 
   // Uma leitura que falha zera data: sem isto, a nota sumiria enquanto a pessoa digita.
   let list = null;
   $: if ($widgets.data) list = $widgets.data.widgets;
-  // Lista de tarefas duplicada: se há mais de uma e alguma tem tarefas, a vazia some da tela (continua na conta, em Organizar).
-  $: shown = hideEmptyTaskDuplicates(list);
-  function hideEmptyTaskDuplicates(all) {
-    if (!all) return all;
-    const tasks = all.filter((w) => w.kind === 'tasks');
-    if (tasks.length < 2 || !tasks.some((w) => (w.items ?? []).length)) return all;
-    return all.filter((w) => w.kind !== 'tasks' || (w.items ?? []).length);
-  }
+  // [VL-140] Pomodoro duplicado, tarefas vazias e status quebrado somem da
+  // tela (continuam na conta, em Organizar).
+  $: shown = visibleHomeWidgets(list, {
+    containers: $containers.data?.containers ?? null,
+    routes: $routes.data?.routes ?? null,
+  });
 
   // Reposicionar: entra com um toque longo (2 s) sobre o widget. Só nesse modo ele arrasta, para não
   // brigar com a digitação das notas e os cliques. Sai com "Pronto" ou Esc.

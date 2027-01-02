@@ -2,27 +2,25 @@
   import { onDestroy, onMount } from 'svelte';
   import { Bell, LogOut, Moon, RefreshCw, Search, Sun } from 'lucide-svelte';
   import BrandMark from '../../components/BrandMark.svelte';
-  import NotificationsPanel from './NotificationsPanel.svelte';
   import { TOP_TABS, topTabsFor, moduleTabsFor, accountFor, activeNavId } from '../nav.js';
   import { moduleForRoute } from '../../lib/shell-layout.js';
   import { placeForRoute, systemTabFor } from '../../lib/redesenho-nav.js';
   import { logout } from '../../lib/logout.js';
   import { activeRoute, hostDetail, searchOpen, settingsSection, themeState } from '../store.js';
   import { alerts, containers, me, system } from '../../lib/live.js';
-  import { groupAlerts } from '../../lib/alerts.js';
-  import { notifications, unread } from '../../lib/notifications.js';
+  import { unread } from '../../lib/notifications.js';
   import { t, locale } from '../../lib/i18n.js';
 
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
   let now = new Date();
   let timer;
-  let bellOpen = false;
   let accountOpen = false;
 
   onMount(() => { timer = setInterval(() => { now = new Date(); }, 30000); });
   onDestroy(() => clearInterval(timer));
 
-  $: alertCount = groupAlerts($alerts.data?.alerts ?? []).length;
+  // [VL-149] Contador só no sino; detalhe só no centro de alertas.
+  $: hasAlerts = ($alerts.data?.alerts ?? []).length > 0;
   $: unreadCount = $unread.length;
   $: current = activeNavId($activeRoute, $settingsSection);
   $: modulos = $themeState.shell === 'modulos';
@@ -46,7 +44,6 @@
 
   function go(item) {
     accountOpen = false;
-    bellOpen = false;
     if (item.admin && $me.data?.role !== 'admin' && item.fallback) {
       activeRoute.set(item.fallback);
       return;
@@ -74,7 +71,7 @@
     <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
   </button>
   <div class="top-actions">
-    <button type="button" class="icon-btn" aria-label={$t('nav.notifications')} title={$t('nav.notifications')} on:click={() => { bellOpen = !bellOpen; accountOpen = false; }}>
+    <button type="button" class="icon-btn" aria-label={$t('nav.notifications')} title={$t('nav.notifications')} on:click={() => { accountOpen = false; activeRoute.set('alertas'); }}>
       <Bell size={17} />
       {#if unreadCount}<span class="bell-count">{unreadCount > 9 ? '9+' : unreadCount}</span>{/if}
     </button>
@@ -126,7 +123,7 @@
   </button>
 
   <div class="top-actions">
-    <button type="button" class="icon-btn" aria-label={$t('nav.notifications')} title={$t('nav.notifications')} on:click={() => { bellOpen = !bellOpen; accountOpen = false; }}>
+    <button type="button" class="icon-btn" aria-label={$t('nav.notifications')} title={$t('nav.notifications')} on:click={() => { accountOpen = false; activeRoute.set('alertas'); }}>
       <Bell size={17} />
       {#if unreadCount}<span class="bell-count">{unreadCount > 9 ? '9+' : unreadCount}</span>{/if}
     </button>
@@ -136,12 +133,12 @@
     <button
       type="button"
       class="system-state"
-      class:attention={alertCount > 0 || $system.error}
+      class:attention={hasAlerts || $system.error}
       on:click={() => activeRoute.set('operacao')}
       title={$t('top.openOps')}
     >
-      <span class="vl-dot {$system.error ? 'vl-dot-red' : alertCount ? 'vl-dot-amber' : 'vl-dot-green'}"></span>
-      <span>{$system.error ? $t('top.hostNoResponse') : alertCount ? `${alertCount} ${alertCount === 1 ? $t('top.alertActive') : $t('top.alertsActive')}` : $t('top.allSystems')}</span>
+      <span class="vl-dot {$system.error ? 'vl-dot-red' : hasAlerts ? 'vl-dot-amber' : 'vl-dot-green'}"></span>
+      <span>{$system.error ? $t('top.hostNoResponse') : hasAlerts ? $t('alert.attentionState') : $t('top.allSystems')}</span>
     </button>
     <div class="clock" aria-label={$t('top.currentDateTime')}>
       <span>{dateLabel}</span>
@@ -156,10 +153,10 @@
         aria-expanded={accountOpen}
         aria-label={$t('top.accountMenu')}
         title={$me.data?.username ?? $t('top.account')}
-        on:click={() => { accountOpen = !accountOpen; bellOpen = false; }}
+        on:click={() => { accountOpen = !accountOpen; }}
       >
         {initials}
-        <span class="presence" class:attention={alertCount > 0}></span>
+        <span class="presence" class:attention={hasAlerts}></span>
       </button>
       {#if accountOpen}
         <div class="account-menu" role="menu">
@@ -184,7 +181,6 @@
 </header>
 {/if}
 
-<NotificationsPanel open={bellOpen} onClose={() => { bellOpen = false; }} />
 
 <style>
   .topbar.redesenho {

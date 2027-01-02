@@ -6,7 +6,7 @@
   import { homeApps, isHidden } from '../../lib/apps.js';
   import { formatUptime, fullVolumes } from '../../lib/host.js';
   import { backupSummary } from '../../lib/backup.js';
-  import { activeRoute, hostDetail, settingsSection, storeApp } from '../store.js';
+  import { activeRoute, hostDetail, settingsSection, storeApp, themeState } from '../store.js';
   import Loading from '../../components/Loading.svelte';
   import HomeCanvas from '../../components/HomeCanvas.svelte';
   import AppSuggestions from '../../components/AppSuggestions.svelte';
@@ -34,7 +34,7 @@
 <section class="page">
   <div class="page-header">
     <div>
-      <h1>{$t('home.canvas')}</h1>
+      {#if $themeState.shell !== 'redesenho'}<h1>{$t('nav.home')}</h1>{/if}
       <p class="home-date">{new Date().toLocaleDateString($locale, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
       <p>{$t('hm.subtitle')}</p>
     </div>

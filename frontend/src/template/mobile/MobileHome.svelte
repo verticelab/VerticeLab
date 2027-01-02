@@ -64,12 +64,12 @@
 </div>
 
 {#if updates || alerts.length}
-  <button type="button" class="alert" on:click={() => activeRoute.set('operacao')}>
+  <button type="button" class="alert" on:click={() => activeRoute.set(alerts.length ? 'alertas' : 'operacao')}>
     <AlertTriangle size={16} />
     <span>
       {#if updates}<b>{updates} {$t('mobile.updatesAvailable')}</b>{/if}
       {#if updates && alerts.length} · {/if}
-      {#if alerts.length}{alerts.length} {$t('mobile.alertsOpen')}{/if}
+      {#if alerts.length}{$t('alert.openGeneric')}{/if}
     </span>
     <ChevronRight size={16} />
   </button>

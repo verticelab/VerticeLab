@@ -1,0 +1,47 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const src = fileURLToPath(new URL('..', import.meta.url));
+const read = (p) => readFileSync(join(src, p), 'utf8');
+
+test('VL-140: busca Ctrl+K uma só no desktop (topbar), sem duplicada na lateral', () => {
+  const sidebar = read('template/components/Sidebar.svelte');
+  const topbar = read('template/components/Topbar.svelte');
+  assert.ok(!sidebar.includes('searchOpen.set(true)'), 'lateral voltou a ter busca');
+  assert.ok(!sidebar.includes('aria-keyshortcuts'), 'lateral voltou a anunciar Ctrl+K');
+  // Redesenho + reserva: um botão de busca por shell na topbar.
+  assert.equal(topbar.match(/aria-keyshortcuts="Control\+K Meta\+K"/g).length, 2);
+});
+
+test('VL-140: Início com um h1 e um nome (sem Home duplicado)', () => {
+  const home = read('template/views/HomeView.svelte');
+  assert.ok(!home.includes("home.canvas"), 'HomeView voltou ao título Home');
+  assert.match(home, /shell !== 'redesenho'.*<h1>\{\$t\('nav\.home'\)\}<\/h1>/s);
+});
+
+test('VL-149: detalhe de alerta num lugar só (centro), contador só no sino', () => {
+  assert.equal(existsSync(join(src, 'template/components/NotificationsPanel.svelte')), false,
+    'painel do sino voltou a duplicar o detalhe');
+  for (const file of [
+    'template/components/Topbar.svelte', 'template/mobile/MobileShell.svelte',
+  ]) {
+    const s = read(file);
+    assert.ok(s.includes("activeRoute.set('alertas')"), `${file}: sino não abre o centro`);
+    assert.ok(!s.includes('NotificationList'), `${file}: sino lista detalhe de novo`);
+  }
+  for (const file of [
+    'template/views/OverviewView.svelte', 'template/views/OperationView.svelte',
+    'template/mobile/MobileOperation.svelte', 'components/widgets/AlertsWidget.svelte',
+    'template/components/AlertBanner.svelte',
+  ]) {
+    const s = read(file);
+    assert.ok(s.includes("activeRoute.set('alertas')"), `${file}: não aponta ao centro`);
+    assert.ok(!s.includes('a.text'), `${file}: repete o texto do alerta`);
+    assert.ok(!s.includes('NotificationList'), `${file}: lista detalhe fora do centro`);
+  }
+  const center = read('template/views/AlertsView.svelte');
+  assert.ok(center.includes('NotificationList'), 'centro perdeu a lista de detalhe');
+});

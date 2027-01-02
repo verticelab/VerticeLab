@@ -8,10 +8,9 @@
   import { placeForRoute } from '../../lib/redesenho-nav.js';
   import AccountMenu from '../components/AccountMenu.svelte';
   import { isAdmin, me, system } from '../../lib/live.js';
-  import { notifications, unread } from '../../lib/notifications.js';
+  import { unread } from '../../lib/notifications.js';
   import { t } from '../../lib/i18n.js';
   import Screen from '../Screen.svelte';
-  import NotificationsPanel from '../components/NotificationsPanel.svelte';
   import MobileHome from './MobileHome.svelte';
   import MobileApps from './MobileApps.svelte';
   import MobileStore from './MobileStore.svelte';
@@ -19,7 +18,7 @@
   import MobileMore from './MobileMore.svelte';
 
   $: TABS = [
-    { id: 'inicio-apps', label: 'Home', icon: LayoutGrid, screen: Screen },
+    { id: 'inicio-apps', label: $t('nav.home'), icon: LayoutGrid, screen: Screen },
     { id: 'apps', label: $t('nav.gitops'), icon: LayoutGrid, screen: MobileApps },
     { id: 'loja', label: $t('nav.store'), icon: ShoppingBag, screen: MobileStore, admin: true },
     { id: 'operacao', label: $t('nav.ops'), icon: Activity, screen: MobileOperation },
@@ -43,10 +42,8 @@
   // Telas sem aba própria ficam dentro de Mais; detalhe do app é filho de Apps.
   $: parent = $activeRoute === 'gitops' ? 'apps' : 'mais';
   $: currentTab = tab?.id ?? parent;
-  $: alertCount = $notifications.filter((n) => n.level === 'alerta').length;
   $: hostTag = ($system.data?.hostname || 'HOMELAB').toUpperCase();
   $: initial = ($me.data?.username || '?').slice(0, 1).toUpperCase();
-  let bellOpen = false;
   let accountOpen = false;
 
   onMount(() => {
@@ -78,7 +75,7 @@
           <button type="button" class="m-icon-btn" on:click={exitPreview} title={$t('mobile.desktop')} aria-label={$t('mobile.desktop')}><Monitor size={18} /></button>
         {/if}
         <button type="button" class="m-icon-btn" aria-label={$t('mobile.search')} on:click={() => searchOpen.set(true)}><Search size={19} /></button>
-        <button type="button" class="m-icon-btn" aria-label={$t('mobile.notifications')} on:click={() => { bellOpen = !bellOpen; accountOpen = false; }}>
+        <button type="button" class="m-icon-btn" aria-label={$t('mobile.notifications')} on:click={() => { accountOpen = false; activeRoute.set('alertas'); }}>
           <Bell size={19} />
           {#if $unread.length}<span class="m-count">{$unread.length > 9 ? '9+' : $unread.length}</span>{/if}
         </button>
@@ -86,7 +83,7 @@
           {#if $themeState.mode === 'dark'}<Sun size={18} />{:else}<Moon size={18} />{/if}
         </button>
         <span class="m-account-wrap">
-          <button type="button" class="m-avatar-btn" aria-haspopup="menu" aria-expanded={accountOpen} aria-label={$t('top.accountMenu')} on:click={() => { accountOpen = !accountOpen; bellOpen = false; }}>{initial}</button>
+          <button type="button" class="m-avatar-btn" aria-haspopup="menu" aria-expanded={accountOpen} aria-label={$t('top.accountMenu')} on:click={() => { accountOpen = !accountOpen; }}>{initial}</button>
           <span class="m-account-anchor"><AccountMenu open={accountOpen} onClose={() => { accountOpen = false; }} /></span>
         </span>
       </div>
@@ -107,7 +104,7 @@
         <button type="button" class="m-icon-btn" on:click={exitPreview} title={$t('mobile.desktop')} aria-label={$t('mobile.desktop')}><Monitor size={18} /></button>
       {/if}
       <button type="button" class="m-icon-btn" aria-label={$t('mobile.search')} on:click={() => searchOpen.set(true)}><Search size={19} /></button>
-      <button type="button" class="m-icon-btn" aria-label={$t('mobile.notifications')} on:click={() => { bellOpen = !bellOpen; }}>
+      <button type="button" class="m-icon-btn" aria-label={$t('mobile.notifications')} on:click={() => activeRoute.set('alertas')}>
         <Bell size={19} />
         {#if $unread.length}<span class="m-count">{$unread.length > 9 ? '9+' : $unread.length}</span>{/if}
       </button>
@@ -128,7 +125,6 @@
     {/if}
   </main>
 
-  <NotificationsPanel open={bellOpen} onClose={() => { bellOpen = false; }} />
 
   <nav class="m-bottom-nav" aria-label={redesenho ? $t('rd.nav.aria') : $t('mobile.nav')}>
     {#if redesenho}
@@ -143,7 +139,6 @@
       <button type="button" class="m-tab" class:active={currentTab === item.id} aria-current={currentTab === item.id ? 'page' : undefined} on:click={() => activeRoute.set(item.id)}>
         <span class="m-tab-icon">
           <svelte:component this={item.icon} size={20} />
-          {#if item.id === 'operacao' && alertCount}<span class="m-dot"></span>{/if}
         </span>
         <span>{item.label}</span>
       </button>
