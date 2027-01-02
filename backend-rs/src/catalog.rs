@@ -134,12 +134,12 @@ fn defaults(raw: &Value) -> Value {
     Value::Object(out)
 }
 
-/// Ajustes locais homologados (app/data/catalogo-local.json), mesclados sobre o catálogo
+/// Ajustes locais homologados (backend-rs/data/catalogo-local.json), mesclados sobre o catálogo
 /// baixado para a atualização diária não apagar IA nem banco obrigatório.
 fn local() -> &'static Map<String, Value> {
     static LOCAL: OnceLock<Map<String, Value>> = OnceLock::new();
     LOCAL.get_or_init(|| {
-        serde_json::from_str::<Value>(include_str!("../../app/data/catalogo-local.json"))
+        serde_json::from_str::<Value>(include_str!("../data/catalogo-local.json"))
             .ok()
             .and_then(|v| v.get("apps").and_then(Value::as_object).cloned())
             .unwrap_or_default()
