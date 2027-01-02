@@ -142,12 +142,8 @@ pub async fn filtra(State(_st): State<AppState>, req: Request, next: Next) -> Re
             match crate::corpo_json::familia(&metodo, &caminho) {
                 Some(crate::corpo_json::Familia::SemCorpo) => {}
                 Some(crate::corpo_json::Familia::ComCorpo) if crate::corpo_json::tipo_json(tipo.as_deref().unwrap_or("")) => {
-                    match crate::corpo_json::recusa(&bytes) {
-                        crate::corpo_json::Decisao::Responde(status, corpo) => {
-                            req.extensions_mut().insert(CorpoRecusado(status, corpo));
-                        }
-                        crate::corpo_json::Decisao::Repassa => return (axum::http::StatusCode::BAD_REQUEST, axum::Json(serde_json::json!({"detail": "Corpo JSON inválido."}))).into_response(),
-                    }
+                    let crate::corpo_json::Decisao::Responde(status, corpo) = crate::corpo_json::recusa(&bytes);
+                    req.extensions_mut().insert(CorpoRecusado(status, corpo));
                 }
                 _ => return (axum::http::StatusCode::BAD_REQUEST, axum::Json(serde_json::json!({"detail": "Corpo JSON inválido."}))).into_response(),
             }
