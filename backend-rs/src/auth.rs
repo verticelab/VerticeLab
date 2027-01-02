@@ -489,25 +489,39 @@ impl Auth {
 
     /// Cria um novo usuário com validações (mesma ordem de create_user do Python).
     pub fn create_user(&self, username: &str, password: &str, role: &str, language: &str) -> Result<(), String> {
-        let exists = self.read_store().users.contains_key(username);
         let lang_ok = ["en", "pt-BR", "es"].contains(&language);
 
-        // Validação na ordem exata do Python (via auth_r11::valida_criacao)
+        // Validação não-dependente de estado (nome, senha, papel, idioma).
+        // A verificação de existência será feita dentro do lock para evitar race condition com Python.
         use crate::auth_r11::valida_criacao;
-        valida_criacao(username, password, role, lang_ok, exists)
+        valida_criacao(username, password, role, lang_ok, false)
             .map_err(|e| e.to_string())?;
+
+        // Rastreie se o usuário já existia para retornar erro apropriado
+        use std::cell::RefCell;
+        let já_existia = RefCell::new(false);
 
         self.edita_store(|raiz| {
             if let Some(users) = raiz.get_mut("users").and_then(|u| u.as_object_mut()) {
-                users.insert(username.to_string(), serde_json::json!({
-                    "password": hash_password(password),
-                    "role": role,
-                    "must_change_password": false,
-                    "created_at": now_secs(),
-                    "language": language,
-                }));
+                if users.contains_key(username) {
+                    *já_existia.borrow_mut() = true;
+                } else {
+                    users.insert(username.to_string(), serde_json::json!({
+                        "password": hash_password(password),
+                        "role": role,
+                        "must_change_password": false,
+                        "created_at": now_secs(),
+                        "language": language,
+                    }));
+                }
             }
         })?;
+
+        // Se o usuário já existia, retorna erro apropriado
+        if *já_existia.borrow() {
+            return Err("Já existe um usuário com este nome.".to_string());
+        }
+
         Ok(())
     }
 
