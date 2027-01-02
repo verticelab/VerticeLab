@@ -2,6 +2,52 @@
 
 ## Não lançado
 
+## v4.24.0 — 02/01/2027
+
+Redesenho aprovado: navegação única de 5 lugares como padrão, instalar
+simples em 3 decisões, detalhe do app honesto e as correções da auditoria
+da v4.23. A demo pública isolada também entra nesta versão.
+
+### Novidades
+- **Navegação única, 5 lugares:** Início, Apps, Loja, Arquivos e Sistema
+  numa lateral só (barra inferior no celular), sem menu duplicado no topo.
+  Cada tela tem endereço próprio (`#/inicio`, `#/apps`, `#/loja`,
+  `#/arquivos`, `#/sistema/resumo`, `#/alertas`…): abrir pelo endereço,
+  voltar/avançar troca a tela e endereço morto cai no Início. Sistema vira
+  abas (Resumo, Operação, Hosts, Backups, Rede, IA do Hades,
+  Configurações), Hosts é página de verdade e Apps ganha a vista
+  Contêineres. Destinos mortos (Deploys, Ajuda, Versões, Git) saíram do
+  menu e do Ctrl+K; o contador de alertas fica só no sino e a conta tem
+  Sair visível. Quem nunca escolheu layout entra no redesenho; os layouts
+  Atual e Módulos seguem em Aparência como reserva.
+- **Instalar simples em 3 decisões:** endereço, quem entra (só você com
+  login único ou sem login) e backup diário (padrão ligado), com os
+  padrões à mostra em chips e o avançado recolhido. A validação aponta o
+  campo errado antes de gerar o compose, e o backup é agendado depois de
+  publicar sem desfazer a instalação se falhar.
+- **Detalhe do app honesto:** app parado diz que não há métrica enquanto
+  não roda, carregando/erro/sem leitura são explicados, tile só aparece
+  com número de verdade e diagnóstico vem em linguagem de gente, com
+  próximo passo e **Tentar de novo** — sem `HTTP 500` cru tomando a aba.
+- **Correções da auditoria v4.23:** banner de nova versão dispensável por
+  versão; segredos com estado configurado/não configurado e Substituir sem
+  exibir o valor; senha de usuário novo com mínimo de 12, letra e número;
+  busca da Loja instantânea, sem acento e sem Enter, com descrição curta
+  no card; toasts de sucesso/falha ao copiar; sino que não marca tudo como
+  lido ao abrir (marcar lida por grupo ou todas); limpeza e varredura de
+  disco com cancelar/parar de acompanhar e timeout, sem travar a tela.
+- **Demo pública isolada:** painel de verdade com homelab fictício e conta
+  pública somente leitura, sem socket do Docker, sem `/proc` do host e sem
+  saída de rede, com reset periódico — para conhecer o VerticeLab sem
+  instalar. Imagens publicadas no GHCR da organização `verticelab`.
+
+### Antes de atualizar
+- Atualize em Configurações > Servidor e baixe a nova versão no Agamemnon.
+- O redesenho vira o padrão: se estranhar, volte em Aparência > Layout do
+  painel > Atual/Módulos. Confira no aparelho real a navegação de 5
+  lugares, o instalar em 3 campos e o detalhe do app; prova visual é do
+  dono no Agamemnon/celular.
+
 ## v4.23.0 — 02/01/2027
 
 Tradução das telas internas do painel em português, inglês e espanhol,

@@ -11,7 +11,7 @@
 
 **Site do projeto:** https://www.hadestech.com.br/verticelab · produto open source da [HadesTech](https://www.hadestech.com.br)
 
-**Versão atual:** [v4.23.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.23.0)
+**Versão atual:** [v4.24.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.24.0)
 
 Plataforma de homelab inspirada na experiência do **Cosmos OS / HexCasa**, mas **100% orientada a GitOps**: cada app instalado vira um `docker-compose.yml` commitado no seu repositório Git, revisável, versionado e reconstruível quando você precisar.
 
@@ -38,6 +38,24 @@ As capturas da Visão Geral nova (computador e celular) acompanham as notas da v
 - **Conexões de IA:** testa conexões de provedores, lista modelos e acompanha o estado pelo painel.
 - **Idiomas e celular:** português (Brasil), inglês e espanhol no painel, PWA instalável e app mobile em Flutter para alertas, contêineres, logs e Loja.
 - **Backend em Rust, crescendo em paridade:** avaliação de alertas e leitura do host estão sendo portadas para Rust com testes de paridade por fixture contra o Python; o Python segue padrão até o laço em Rust estar provado ao vivo.
+
+## Novidades na 4.24.0
+
+Versão atual: [v4.24.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.24.0). As notas completas estão no [CHANGELOG](CHANGELOG.md) e na [release v4.24.0](https://github.com/verticelab/VerticeLab/releases/tag/v4.24.0).
+
+- **Navegação única, 5 lugares:** Início, Apps, Loja, Arquivos e Sistema numa lateral só (barra inferior no celular), sem menu duplicado no topo. Cada tela tem endereço próprio (`#/inicio`, `#/apps`, `#/loja`, `#/arquivos`, `#/sistema/resumo`, `#/alertas`…), Sistema vira abas (Resumo, Operação, Hosts, Backups, Rede, IA do Hades, Configurações), Hosts é página de verdade e Apps ganha a vista Contêineres. Destinos mortos saíram do menu e do Ctrl+K; o contador de alertas fica só no sino e a conta tem Sair visível. Os layouts Atual e Módulos seguem em Aparência como reserva.
+- **Instalar simples em 3 decisões:** endereço, quem entra (só você com login único ou sem login) e backup diário (padrão ligado), com os padrões à mostra em chips e o avançado recolhido. A validação aponta o campo errado antes de gerar o compose.
+- **Detalhe do app honesto:** app parado diz que não há métrica enquanto não roda, carregando/erro/sem leitura são explicados, tile só aparece com número de verdade e o diagnóstico vem em linguagem de gente, com próximo passo e **Tentar de novo** — sem `HTTP 500` cru tomando a aba.
+- **Correções da auditoria v4.23:** banner de nova versão dispensável por versão; segredos com estado configurado/não configurado e Substituir sem exibir o valor; senha de usuário novo com mínimo de 12, letra e número; busca da Loja instantânea, sem acento e sem Enter, com descrição curta no card; toasts ao copiar; sino que não marca tudo como lido ao abrir; limpeza e varredura de disco com cancelar/parar de acompanhar e timeout.
+- **Demo pública isolada:** painel de verdade com homelab fictício e conta pública somente leitura, sem socket do Docker, sem `/proc` do host, sem saída de rede e com reset periódico. Imagens no GHCR da organização `verticelab`.
+
+Atualize em Configurações > Servidor e baixe a nova versão no Agamemnon.
+
+![Redesenho, navegação única](docs/img/redesenho-fatia1-inicio.png)
+
+![Redesenho, Sistema > Hosts](docs/img/redesenho-fatia1-sistema-hosts.png)
+
+![Redesenho no celular, Sistema](docs/img/redesenho-fatia1-mobile-sistema.png)
 
 ## Novidades na 4.23.0
 
