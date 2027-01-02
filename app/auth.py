@@ -87,7 +87,7 @@ def verify_password(password: str, stored: str) -> bool:
     try:
         if stored.startswith("$2"):
             return bcrypt.checkpw(password.encode("utf-8"), stored.encode("utf-8"))
-        else:
+        elif stored.startswith("scrypt$"):
             try:
                 _, n, r, p, salt_b64, digest_b64 = stored.split("$")
                 salt = base64.b64decode(salt_b64)
@@ -96,9 +96,11 @@ def verify_password(password: str, stored: str) -> bool:
                     password.encode("utf-8"), salt=salt, n=int(n), r=int(r), p=int(p), dklen=len(expected)
                 )
                 return hmac.compare_digest(actual, expected)
-            except AttributeError:
+            except (AttributeError, ValueError, TypeError, IndexError):
                 return False
-    except (ValueError, TypeError):
+        else:
+            return False
+    except (ValueError, TypeError, IndexError):
         return False
 
 
