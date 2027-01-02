@@ -540,13 +540,15 @@ impl Auth {
     }
 
     /// Destroys a session (removes it from sessions.json). Used by logout.
-    /// Note: The Rust side can only read sessions, not write them. In production,
-    /// the Python side handles this. This is a placeholder for when the Rust side
-    /// takes over session management.
-    pub fn destroy_session(&self, _token: &str) -> Result<(), String> {
-        // For now, this is a no-op since sessions are managed by Python.
-        // When Rust takes full control of auth, this would remove the session from sessions.json.
-        Ok(())
+    /// Removes the session identified by token from the shared sessions.json file.
+    pub fn destroy_session(&self, token: &str) -> Result<(), String> {
+        let chave = session_key(token);
+        let _g = self.write_lock.lock().unwrap();
+        edita_json(&self.sessions_path, serde_json::json!({}), |raiz| {
+            if let Some(mapa) = raiz.as_object_mut() {
+                mapa.remove(&chave);
+            }
+        })
     }
 
     /// Cria uma sessão válida, escrevendo no arquivo compartilhado com o Python.

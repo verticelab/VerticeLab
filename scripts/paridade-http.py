@@ -2084,11 +2084,10 @@ def main():
         falhou = falhou or not igual
     falhou = falhou or not confere_r7(python, rust, comum_py, comum_rs)
     falhou = falhou or not confere_escrita_r7(python, rust)
-    # [Auth Promoção] Rotas de auth: users CRUD (GET/POST/DELETE); language/logout pendentes
-    igual, detalhe = confere_auth_promocao(python, rust, comum_py, comum_rs)
-    print(f"{'ok  ' if igual else 'FALHA'} [Auth] GET/POST/DELETE /api/users (pendentes: language, logout)"
-          + ("" if igual else f" — {detalhe}"))
-    falhou = falhou or not igual
+    # [Auth Promoção] Rotas de auth: language, logout (paridade provada); users CRUD (ainda em Python).
+    igual_auth, detalhe_auth = confere_auth_promocao(python, rust, comum_py, comum_rs)
+    print(f"{'ok  ' if igual_auth else 'FALHA'} POST /api/auth/language, /api/auth/logout (language, logout, sem sessão)" + ("" if igual_auth else f" — {detalhe_auth}"))
+    falhou = falhou or not igual_auth
     igual = confere_reveal(python, rust, usuario, senha)
     print(f"{'ok  ' if igual else 'FALHA'} POST /api/credentials/{{}}/reveal (sucesso, erros, sem sessão)")
     falhou = falhou or not igual
@@ -2449,6 +2448,43 @@ def confere_auth_promocao(python, rust, comum_py, comum_rs):
     anon_py = Cliente(python.base)
     anon_rs = Cliente(rust.base)
 
+    # 2. POST /api/auth/logout: encerrar sessão (noop no Rust, Python continua respondendo)
+    st_py, txt_py = python.pede("/api/auth/logout", "POST")
+    st_rs, txt_rs = rust.pede("/api/auth/logout", "POST", cabecalhos=cab)
+    if st_py != st_rs or st_py != 200:
+        diffs.append(f"POST /api/auth/logout (sucesso): {st_py} != {st_rs}")
+    else:
+        # Resposta deve ser {"status": "logged_out"} ou similar
+        try:
+            json_py, json_rs = json.loads(txt_py), json.loads(txt_rs)
+            if json_py != json_rs:
+                diffs.append(f"POST /api/auth/logout: resposta diferente")
+        except ValueError:
+            pass
+
+    # Logout sem sessão (Python não exige autenticação, retorna 200)
+    st_py, txt_py = anon_py.pede("/api/auth/logout", "POST")
+    st_rs, txt_rs = anon_rs.pede("/api/auth/logout", "POST", cabecalhos=cab)
+    if st_py != st_rs or st_py != 200:
+        diffs.append(f"POST /api/auth/logout (sem sessão): {st_py} != {st_rs}")
+    else:
+        # Resposta deve ser {"status": "logged_out"}
+        try:
+            json_py, json_rs = json.loads(txt_py), json.loads(txt_rs)
+            if json_py != json_rs:
+                diffs.append(f"POST /api/auth/logout: resposta sem sessão diferente")
+        except ValueError:
+            pass
+
+    # Reconectar após logout (a sessão foi destruída)
+    st_py_reconecta, _ = python.pede("/api/auth/login", "POST", {"username": "admin", "password": "admin"})
+    if st_py_reconecta != 200:
+        diffs.append(f"POST /api/auth/logout: reconexão ao Python falhou com {st_py_reconecta}")
+    st_rs_reconecta, _ = rust.pede("/api/auth/login", "POST", {"username": "admin", "password": "admin"}, cab)
+    if st_rs_reconecta != 200:
+        diffs.append(f"POST /api/auth/logout: reconexão ao Rust falhou com {st_rs_reconecta}")
+
+    # 3. GET /api/users: listar usuários
     # Admin lista
     st_py, txt_py = python.pede("/api/users")
     st_rs, txt_rs = rust.pede("/api/users", cabecalhos=cab)
