@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+## v4.25.0 — 02/01/2027
+
+Demo pública com reset a cada 3 dias e inscrição em atualizações, e
+estatísticas anônimas de uso opt-in — pergunta discreta, payload mínimo,
+servidor sem guardar IP.
+
 - **Demo pública: reset a cada 3 dias e inscrição em atualizações:** a demo
   (demo.hadestech.com.br, conta demo/demo1234) volta ao estado inicial a cada
   72h — relógio no serviço demo-reset do stack e execução pelo
