@@ -11,6 +11,25 @@
   shell; conteúdo com largura máxima de 1600px e grade de apps com colunas
   previsíveis por faixa de largura; foco visível único e alvo de toque de
   44px no celular.
+- **Sol/lua em todas as telas:** botão de tema claro/escuro sempre
+  visível — desktop e celular (todos os shells), login e assistente, e
+  dentro de modais e do painel do app. Troca instantânea; escolha feita
+  no login sobe para a conta ao entrar.
+- **Busca única, alertas num lugar só e retorno claro [VL-140/144/149]:**
+  uma busca só, título Início, widgets sem duplicar, aviso nomeado com
+  Desfazer e centro de alertas único (contador só no sino).
+
+## v4.26.0 — 02/01/2027
+
+Configurações em cards: grade agrupada por intenção, cada opção abre
+sozinha com voltar, sem lista vertical nem painel cortado no celular.
+
+- **Configurações opção por opção:** a tela abre como grade de cards
+  (Conta, Aparência, Apps, IA, Hosts e rede, Segurança, Notificações,
+  Sistema, Zona de perigo) com ícone, título e descrição; tocar num card
+  abre só aquela opção, com botão voltar. Endereço próprio por opção
+  (#/sistema/configuracoes e #/sistema/configuracoes/<secao>), voltar do
+  navegador funciona.
 
 ## v4.25.0 — 02/01/2027
 
