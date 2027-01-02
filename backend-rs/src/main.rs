@@ -395,8 +395,6 @@ async fn main() {
         .route("/api/auth/recover/request", post(auth_recover_request))
         .route("/api/auth/recover/confirm", post(auth_recover_confirm))
         .route("/api/auth/password", post(auth_password))
-        .route("/api/auth/logout", post(auth_logout))
-        .route("/api/auth/language", post(auth_language))
         .route("/api/users", get(usuarios::list).post(usuarios::create))
         .route("/api/users/:username", delete(usuarios::delete))
         .route("/api/authelia/plan", get(authelia_plan))
