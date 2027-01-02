@@ -34,7 +34,6 @@
 <section class="page">
   <div class="page-header">
     <div>
-      <h1>{$t('home.canvas')}</h1>
       <p class="home-date">{new Date().toLocaleDateString($locale, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
       <p>{$t('hm.subtitle')}</p>
     </div>

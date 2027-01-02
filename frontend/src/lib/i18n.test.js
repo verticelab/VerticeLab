@@ -48,8 +48,8 @@ test('shell traduzido: navegação, busca e notificações sem português fixo (
   // Texto visível do shell passa pelo $t, não fica em português no inglês/espanhol.
   const shell = [
     'template/components/Topbar.svelte', 'template/components/Sidebar.svelte',
-    'components/SearchDialog.svelte', 'template/components/NotificationsPanel.svelte',
-    'template/components/AlertBanner.svelte', 'template/components/NotificationList.svelte',
+    'components/SearchDialog.svelte', 'template/views/AlertsView.svelte',
+    'template/components/NotificationList.svelte',
     'template/components/HomeWidgets.svelte',
   ].map(read).join('\n');
   for (const fixed of ['Buscar host, serviço', 'Notificações</strong>', '>Ignorar tudo', 'Nenhuma notificação',
@@ -76,7 +76,7 @@ test('lote 5: arquivos, historico, setup, aparencia, recuperar/PWA e backup sem 
     'components/SetupWizard.svelte', 'components/SetupProblem.svelte',
     'lib/tunnel.js', 'lib/optional-tools.js',
     'template/views/AppearanceView.svelte', 'template/store.js',
-    'template/views/RecoverView.svelte', 'template/views/MoreView.svelte',
+    'template/views/RecoverView.svelte',
     'components/PwaBanners.svelte', 'lib/backup.js',
   ];
   const all = files.map(read).join('\n');

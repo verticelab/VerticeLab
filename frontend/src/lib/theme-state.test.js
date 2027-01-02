@@ -14,10 +14,10 @@ test('mede o ponto mais claro e o mais escuro da imagem', () => {
   assert.deepEqual(extremesOf(px), [[200, 200, 200], [10, 10, 10]]);
 });
 
-test('sem escolha de shell registrada, o redesenho é o padrão; escolha vale', () => {
+test('shell antigo salvo migra para a navegacao unica', () => {
   assert.equal(sanitizeTheme({ layout: LAYOUT_VERSION, shell: 'atual' }).shell, 'redesenho');
-  assert.equal(sanitizeTheme({ layout: LAYOUT_VERSION, shell: 'atual', shellChosen: true }).shell, 'atual');
-  assert.equal(sanitizeTheme({ layout: LAYOUT_VERSION, shell: 'modulos', shellChosen: true }).shell, 'modulos');
+  assert.equal(sanitizeTheme({ layout: LAYOUT_VERSION, shell: 'atual', shellChosen: true }).shell, 'redesenho');
+  assert.equal(sanitizeTheme({ layout: LAYOUT_VERSION, shell: 'modulos', shellChosen: true }).shell, 'redesenho');
   assert.equal(sanitizeTheme(null).shell, 'redesenho');
 });
 

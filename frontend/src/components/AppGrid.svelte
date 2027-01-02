@@ -338,19 +338,45 @@
   .section-head[draggable="true"] { cursor: grab; }
   .group-actions, .move { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .move .vl-input { flex: 1 1 150px; min-width: 150px; width: auto; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 14px; }
-  .grid.compact { grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 8px; }
-  /* Cards estilo Átrio: duas colunas no celular, mais no desktop, sem apertar. */
-  .grid.mode-cards { grid-template-columns: repeat(auto-fill, minmax(min(168px, 100%), 1fr)); gap: 12px; }
-  .grid.mode-atrio { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 12px; }
-  .grid.mode-lista { grid-template-columns: 1fr; gap: 8px; }
-  .grid.mode-compacto { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 6px; }
-  .grid.mode-cards.size-pequeno { grid-template-columns: repeat(auto-fill, minmax(min(132px, 100%), 1fr)); }
-  .grid.mode-cards.size-grande { grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); }
-  .grid.mode-atrio.size-pequeno { grid-template-columns: repeat(auto-fill, minmax(min(116px, 100%), 1fr)); }
-  .grid.mode-atrio.size-grande { grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); }
-  .grid.mode-compacto.size-pequeno { grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); }
-  .grid.mode-compacto.size-grande { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+  /* [VL-142] Colunas previsíveis por faixa de largura: o mesmo monitor
+     sempre mostra a mesma grade, sem auto-fill reorganizando por pixel.
+     A largura máxima do conteúdo (--vl-content-max) segura o teto. */
+  .grid { --cols: 4; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 14px; }
+  .grid.compact { --cols: 5; gap: 8px; }
+  .grid.mode-cards { --cols: 6; gap: 12px; }
+  .grid.mode-atrio { --cols: 7; gap: 12px; }
+  .grid.mode-lista { --cols: 1; gap: 8px; }
+  .grid.mode-compacto { --cols: 5; gap: 6px; }
+  .grid.mode-cards.size-pequeno, .grid.mode-atrio.size-pequeno, .grid.mode-compacto.size-pequeno { --cols: 8; }
+  .grid.mode-atrio.size-pequeno { --cols: 9; }
+  .grid.mode-compacto.size-pequeno { --cols: 6; }
+  .grid.mode-cards.size-grande { --cols: 5; }
+  .grid.mode-atrio.size-grande { --cols: 6; }
+  .grid.mode-compacto.size-grande { --cols: 4; }
+  @media (max-width: 1280px) {
+    .grid { --cols: 3; } .grid.compact, .grid.mode-compacto { --cols: 4; }
+    .grid.mode-cards { --cols: 5; } .grid.mode-atrio { --cols: 6; }
+    .grid.mode-cards.size-pequeno { --cols: 6; } .grid.mode-atrio.size-pequeno { --cols: 7; }
+    .grid.mode-compacto.size-pequeno { --cols: 5; } .grid.mode-cards.size-grande { --cols: 4; }
+    .grid.mode-atrio.size-grande { --cols: 5; } .grid.mode-compacto.size-grande { --cols: 3; }
+    .grid.mode-lista { --cols: 1; }
+  }
+  @media (max-width: 900px) {
+    .grid { --cols: 2; } .grid.compact, .grid.mode-compacto { --cols: 3; }
+    .grid.mode-cards { --cols: 4; } .grid.mode-atrio { --cols: 5; }
+    .grid.mode-cards.size-pequeno { --cols: 5; } .grid.mode-atrio.size-pequeno { --cols: 6; }
+    .grid.mode-compacto.size-pequeno { --cols: 4; } .grid.mode-cards.size-grande { --cols: 3; }
+    .grid.mode-atrio.size-grande { --cols: 4; } .grid.mode-compacto.size-grande { --cols: 2; }
+    .grid.mode-lista { --cols: 1; }
+  }
+  @media (max-width: 560px) {
+    .grid { --cols: 1; } .grid.compact, .grid.mode-compacto { --cols: 2; }
+    .grid.mode-cards { --cols: 3; } .grid.mode-atrio { --cols: 4; }
+    .grid.mode-cards.size-pequeno { --cols: 4; } .grid.mode-atrio.size-pequeno { --cols: 5; }
+    .grid.mode-compacto.size-pequeno { --cols: 3; } .grid.mode-cards.size-grande { --cols: 2; }
+    .grid.mode-atrio.size-grande { --cols: 3; } .grid.mode-compacto.size-grande { --cols: 1; }
+    .grid.mode-lista { --cols: 1; }
+  }
   .layout-options { position: relative; }
   .layout-options summary { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--vl-border); border-radius: 10px; background: var(--vl-surface); color: var(--vl-text-muted); font-size: 13px; cursor: pointer; list-style: none; }
   .layout-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; display: flex; flex-direction: column; gap: 10px; min-width: 240px; padding: 14px; border-radius: 10px; }
@@ -359,7 +385,9 @@
   .layout-label { font-size: 12px; font-weight: 600; color: var(--vl-text-muted); }
   .layout-panel p { font-size: 12px; }
   /* Organizar precisa de largura para o campo Grupo não cortar o texto: uma coluna no celular. */
-  .grid.organizing { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+  .grid.organizing { --cols: 3; }
+  @media (max-width: 900px) { .grid.organizing { --cols: 2; } }
+  @media (max-width: 560px) { .grid.organizing { --cols: 1; } }
   .view-toggle { display: inline-flex; border: 1px solid var(--vl-border); border-radius: 10px; overflow: hidden; }
   .view-toggle button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border: 0; background: var(--vl-surface); color: var(--vl-text-muted); font: inherit; font-size: 13px; cursor: pointer; }
   .view-toggle button.active { background: linear-gradient(var(--vl-accent-soft), var(--vl-accent-soft)), var(--vl-surface); color: var(--vl-accent-text); font-weight: 600; }
@@ -380,7 +408,7 @@
   /* No celular e na prévia do celular, onde a largura da janela não serve de medida. */
   :global(.mobile-shell) .tools .vl-input { flex: 1 1 100%; width: auto; min-width: 0; }
   :global(.mobile-shell) .chips { order: 1; flex: 1 1 100%; }
-  :global(.mobile-shell) .chip { min-height: 38px; }
+  :global(.mobile-shell) .chip { min-height: 44px; }
   :global(.mobile-shell) .view-toggle button { min-height: 44px; }
   :global(.mobile-shell) .layout-options summary { min-height: 44px; }
   :global(.mobile-shell) .layout-panel label { min-height: 44px; }

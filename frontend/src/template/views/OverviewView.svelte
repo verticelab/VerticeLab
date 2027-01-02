@@ -4,7 +4,7 @@
   import { onDestroy, onMount } from 'svelte';
   import { locale, t } from '../../lib/i18n.js';
   import {
-    AlertTriangle, ArrowRight, CheckCircle2, ChevronRight, Clock3, Database,
+    ArrowRight, CheckCircle2, ChevronRight, Clock3, Database,
     Fan, Laptop, Plus, RefreshCw, RotateCcw, Server, ShieldCheck,
     Thermometer, XCircle,
   } from 'lucide-svelte';
@@ -13,7 +13,6 @@
     activity, alerts as alertStore, appBackups, backups, containers, history,
     installedApps, isAdmin, network, smart, system,
   } from '../../lib/live.js';
-  import { groupAlerts } from '../../lib/alerts.js';
   import { backupSummary, formatSize } from '../../lib/backup.js';
   import { formatUptime } from '../../lib/host.js';
   import {
@@ -23,7 +22,6 @@
   import { activeRoute, hostDetail, openAppPanel, settingsSection } from '../store.js';
   import Loading from '../../components/Loading.svelte';
   import Collapsible from '../../components/Collapsible.svelte';
-  import { countBadge } from '../../lib/collapse.js';
 
   let period = '24h';
   let metricsData = null;
@@ -88,7 +86,7 @@
   $: running = containerList.filter((c) => c.status === 'running').length;
   $: failed = containerList.filter((c) => ['dead', 'exited'].includes(c.status) && c.exit_code).length;
   $: stopped = Math.max(0, containerList.length - running - failed);
-  $: groupedAlerts = groupAlerts($alertStore.data?.alerts ?? []);
+  $: hasAlerts = ($alertStore.data?.alerts ?? []).length > 0;
   $: resolvedCount = resolvedLastWeek(alertHistory);
   $: deploys = deploymentItems($activity.data?.activity ?? [], $history.data?.history ?? [], 4, {
     failed: $t('ov.deployFailed'), success: $t('ov.deploySuccess'), recorded: $t('ov.deployRecorded'),
@@ -207,14 +205,6 @@
     activeRoute.set('configuracoes');
   }
 
-  function openAlert(a, tab = 'geral') {
-    const app = ($installedApps.data ?? []).find((item) => item.key === a.app || item.id === a.app || item.name === a.app);
-    if (a.kind === 'backup' && $isAdmin) openSettings('backup');
-    else if (a.kind === 'disk' || a.kind === 'smart') { activeRoute.set('operacao'); hostDetail.set('storage'); }
-    else if (a.kind === 'temp') { activeRoute.set('operacao'); hostDetail.set('sensors'); }
-    else if (app) openAppPanel(app, tab);
-    else activeRoute.set('operacao');
-  }
 
   function refreshAll() {
     system.refresh();
@@ -269,9 +259,9 @@
                 <h2>{host.name}</h2>
                 <p>{host.subtitle || $t('ov.noHostDescription')}</p>
               </div>
-              <span class="state-badge" class:ok={host.online && !groupedAlerts.length} class:attention={host.online && groupedAlerts.length} class:down={!host.online}>
-                <span class="vl-dot {host.online ? (groupedAlerts.length ? 'vl-dot-amber' : 'vl-dot-green') : 'vl-dot-red'}"></span>
-                {host.online ? (groupedAlerts.length ? $t('ov.attention') : $t('ov.operational')) : $t('ov.offline')}
+              <span class="state-badge" class:ok={host.online && !hasAlerts} class:attention={host.online && hasAlerts} class:down={!host.online}>
+                <span class="vl-dot {host.online ? (hasAlerts ? 'vl-dot-amber' : 'vl-dot-green') : 'vl-dot-red'}"></span>
+                {host.online ? (hasAlerts ? $t('ov.attention') : $t('ov.operational')) : $t('ov.offline')}
               </span>
             </div>
 
@@ -452,30 +442,18 @@
 
     <aside class="side-column">
       <article class="panel side-panel">
-        <Collapsible id="visao-alertas" title={$t('ov.alerts')} badge={countBadge(groupedAlerts.length)} forceOpen={groupedAlerts.length > 0}>
-          <button slot="actions" type="button" class="text-link" on:click={() => activeRoute.set('operacao')}>{$t('ov.seeAll')} <ArrowRight size={14} /></button>
-        <div class="side-list">
-          {#each groupedAlerts.slice(0, 4) as a (a.subject)}
-            <div class="alert-item">
-              <AlertTriangle size={17} />
-              <div>
-                <strong>{a.text}{#if a.count > 1} <span>×{a.count}</span>{/if}</strong>
-                <p>{[a.app, when(a.latest || a.since)].filter(Boolean).join(' · ') || $t('ov.activeAlert')}</p>
-                <div class="item-actions">
-                  <button type="button" on:click={() => openAlert(a, 'logs')}>{$t('ov.seeLog')}</button>
-                  <button type="button" class="danger-outline" on:click={() => openAlert(a)}>{$t('alert.seeDetails')}</button>
-                </div>
-              </div>
-            </div>
-          {:else}
-            <p class="empty-text">{$t('ov.noActiveAlerts')}</p>
-          {/each}
-        </div>
-        <button type="button" class="resolved-row" on:click={() => activeRoute.set('historico')}>
-          <span>{$t('ov.resolvedAlerts')}</span>
-          <strong>{resolvedCount}</strong>
-          <ChevronRight size={15} />
-        </button>
+        <!-- [VL-149] Sistema não repete o alerta: detalhe só no centro. -->
+        <Collapsible id="visao-alertas" title={$t('ov.alerts')}>
+          <p class="empty-text">{hasAlerts ? $t('alert.openGeneric') : $t('ov.noActiveAlerts')}</p>
+          <p class="empty-text">{$t('alert.centerHint')}</p>
+          <button type="button" class="outline-btn wide" on:click={() => activeRoute.set('alertas')}>
+            {$t('alert.centerLink')} <ArrowRight size={14} />
+          </button>
+          <button type="button" class="resolved-row" on:click={() => activeRoute.set('historico')}>
+            <span>{$t('ov.resolvedAlerts')}</span>
+            <strong>{resolvedCount}</strong>
+            <ChevronRight size={15} />
+          </button>
         </Collapsible>
       </article>
 

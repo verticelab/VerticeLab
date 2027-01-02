@@ -13,7 +13,7 @@
   import StatusWidget from './widgets/StatusWidget.svelte';
   import { t, locale } from '../lib/i18n.js';
   import { apiPost } from '../lib/api.js';
-  import { widgets } from '../lib/live.js';
+  import { containers, routes, widgets } from '../lib/live.js';
   import { prefs, toggleHidden } from '../lib/prefs.js';
   import { resolveAppsLayout } from '../lib/apps-view.js';
   import { addGroup, placeApp, removeGroup, renameGroup, sectionsFor } from '../lib/layout.js';
@@ -22,6 +22,8 @@
   import HomeIntegrations from './HomeIntegrations.svelte';
   import { addHomeItem, buildCanvasItems, itemId, moveHomeItem, nudgeHomeItem, removeHomeItem, toggleHomeItemSpan } from '../lib/home-canvas.js';
   import { WIDGET_KINDS } from '../lib/widget-kinds.js';
+  import { visibleHomeWidgets } from '../lib/home-widgets.js';
+  import { showToast } from '../lib/toast.js';
   import { moveLocalWidgets } from '../lib/prefs.js';
   import { widgetsDialog } from '../template/store.js';
 
@@ -43,12 +45,11 @@
   // Widgets: leitura que falha não apaga a lista da tela.
   let widgetList = null;
   $: if ($widgets.data) widgetList = $widgets.data.widgets;
-  $: shownWidgets = hideEmptyTaskDuplicates(widgetList ?? []);
-  function hideEmptyTaskDuplicates(all) {
-    const tasks = all.filter((w) => w.kind === 'tasks');
-    if (tasks.length < 2 || !tasks.some((w) => (w.items ?? []).length)) return all;
-    return all.filter((w) => w.kind !== 'tasks' || (w.items ?? []).length);
-  }
+  // [VL-140] Sem Pomodoro duplicado nem status quebrado na Home.
+  $: shownWidgets = visibleHomeWidgets(widgetList ?? [], {
+    containers: $containers.data?.containers ?? null,
+    routes: $routes.data?.routes ?? null,
+  });
 
   $: layoutPref = resolveAppsLayout($prefs);
   $: cardVariant = layoutPref.mode === 'atrio' ? 'atrio' : 'tile';
@@ -167,7 +168,13 @@
     try {
       await apiPost(`/api/widgets/${widget.id}`, {}, 'DELETE');
       saveError = '';
-    } catch (e) { saveError = e.message; }
+      // [VL-144] Nomeia o objeto; sem Desfazer: recriar widget apagado
+      // perderia nota/tarefas, então não inventa undo perigoso.
+      showToast($t('toast.removedNamed').replace('{name}', widget.title || widget.kind));
+    } catch (e) {
+      saveError = e.message;
+      showToast($t('toast.failedNamed').replace('{name}', widget.title || widget.kind).replace('{error}', e.message), 'error');
+    }
     widgets.refresh();
   }
 

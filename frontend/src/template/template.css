@@ -1,4 +1,10 @@
-:root,
+:root {
+  /* Escala unica: fonte, peso e icone. Componente usa token, nao numero solto. */
+  --vl-font-xs: 11px; --vl-font-sm: 12px; --vl-font-base: 13px;
+  --vl-font-md: 14px; --vl-font-lg: 18px; --vl-font-xl: 24px;
+  --vl-weight-normal: 400; --vl-weight-medium: 550; --vl-weight-strong: 700;
+  --vl-icon-sm: 15px; --vl-icon: 17px; --vl-icon-lg: 18px; --vl-icon-xl: 20px;
+}
 [data-theme='dark'] {
   --vl-accent: #E11D48;
   --vl-accent-soft: rgba(225, 29, 72, 0.16);
@@ -15,16 +21,20 @@
   --vl-surface: rgba(13, 17, 23, var(--vl-panel-alpha));
   --vl-surface-solid: #0d1117;
   --vl-surface-hover: rgba(27, 34, 45, 0.96);
-  --vl-border: rgba(148, 163, 184, 0.16);
-  --vl-border-strong: rgba(148, 163, 184, 0.28);
+  /* Borda sólida 1px [VL-139]: contraste mínimo medido contra a superfície
+     sólida (≥1,5:1 a comum, ≥2:1 a forte), igual sobre qualquer fundo. */
+  --vl-border: #2b3648;
+  --vl-border-strong: #3b4a63;
+  --vl-nav-active-bg: #1a222e;
+  --vl-avatar-bg: #1b2430;
   --vl-inset: rgba(5, 8, 12, 0.72);
   --vl-input-bg: rgba(5, 8, 12, 0.72);
   --vl-text: #f4f6f8;
   --vl-text-muted: #9aa7b4;
-  --vl-text-dim: #687586;
+  --vl-text-dim: #8593a5;
   --vl-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
   --vl-shadow-overlay: 0 16px 48px rgba(0, 0, 0, 0.55);
-  --vl-raised: rgba(10, 14, 20, 0.98);
+  --vl-raised: #0a0e14;
 
   --vl-green: #10b981;
   --vl-green-soft: rgba(16, 185, 129, 0.16);
@@ -43,8 +53,12 @@
   --vl-surface: rgba(255, 255, 255, var(--vl-panel-alpha));
   --vl-surface-solid: #ffffff;
   --vl-surface-hover: rgba(241, 245, 249, 0.96);
-  --vl-border: rgba(15, 23, 42, 0.14);
-  --vl-border-strong: rgba(15, 23, 42, 0.26);
+  --vl-border: #b6c2d2;
+  --vl-border-strong: #94a9c0;
+  /* Item ativo legível no claro [VL-141]: fundo claro próprio, não o
+     azul-escuro do tema escuro com texto escuro por cima. */
+  --vl-nav-active-bg: #e2e8f0;
+  --vl-avatar-bg: #e2e8f0;
   --vl-inset: rgba(15, 23, 42, 0.06);
   --vl-input-bg: #ffffff;
   --vl-text: #0f172a;
@@ -52,7 +66,7 @@
   --vl-text-dim: #5b6b7f;
   --vl-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
   --vl-shadow-overlay: 0 16px 48px rgba(15, 23, 42, 0.28);
-  --vl-raised: rgba(255, 255, 255, 0.97);
+  --vl-raised: #ffffff;
   --vl-veil: rgba(232, 237, 243, 0.88);
   --vl-green: #047857;
   --vl-green-soft: rgba(4, 120, 87, 0.12);
@@ -84,6 +98,8 @@
   box-sizing: border-box;
 }
 
+.lucide { stroke-width: 2; }
+
 body {
   margin: 0;
   font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -101,7 +117,7 @@ body {
   backdrop-filter: blur(var(--vl-blur));
   -webkit-backdrop-filter: blur(var(--vl-blur));
   border: 1px solid var(--vl-border);
-  box-shadow: var(--vl-shadow);
+  /* Sem sombra: cartão no fluxo da página não flutua [VL-139]. */
 }
 
 /* Superfícies: escolha pela posição, não pelo gosto.
@@ -109,11 +125,9 @@ body {
    vl-raised   barra que fica parada enquanto o conteúdo rola por baixo
    vl-overlay  menu, painel ou janela que abre por cima: sempre opaco */
 .vl-raised {
+  /* Barra parada sólida [VL-139]: sem vidro nem sombra, borda 1px separa. */
   background: var(--vl-raised);
-  backdrop-filter: blur(var(--vl-blur));
-  -webkit-backdrop-filter: blur(var(--vl-blur));
   border: 1px solid var(--vl-border);
-  box-shadow: var(--vl-shadow);
 }
 
 .vl-overlay {
@@ -245,6 +259,8 @@ body {
   --vl-radius-sm: 6px;
   --vl-radius-md: 8px;
   --vl-radius-lg: 10px;
+  /* [VL-142] Conteúdo para de crescer aqui: monitor maior ganha margem. */
+  --vl-content-max: 1600px;
 }
 
 /* Standard Responsive Grids */
@@ -266,10 +282,21 @@ body {
   gap: var(--vl-space-4);
 }
 
+/* [VL-142] Colunas previsíveis por faixa de largura, sem auto-fill
+   reorganizando a grade a cada monitor. */
 .vl-grid-auto {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--vl-space-4);
+}
+@media (max-width: 1280px) {
+  .vl-grid-auto { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .vl-grid-auto { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .vl-grid-auto { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 1024px) {
@@ -304,7 +331,7 @@ body {
 .vl-btn-danger {
   background: var(--vl-red-soft);
   color: var(--vl-red);
-  border-color: rgba(239, 68, 68, 0.3);
+  border-color: var(--vl-red);
 }
 
 .vl-btn-danger:hover {
@@ -341,7 +368,6 @@ body {
   background: var(--vl-input-bg);
   color: var(--vl-text);
   font-size: 14px;
-  outline: none;
   transition: border-color 0.15s ease;
 }
 
@@ -388,6 +414,10 @@ body {
 .vl-table-wrap {
   width: 100%;
   overflow-x: auto;
+  /* Tabela sólida [VL-139]: fundo próprio e borda 1px, sem vidro. */
+  background: var(--vl-surface-solid);
+  border: 1px solid var(--vl-border);
+  border-radius: var(--vl-radius-md);
 }
 
 .vl-table {
@@ -478,7 +508,7 @@ body {
 .vl-alert {
   padding: 10px 14px;
   border-radius: var(--vl-radius-sm);
-  border-left: 3px solid var(--vl-text-muted);
+  border: 1px solid var(--vl-border-strong);
   font-size: 13px;
   color: var(--vl-text);
 }
@@ -538,7 +568,7 @@ body {
 .vl-tabs button {
   padding: 8px 12px;
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-bottom: 1px solid transparent;
   background: none;
   color: var(--vl-text-muted);
   font-size: 13px;
@@ -569,8 +599,12 @@ body {
   color: var(--vl-text-muted);
 }
 
-/* Celular: alvo de toque maior, e campo com 16px para o iOS não dar zoom ao focar. */
-.mobile-shell .vl-btn { min-height: 40px; }
+/* Celular: alvo de toque de 44px [VL-148], e campo com 16px para o iOS não dar zoom ao focar. */
+.mobile-shell .vl-btn { min-height: 44px; }
+.mobile-shell .vl-icon-btn { width: 44px; height: 44px; }
+.mobile-shell .vl-menu-item { min-height: 44px; }
+.mobile-shell .vl-input,
+.mobile-shell .vl-select { min-height: 44px; }
 .mobile-shell .vl-input,
 .mobile-shell .vl-select { font-size: 16px; }
 @media (max-width: 768px) {
@@ -590,7 +624,7 @@ body {
 .vl-md h4 { margin: 12px 0 6px; font-size: 14px; font-weight: 600; }
 .vl-md ul, .vl-md ol { margin: 0 0 8px; padding-left: 20px; }
 .vl-md li { margin: 2px 0; }
-.vl-md blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--vl-accent); background: var(--vl-surface-hover); border-radius: 0 8px 8px 0; }
+.vl-md blockquote { margin: 8px 0; padding: 6px 12px; border: 1px solid var(--vl-border-strong); background: var(--vl-surface-hover); border-radius: 0 8px 8px 0; }
 .vl-md blockquote p { margin: 0; }
 .vl-md hr { border: 0; border-top: 1px solid var(--vl-border); margin: 12px 0; }
 .vl-md a { color: var(--vl-accent-text); text-decoration: underline; }

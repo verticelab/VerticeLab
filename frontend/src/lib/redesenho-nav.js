@@ -23,10 +23,14 @@ export const PLACES = [
 export const SYSTEM_TABS = [
   { id: 'resumo', labelKey: 'rd.tab.resumo', route: 'inicio', hash: '#/sistema/resumo' },
   { id: 'operacao', labelKey: 'nav.ops', route: 'operacao', hash: '#/sistema/operacao' },
+  // Discos restaurado (2027-01-02): SMART, uso, limpeza e uniao moram aqui,
+  // nao escondidos dentro de Configuracoes.
+  { id: 'discos', labelKey: 'rd.tab.discos', route: 'configuracoes', section: 'armazenamento', hash: '#/sistema/discos', admin: true },
   { id: 'hosts', labelKey: 'nav.hosts', route: 'sistema-hosts', hash: '#/sistema/hosts', admin: true },
   { id: 'backups', labelKey: 'nav.backups', route: 'configuracoes', section: 'backup', hash: '#/sistema/backups', admin: true },
   { id: 'rede', labelKey: 'nav.networkDomain', route: 'configuracoes', section: 'rede', hash: '#/sistema/rede', admin: true },
   { id: 'ia', labelKey: 'nav.aiHades', route: 'configuracoes', section: 'ia', hash: '#/sistema/ia', admin: true },
+  { id: 'historico', labelKey: 'nav.history', route: 'historico', hash: '#/sistema/historico' },
   { id: 'configuracoes', labelKey: 'nav.settings', route: 'configuracoes', section: '', hash: '#/sistema/configuracoes' },
 ];
 
@@ -39,6 +43,7 @@ const SECTION_HASH = {
   rede: '#/sistema/rede',
   ia: '#/sistema/ia',
   hosts: '#/sistema/hosts',
+  armazenamento: '#/sistema/discos',
 };
 
 export function placeForRoute(route, section = '') {
@@ -54,11 +59,13 @@ export function systemTabFor(route, section = '') {
   if (route === 'inicio') return 'resumo';
   if (route === 'operacao') return 'operacao';
   if (route === 'sistema-hosts') return 'hosts';
+  if (route === 'historico') return 'historico';
   if (route === 'configuracoes') {
     if (section === 'backup') return 'backups';
     if (section === 'rede') return 'rede';
     if (section === 'ia') return 'ia';
     if (section === 'hosts') return 'hosts';
+    if (section === 'armazenamento') return 'discos';
     return 'configuracoes';
   }
   return '';
@@ -108,6 +115,7 @@ const HASH_ROUTES = {
   '/sistema/resumo': { route: 'inicio' },
   '/sistema/operacao': { route: 'operacao' },
   '/sistema/hosts': { route: 'sistema-hosts' },
+  '/sistema/discos': { route: 'configuracoes', section: 'armazenamento' },
   '/sistema/backups': { route: 'configuracoes', section: 'backup' },
   '/sistema/rede': { route: 'configuracoes', section: 'rede' },
   '/sistema/ia': { route: 'configuracoes', section: 'ia' },

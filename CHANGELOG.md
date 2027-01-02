@@ -2,6 +2,44 @@
 
 ## Não lançado
 
+- **Aparência salva na conta e template mais firme [VL-139/141/142/148]:**
+  tema, acento, papel de parede e transparência moram no servidor, por
+  conta (`GET/PUT /api/appearance`, só Rust); o navegador guarda só cache e
+  outro aparelho abre com o mesmo visual. Borda sólida de 1px com contraste
+  mínimo nos dois temas, lateral/topo/modal/tabela sólidos e sombra só onde
+  eleva; item ativo legível no tema claro, sem cor fixa fora de token no
+  shell; conteúdo com largura máxima de 1600px e grade de apps com colunas
+  previsíveis por faixa de largura; foco visível único e alvo de toque de
+  44px no celular.
+- **Sol/lua em todas as telas:** botão de tema claro/escuro sempre
+  visível — desktop e celular (todos os shells), login e assistente, e
+  dentro de modais e do painel do app. Troca instantânea; escolha feita
+  no login sobe para a conta ao entrar.
+- **Busca única, alertas num lugar só e retorno claro [VL-140/144/149]:**
+  uma busca só, título Início, widgets sem duplicar, aviso nomeado com
+  Desfazer e centro de alertas único (contador só no sino).
+
+- **Navegação única, sem layout reserva:** saem Atual e Módulos (código,
+  seletor em Aparência e telas mobile antigas); preferência antiga salva
+  cai na navegação de 5 lugares, rotas e hashes intactos. Abas do Sistema
+  (Resumo, Operação, Hosts, Backups, Rede e domínio, IA do Hades,
+  Configurações) fixas na barra ao rolar. Revisão fina: escala única de
+  fonte/peso/ícone por token, traço de ícone consistente, texto esmaecido
+  do tema escuro com contraste ≥4,5:1 e celular lendo os mesmos tokens
+  (tema claro vale no mobile).
+
+- **Nada perdido na navegação única:** Discos (SMART/teste, limpeza,
+  órfãos, logs, unir, tuning, conferências) e Histórico viram abas do
+  Sistema (`#/sistema/discos`, `#/sistema/historico`); cards duplicados de
+  Backups/Rede/IA/Hosts/Discos saem de Configurações; Versões e Git e
+  Compartilhar (Samba/WebDAV) ganham entrada nomeada no Ctrl+K
+  (smart/terminal/deploy/webdav/samba); tela Mais morta removida.
+  Registro versionado em `docs/funcionalidades.json` (+ MD gerado): o
+  Ctrl+K lê dele e o teste falha se funcionalidade ativa sumir sem
+  registro de remoção aprovado. UI componentizada: `ui/` primitivos
+  (Button, IconButton, TabBar, SearchBox, EmptyState, ThemeToggle) e
+  `modulos/` compostos por domínio.
+
 ## v4.26.0 — 02/01/2027
 
 Configurações em cards: grade agrupada por intenção, cada opção abre

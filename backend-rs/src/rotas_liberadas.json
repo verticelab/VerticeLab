@@ -299,6 +299,14 @@
     [
       "PUT",
       "/api/telemetria"
+    ],
+    [
+      "GET",
+      "/api/appearance"
+    ],
+    [
+      "PUT",
+      "/api/appearance"
     ]
   ],
   "pendentes": [

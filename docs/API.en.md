@@ -75,6 +75,13 @@ Portuguese version: [API.pt-BR.md](API.pt-BR.md).
 | POST | `/api/app-updates/{name}/check` | Check | Python |
 | POST | `/api/app-updates/{name}/run` | Run | Python |
 
+## account appearance / aparência da conta
+
+| Method | Route | Summary | Backend today |
+|---|---|---|---|
+| GET | `/api/appearance` | Account appearance / Aparência da conta | Rust (parity proven) |
+| PUT | `/api/appearance` | Save account appearance / Salvar aparência da conta | Rust (parity proven) |
+
 ## apps / apps
 
 | Method | Route | Summary | Backend today |

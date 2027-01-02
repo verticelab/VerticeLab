@@ -10,14 +10,15 @@
   import Sidebar from './components/Sidebar.svelte';
   import HostMetricDetail from '../components/HostMetricDetail.svelte';
   import Topbar from './components/Topbar.svelte';
-  import AlertBanner from './components/AlertBanner.svelte';
+  import ThemeToggle from '../ui/ThemeToggle.svelte';
   import { setLocale } from '../lib/i18n.js';
   import LoginView from './views/LoginView.svelte';
   import Screen from './Screen.svelte';
   import MobileShell from './mobile/MobileShell.svelte';
   import SetupWizard from '../components/SetupWizard.svelte';
   import SetupProblem from '../components/SetupProblem.svelte';
-  import { api } from '../lib/api.js';
+  import { api, apiPost } from '../lib/api.js';
+  import { syncAppearance } from '../lib/appearance-sync.js';
   import Loading from '../components/Loading.svelte';
   import StorageDetail from '../components/StorageDetail.svelte';
   import SensorsDetail from '../components/SensorsDetail.svelte';
@@ -36,6 +37,17 @@
   // Primeiro acesso: o assistente aparece sozinho, sem login e sem o template em volta.
   // Login só vira a tela principal depois que o assistente conclui.
   let user = null, setupStatus = null, loaded = false;
+  // Aparência da conta no servidor [VL-139]: o localStorage só pinta a
+  // primeira tela; com sessão, a conta manda e cada troca grava nela.
+  let appearanceSync = null;
+  function startAppearanceSync() {
+    if (appearanceSync || !user) return;
+    appearanceSync = syncAppearance({
+      store: themeState,
+      load: async () => (await api('/api/appearance')).appearance,
+      save: (payload) => apiPost('/api/appearance', payload, 'PUT'),
+    });
+  }
   $: setupPending = !!setupStatus && setupStatus.db_ok && !setupStatus.complete;
   // Sem resposta do painel ou do banco não dá para saber a etapa: mostra o problema, não o login.
   $: setupProblem = !setupStatus || (!setupStatus.db_ok && !setupStatus.complete);
@@ -50,6 +62,7 @@
     if (!pending) {
       user = await api('/api/auth/me').catch(() => null);
       if (user?.language) setLocale(user.language);
+      startAppearanceSync();
     }
     loaded = true;
   }
@@ -70,12 +83,12 @@
     if (setupPending) { await loadSession(); return; }
     user = await api('/api/auth/me').catch(() => null);
     if (user?.language) setLocale(user.language);
+    startAppearanceSync();
   }
 
   // ---- Hash real (redesenho): #/inicio #/apps #/sistema/hosts ... ----
   let lastHash = '';
   function applyHash() {
-    if (get(themeState).shell !== 'redesenho') return;
     const target = routeForHash(location.hash);
     if (!target) {
       // Hash morto/desconhecido cai no Inicio, nunca numa tela que nao promete.
@@ -85,11 +98,10 @@
       return;
     }
     lastHash = location.hash || '#/inicio';
-    if (target.section) settingsSection.set(target.section);
+    if (target.section !== undefined) settingsSection.set(target.section);
     activeRoute.set(target.route);
   }
   function syncHash() {
-    if (get(themeState).shell !== 'redesenho') return;
     const hash = hashForRoute(get(activeRoute), get(settingsSection));
     if (hash === location.hash || hash === lastHash) { lastHash = hash; return; }
     lastHash = hash;
@@ -98,17 +110,15 @@
 
   onMount(() => {
     loadSession();
-    if (get(themeState).shell === 'redesenho') {
-      if (location.hash) applyHash();
-      else if (get(activeRoute) === 'inicio') {
-        // Sem hash, a porta de entrada do redesenho e o Inicio (nao a Visao Geral).
-        activeRoute.set('inicio-apps');
-        lastHash = '#/inicio';
-        history.replaceState(null, '', '#/inicio');
-      } else {
-        lastHash = hashForRoute(get(activeRoute), get(settingsSection));
-        history.replaceState(null, '', lastHash);
-      }
+    if (location.hash) applyHash();
+    else if (get(activeRoute) === 'inicio') {
+      // Sem hash, a porta de entrada e o Inicio (nao a Visao Geral).
+      activeRoute.set('inicio-apps');
+      lastHash = '#/inicio';
+      history.replaceState(null, '', '#/inicio');
+    } else {
+      lastHash = hashForRoute(get(activeRoute), get(settingsSection));
+      history.replaceState(null, '', lastHash);
     }
     const stopRoute = activeRoute.subscribe(syncHash);
     const stopSection = settingsSection.subscribe(syncHash);
@@ -157,7 +167,7 @@
 <div
   class="vl-root"
   data-theme={$themeState.mode}
-  data-shell={$themeState.shell ?? 'redesenho'}
+  data-shell="redesenho"
   data-place={placeForRoute($activeRoute, $settingsSection)}
   style={styleVars}
 >
@@ -169,6 +179,7 @@
     {/if}
     <div class="vl-backdrop"></div>
   {#if bare}
+    <ThemeToggle floating />
     <main class="vl-bare">
       {#if !loaded}
         <div class="boot"><Loading text="Carregando…" /></div>
@@ -184,24 +195,13 @@
     </main>
   {:else if showMobile}
     <MobileShell />
-  {:else if $themeState.shell === 'redesenho'}
-    <!-- Uma navegacao so: lateral inteira a esquerda; o topo e so utilidade
+  {:else}
+    <!-- Navegacao unica: lateral inteira a esquerda; o topo e so utilidade
          (titulo, busca Ctrl+K, sino, tema) sobre o conteudo. -->
     <div class="desktop-layout redesenho">
       <Sidebar />
       <div class="desktop-main">
         <Topbar />
-        <main class="content">
-          <Screen />
-        </main>
-      </div>
-    </div>
-  {:else}
-    <div class="desktop-layout">
-      <Topbar />
-      <AlertBanner />
-      <div class="desktop-body">
-        <Sidebar />
         <main class="content">
           <Screen />
         </main>
@@ -273,16 +273,10 @@
     background: transparent;
   }
 
-  .desktop-layout.redesenho { flex-direction: row; }
+  .desktop-layout { flex-direction: row; }
   .desktop-main {
     flex: 1; min-width: 0; min-height: 0;
     display: flex; flex-direction: column;
-  }
-  .desktop-body {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    align-items: stretch;
   }
 
   .content {
@@ -291,6 +285,11 @@
     min-height: 0;
     overflow-y: auto;
     padding: 0 4px 18px;
+    /* [VL-142] Largura máxima estável: monitor maior ganha margem, não
+       colunas novas reorganizando a grade. */
+    width: 100%;
+    max-width: var(--vl-content-max);
+    margin-inline: auto;
   }
 
   /* Telas antigas ganham respiro dentro do shell operacional; a Visão Geral

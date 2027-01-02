@@ -3,7 +3,7 @@
   import { alerts as alertStore, system, containers, history, installedApps, network, backups, smart } from '../../lib/live.js';
   import { matchesText } from '../../lib/search.js';
   import { formatUptime } from '../../lib/host.js';
-  import { hostDetail, openAppPanel } from '../store.js';
+  import { activeRoute, hostDetail, openAppPanel } from '../store.js';
   import { appOfContainer, statusLabel } from '../../lib/apps.js';
   import { splitPlatform } from '../../lib/stacks.js';
   import { formatWhen } from '../../lib/versions.js';
@@ -11,14 +11,12 @@
   import ContainerShortcuts from '../../components/ContainerShortcuts.svelte';
   import Loading from '../../components/Loading.svelte';
   import ServersOverview from '../../components/ServersOverview.svelte';
-  import AiExplain from '../../components/AiExplain.svelte';
   import SelfhIcon from '../components/SelfhIcon.svelte';
   import { iconSlug } from '../../lib/apps.js';
   import Collapsible from '../../components/Collapsible.svelte';
   import ContainerMenu from '../../components/ContainerMenu.svelte';
-  import { countBadge, searchForcesOpen } from '../../lib/collapse.js';
+  import { searchForcesOpen } from '../../lib/collapse.js';
   import { apiPost } from '../../lib/api.js';
-  import { groupAlerts } from '../../lib/alerts.js';
   import { classifyContainers } from '../../lib/accessories.js';
   import { prefs, toggleHidden } from '../../lib/prefs.js';
   import { t, locale } from '../../lib/i18n.js';
@@ -48,7 +46,7 @@
   const imageDiffers = (c) => (c.image ?? '').split(':')[0] !== c.name;
   $: platform = splitPlatform(list);
   $: running = list.filter((c) => c.status === 'running').length;
-  $: alerts = groupAlerts($alertStore.data?.alerts ?? []);
+  $: hasAlerts = ($alertStore.data?.alerts ?? []).length > 0;
   $: deploys = ($history.data?.history ?? []).slice(0, 4);
   $: backupList = $backups.data?.backups ?? [];
   $: lastBackup = backupList[0];
@@ -133,7 +131,7 @@
                   <div class="host-sub">{s.cpu_model} · {$t('ov.cores').replace('{count}', s.cpu_cores)}</div>
                 </div>
               </div>
-              <span class="vl-badge {alerts.length ? 'vl-badge-amber' : 'vl-badge-green'}">{alerts.length ? $t('ov.attention') : $t('ov.operational')}</span>
+              <span class="vl-badge {hasAlerts ? 'vl-badge-amber' : 'vl-badge-green'}">{hasAlerts ? $t('ov.attention') : $t('ov.operational')}</span>
             </div>
             <div class="host-ip">{$t('op.uptimeSince').replace('{value}', formatUptime(s.uptime_seconds))}</div>
 
@@ -270,18 +268,12 @@
 
     <aside class="side-col">
       <div class="panel vl-glass">
-        <Collapsible id="operacao-alertas" title={$t('ov.alerts')} badge={String(alerts.length)} forceOpen={alerts.length > 0}>
+        <!-- [VL-149] Sistema não repete o alerta: detalhe só no centro. -->
+        <Collapsible id="operacao-alertas" title={$t('ov.alerts')}>
           <AlertTriangle size={16} slot="icon" />
-        <div class="deploy-list">
-          {#each alerts as a (a.subject)}
-            <div class="side-item">
-              <strong>{a.text}{#if a.count > 1} <span class="count">×{a.count}</span>{/if}</strong>
-              <AiExplain text={$t('op.alertPanelText').replace('{text}', a.text)} label={$t('op.explainAlert')} />
-            </div>
-          {:else}
-            <p class="muted">{$t('ov.noActiveAlerts')}</p>
-          {/each}
-        </div>
+          <p class="muted">{hasAlerts ? $t('alert.openGeneric') : $t('ov.noActiveAlerts')}</p>
+          <p class="muted">{$t('alert.centerHint')}</p>
+          <button type="button" class="vl-btn vl-btn-sm" on:click={() => activeRoute.set('alertas')}>{$t('alert.centerLink')}</button>
         </Collapsible>
       </div>
 
