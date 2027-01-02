@@ -27,7 +27,7 @@ export const SYSTEM_TABS = [
   { id: 'backups', labelKey: 'nav.backups', route: 'configuracoes', section: 'backup', hash: '#/sistema/backups', admin: true },
   { id: 'rede', labelKey: 'nav.networkDomain', route: 'configuracoes', section: 'rede', hash: '#/sistema/rede', admin: true },
   { id: 'ia', labelKey: 'nav.aiHades', route: 'configuracoes', section: 'ia', hash: '#/sistema/ia', admin: true },
-  { id: 'configuracoes', labelKey: 'nav.settings', route: 'configuracoes', section: 'geral', hash: '#/sistema/configuracoes' },
+  { id: 'configuracoes', labelKey: 'nav.settings', route: 'configuracoes', section: '', hash: '#/sistema/configuracoes' },
 ];
 
 export const placesFor = (role) => PLACES.filter((p) => !p.admin || role === 'admin');
@@ -39,7 +39,6 @@ const SECTION_HASH = {
   rede: '#/sistema/rede',
   ia: '#/sistema/ia',
   hosts: '#/sistema/hosts',
-  geral: '#/sistema/configuracoes',
 };
 
 export function placeForRoute(route, section = '') {
@@ -92,7 +91,7 @@ export function hashForRoute(route, section = '') {
     case 'aparencia':
       return '#/sistema/configuracoes/aparencia';
     case 'configuracoes':
-      return SECTION_HASH[section] ?? `#/sistema/configuracoes/${section || 'geral'}`;
+      return section ? (SECTION_HASH[section] ?? `#/sistema/configuracoes/${section}`) : '#/sistema/configuracoes';
     default:
       return '#/inicio';
   }
@@ -112,7 +111,7 @@ const HASH_ROUTES = {
   '/sistema/backups': { route: 'configuracoes', section: 'backup' },
   '/sistema/rede': { route: 'configuracoes', section: 'rede' },
   '/sistema/ia': { route: 'configuracoes', section: 'ia' },
-  '/sistema/configuracoes': { route: 'configuracoes', section: 'geral' },
+  '/sistema/configuracoes': { route: 'configuracoes', section: '' },
   '/sistema/historico': { route: 'historico' },
 };
 

@@ -37,7 +37,8 @@ test('redesenho: hash real de cada lugar, vista e aba', () => {
   assert.equal(hashForRoute('configuracoes', 'rede'), '#/sistema/rede');
   assert.equal(hashForRoute('configuracoes', 'ia'), '#/sistema/ia');
   assert.equal(hashForRoute('configuracoes', 'hosts'), '#/sistema/hosts');
-  assert.equal(hashForRoute('configuracoes', 'geral'), '#/sistema/configuracoes');
+  assert.equal(hashForRoute('configuracoes', ''), '#/sistema/configuracoes');
+  assert.equal(hashForRoute('configuracoes', 'geral'), '#/sistema/configuracoes/geral');
   assert.equal(hashForRoute('configuracoes', 'usuarios'), '#/sistema/configuracoes/usuarios');
 });
 

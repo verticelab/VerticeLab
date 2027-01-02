@@ -81,7 +81,7 @@ export const searchOpen = writable(false); // busca geral (Ctrl+K)
 export const shortcutForm = writable(false); // formulário de atalho externo
 // Janela dos widgets do Início: {} para organizar, { city: id } para trocar a cidade, ou null.
 export const widgetsDialog = writable(null);
-export const settingsSection = writable('geral');
+export const settingsSection = writable('');
 export const storeApp = writable(null); // app escolhido fora da Loja, para abrir direto na instalação
 
 // Onde a pessoa parou na Loja. Só em memória: recarregar a página começa do início.

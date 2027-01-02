@@ -24,7 +24,7 @@ export const TOP_TABS = [
   { id: 'backups', labelKey: 'nav.backups', route: 'configuracoes', section: 'backup', admin: true, fallback: 'inicio' },
   { id: 'deploys', labelKey: 'nav.deploys', route: 'historico' },
   { id: 'logs', labelKey: 'nav.logs', route: 'historico' },
-  { id: 'configuracoes', labelKey: 'nav.settings', route: 'configuracoes', section: 'geral' },
+  { id: 'configuracoes', labelKey: 'nav.settings', route: 'configuracoes', section: '' },
 ];
 
 export const SIDEBAR_GROUPS = [
@@ -58,7 +58,7 @@ export const SIDEBAR_GROUPS = [
     titleKey: 'nav.group.system',
     items: [
       { id: 'sistema', labelKey: 'nav.group.system', icon: SlidersHorizontal, route: 'configuracoes', section: 'servidor', admin: true, fallback: 'operacao' },
-      { id: 'configuracoes', labelKey: 'nav.settings', icon: Settings, route: 'configuracoes', section: 'geral' },
+      { id: 'configuracoes', labelKey: 'nav.settings', icon: Settings, route: 'configuracoes', section: '' },
       { id: 'ajuda', labelKey: 'nav.help', icon: CircleHelp, route: 'mais' },
     ],
   },
@@ -115,7 +115,7 @@ export const MODULE_TABS = [
   { id: 'apps', labelKey: 'nav.gitops', icon: Boxes, route: 'apps' },
   { id: 'loja', labelKey: 'nav.store', icon: ShoppingBag, route: 'loja', admin: true },
   { id: 'arquivos', labelKey: 'nav.files', icon: FolderOpen, route: 'arquivos', admin: true },
-  { id: 'sistema', labelKey: 'nav.group.system', icon: SlidersHorizontal, route: 'configuracoes', section: 'geral' },
+  { id: 'sistema', labelKey: 'nav.group.system', icon: SlidersHorizontal, route: 'configuracoes', section: '' },
 ];
 
 export const MODULE_SIDEBARS = {
@@ -193,7 +193,7 @@ export const MODULE_SIDEBARS = {
       { id: 'sistema-terminal', labelKey: 'nav.terminal', icon: SquareTerminal, route: 'configuracoes', section: 'hosts', admin: true, fallback: 'operacao' },
     ] },
     { titleKey: 'nav.group.panel', items: [
-      { id: 'configuracoes', labelKey: 'nav.settings', icon: Settings, route: 'configuracoes', section: 'geral' },
+      { id: 'configuracoes', labelKey: 'nav.settings', icon: Settings, route: 'configuracoes', section: '' },
       { id: 'sistema-aparencia', labelKey: 'nav.appearanceLayout', icon: Palette, route: 'configuracoes', section: 'aparencia' },
       { id: 'sistema-notificacoes', labelKey: 'nav.notifications', icon: Bell, route: 'configuracoes', section: 'notificacoes' },
       { id: 'ajuda', labelKey: 'nav.help', icon: CircleHelp, route: 'mais' },
@@ -235,7 +235,7 @@ export const SEARCH_SCREENS_RD = [
   { id: 'sistema-backups', labelKey: 'nav.backups', icon: DatabaseBackup, route: 'configuracoes', section: 'backup', hash: '#/sistema/backups', admin: true, words: 'backup copia restaurar' },
   { id: 'sistema-rede', labelKey: 'nav.networkDomain', icon: Globe2, route: 'configuracoes', section: 'rede', hash: '#/sistema/rede', admin: true, words: 'rede dominio cloudflare dns' },
   { id: 'sistema-ia', labelKey: 'nav.aiHades', icon: Sparkles, route: 'configuracoes', section: 'ia', hash: '#/sistema/ia', admin: true, words: 'ia hades modelo gateway' },
-  { id: 'sistema-configuracoes', labelKey: 'nav.settings', icon: Settings, route: 'configuracoes', section: 'geral', hash: '#/sistema/configuracoes', words: 'configuracoes segredos conta sessao aparencia' },
+  { id: 'sistema-configuracoes', labelKey: 'nav.settings', icon: Settings, route: 'configuracoes', section: '', hash: '#/sistema/configuracoes', words: 'configuracoes segredos conta sessao aparencia' },
   { id: 'alertas', labelKey: 'rd.alerts.title', icon: Bell, route: 'alertas', hash: '#/alertas', words: 'alertas notificacoes sino' },
   { id: 'historico', labelKey: 'nav.history', icon: History, route: 'historico', hash: '#/sistema/historico', words: 'historico atividade registro' },
 ];
