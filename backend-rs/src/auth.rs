@@ -1,5 +1,5 @@
 //! Autenticação compatível com app/auth.py: mesmo arquivo auth.json e mesmo
-//! formato de hash (scrypt$n$r$p$salt$hash em base64 padrão, ou bcrypt $2a$...), para os dois
+//! formato de hash (bcrypt $2a$... ou scrypt$n$r$p$salt$hash em base64 padrão), para os dois
 //! backends compartilharem usuários.
 
 use base64::{engine::general_purpose::{STANDARD as B64, STANDARD_NO_PAD as B64_RAW, URL_SAFE_NO_PAD}, Engine};
@@ -15,6 +15,7 @@ use std::{
 };
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
+use bcrypt::{hash, verify, DEFAULT_COST};
 
 pub const SESSION_COOKIE: &str = "vl_session";
 pub const SESSION_TTL: Duration = Duration::from_secs(12 * 3600);
@@ -175,39 +176,37 @@ fn random_bytes<const N: usize>() -> [u8; N] {
 }
 
 pub fn hash_password(password: &str) -> String {
-    let salt = random_bytes::<16>();
-    let (log_n, r, p, len) = (14u8, 8u32, 1u32, 64usize);
-    let params = scrypt::Params::new(log_n, r, p, len).expect("parâmetros scrypt válidos");
-    let mut digest = vec![0u8; len];
-    scrypt::scrypt(password.as_bytes(), &salt, &params, &mut digest).expect("scrypt");
-    format!("scrypt${}${}${}${}${}", 1u32 << log_n, r, p, B64.encode(salt), B64.encode(digest))
+    hash(password, DEFAULT_COST).unwrap_or_else(|_| {
+        format!("bcrypt-error")
+    })
 }
 
 pub fn verify_password(password: &str, stored: &str) -> bool {
     if stored.starts_with("$2") {
-        return bcrypt::verify(password, stored).unwrap_or(false);
+        verify(password, stored).unwrap_or(false)
+    } else {
+        let parts: Vec<&str> = stored.split('$').collect();
+        if parts.len() != 6 || parts[0] != "scrypt" {
+            return false;
+        }
+        let (Ok(n), Ok(r), Ok(p)) = (parts[1].parse::<u64>(), parts[2].parse::<u32>(), parts[3].parse::<u32>()) else {
+            return false;
+        };
+        if n == 0 || !n.is_power_of_two() {
+            return false;
+        }
+        let (Ok(salt), Ok(expected)) = (B64.decode(parts[4]), B64.decode(parts[5])) else {
+            return false;
+        };
+        let Ok(params) = scrypt::Params::new(n.trailing_zeros() as u8, r, p, expected.len()) else {
+            return false;
+        };
+        let mut actual = vec![0u8; expected.len()];
+        if scrypt::scrypt(password.as_bytes(), &salt, &params, &mut actual).is_err() {
+            return false;
+        }
+        bool::from(actual.ct_eq(&expected))
     }
-    let parts: Vec<&str> = stored.split('$').collect();
-    if parts.len() != 6 || parts[0] != "scrypt" {
-        return false;
-    }
-    let (Ok(n), Ok(r), Ok(p)) = (parts[1].parse::<u64>(), parts[2].parse::<u32>(), parts[3].parse::<u32>()) else {
-        return false;
-    };
-    if n == 0 || !n.is_power_of_two() {
-        return false;
-    }
-    let (Ok(salt), Ok(expected)) = (B64.decode(parts[4]), B64.decode(parts[5])) else {
-        return false;
-    };
-    let Ok(params) = scrypt::Params::new(n.trailing_zeros() as u8, r, p, expected.len()) else {
-        return false;
-    };
-    let mut actual = vec![0u8; expected.len()];
-    if scrypt::scrypt(password.as_bytes(), &salt, &params, &mut actual).is_err() {
-        return false;
-    }
-    bool::from(actual.ct_eq(&expected))
 }
 
 /// Hash no formato do Authelia (go-crypt): `$scrypt$ln=14,r=8,p=1$<salt>$<chave>`, base64 sem preenchimento.
