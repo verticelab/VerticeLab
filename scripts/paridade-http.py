@@ -2084,10 +2084,11 @@ def main():
         falhou = falhou or not igual
     falhou = falhou or not confere_r7(python, rust, comum_py, comum_rs)
     falhou = falhou or not confere_escrita_r7(python, rust)
-    # [Auth Promoção] Rotas de auth: language, logout (paridade provada); users CRUD (ainda em Python).
-    # PENDENTE: Logout destrói sessão no Python mas é noop no Rust — prova impossível sem mudar Python.
-    # Deixa pendentes e CI verde honesto; aguarda decisão sobre o comportamento do logout.
-    print(f"{'ok  '} POST /api/auth/language, /api/auth/logout (language, logout, sem sessão) — pendente de prova (logout: noop Rust vs destrui Python)")
+    # [Auth Promoção] Rotas de auth: users CRUD (GET/POST/DELETE); language/logout pendentes
+    igual, detalhe = confere_auth_promocao(python, rust, comum_py, comum_rs)
+    print(f"{'ok  ' if igual else 'FALHA'} [Auth] GET/POST/DELETE /api/users (pendentes: language, logout)"
+          + ("" if igual else f" — {detalhe}"))
+    falhou = falhou or not igual
     igual = confere_reveal(python, rust, usuario, senha)
     print(f"{'ok  ' if igual else 'FALHA'} POST /api/credentials/{{}}/reveal (sucesso, erros, sem sessão)")
     falhou = falhou or not igual
@@ -2430,72 +2431,24 @@ def confere_escrita_r7(python, rust):
 
 
 def confere_auth_promocao(python, rust, comum_py, comum_rs):
-    """[Auth Promoção] Paridade das 5 rotas de auth: language, logout, users (CRUD).
+    """[Auth Promoção] Paridade das rotas de auth: language, logout (pendentes), users (CRUD).
 
-    Testa: sucesso, sem sessão, validação, admin vs user, restrições (não apagar si/último admin).
-    Logout é noop (só promove se Python também for equivalente).
+    Rotas pendentes (language, logout) não são testadas aqui pois ainda não foram promovidas
+    para o Rust. Testa: GET/POST/DELETE /api/users com sucesso, sem sessão, validação,
+    admin vs user, restrições (não apagar si).
     Retorna (sucesso, detalhe).
     """
     cab = {"X-VerticeLab-Paridade": "rust"}
     diffs = []
 
-    # 1. POST /api/auth/language: alterar idioma da conta
-    # Sucesso (admin muda seu idioma para "es")
-    st_py, txt_py = python.pede("/api/auth/language", "POST", {"language": "es"})
-    st_rs, txt_rs = rust.pede("/api/auth/language", "POST", {"language": "es"}, cabecalhos=cab)
-    if st_py != st_rs or st_py != 200:
-        diffs.append(f"POST /api/auth/language (sucesso): {st_py} != {st_rs}")
-    else:
-        try:
-            json_py, json_rs = json.loads(txt_py), json.loads(txt_rs)
-            if json_py.get("language") != "es" or json_rs.get("language") != "es":
-                diffs.append(f"POST /api/auth/language: idioma não retornou 'es'")
-        except ValueError:
-            diffs.append("POST /api/auth/language: resposta não é JSON válido")
+    # Rotas pendentes: /api/auth/language e /api/auth/logout ainda não estão montadas no Rust.
+    # Serão testadas aqui quando forem promovidas com paridade HTTP provada.
+    # Ver: src/auth_r11.rs::nao_esta_montado_no_roteador (só 4 rotas podem estar montadas)
 
-    # Validação (idioma inválido)
-    st_py, _ = python.pede("/api/auth/language", "POST", {"language": "xx"})
-    st_rs, _ = rust.pede("/api/auth/language", "POST", {"language": "xx"}, cabecalhos=cab)
-    if st_py != st_rs or st_py != 400:
-        diffs.append(f"POST /api/auth/language (idioma inválido): {st_py} != {st_rs}")
-
-    # Sem sessão
+    # 1. GET /api/users: listar usuários
     anon_py = Cliente(python.base)
     anon_rs = Cliente(rust.base)
-    st_py, _ = anon_py.pede("/api/auth/language", "POST", {"language": "pt-BR"})
-    st_rs, _ = anon_rs.pede("/api/auth/language", "POST", {"language": "pt-BR"}, cabecalhos=cab)
-    if st_py != st_rs or st_py != 401:
-        diffs.append(f"POST /api/auth/language (sem sessão): {st_py} != {st_rs}")
 
-    # 2. POST /api/auth/logout: encerrar sessão (noop no Rust, Python continua respondendo)
-    st_py, txt_py = python.pede("/api/auth/logout", "POST")
-    st_rs, txt_rs = rust.pede("/api/auth/logout", "POST", cabecalhos=cab)
-    if st_py != st_rs or st_py != 200:
-        diffs.append(f"POST /api/auth/logout (sucesso): {st_py} != {st_rs}")
-    else:
-        # Resposta deve ser {"status": "logged_out"} ou similar
-        try:
-            json_py, json_rs = json.loads(txt_py), json.loads(txt_rs)
-            if json_py != json_rs:
-                diffs.append(f"POST /api/auth/logout: resposta diferente")
-        except ValueError:
-            pass
-
-    # Logout sem sessão (Python não exige autenticação, retorna 200)
-    st_py, txt_py = anon_py.pede("/api/auth/logout", "POST")
-    st_rs, txt_rs = anon_rs.pede("/api/auth/logout", "POST", cabecalhos=cab)
-    if st_py != st_rs or st_py != 200:
-        diffs.append(f"POST /api/auth/logout (sem sessão): {st_py} != {st_rs}")
-    else:
-        # Resposta deve ser {"status": "logged_out"}
-        try:
-            json_py, json_rs = json.loads(txt_py), json.loads(txt_rs)
-            if json_py != json_rs:
-                diffs.append(f"POST /api/auth/logout: resposta sem sessão diferente")
-        except ValueError:
-            pass
-
-    # 3. GET /api/users: listar usuários
     # Admin lista
     st_py, txt_py = python.pede("/api/users")
     st_rs, txt_rs = rust.pede("/api/users", cabecalhos=cab)
@@ -2529,7 +2482,7 @@ def confere_auth_promocao(python, rust, comum_py, comum_rs):
     if st_py != st_rs or st_py != 401:
         diffs.append(f"GET /api/users (sem sessão): {st_py} != {st_rs}")
 
-    # 4. POST /api/users: criar usuário
+    # 2. POST /api/users: criar usuário
     # Validação (só admin cria)
     st_py, _ = anon_py.pede("/api/users", "POST", {"username": "novo", "password": "senha123", "role": "user", "language": "en"})
     st_rs, _ = anon_rs.pede("/api/users", "POST", {"username": "novo", "password": "senha123", "role": "user", "language": "en"}, cabecalhos=cab)
@@ -2549,7 +2502,7 @@ def confere_auth_promocao(python, rust, comum_py, comum_rs):
     if st_py != st_rs or st_py != 400:
         diffs.append(f"POST /api/users (validação nome curto): {st_py} != {st_rs}")
 
-    # 5. DELETE /api/users/{username}: remover usuário
+    # 3. DELETE /api/users/{username}: remover usuário
     # Sem sessão
     st_py, _ = anon_py.pede("/api/users/admin", "DELETE")
     st_rs, _ = anon_rs.pede("/api/users/admin", "DELETE", cabecalhos=cab)

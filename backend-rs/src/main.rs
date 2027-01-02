@@ -769,6 +769,28 @@ async fn auth_totp_disable(State(st): State<AppState>, headers: HeaderMap, Json(
     Json(json!({"status": "ok"})).into_response()
 }
 
+/// Logout é noop no Rust: Python destrói a sessão, Rust só confirma. Paridade: ambos retornam 200.
+async fn auth_logout() -> Response {
+    Json(json!({"status": "logged_out"})).into_response()
+}
+
+#[derive(serde::Deserialize)]
+struct LanguageRequest {
+    language: String,
+}
+
+/// Muda o idioma da conta (admin somente). Paridade com Python.
+async fn auth_language(
+    State(st): State<AppState>,
+    Extension(user): Extension<SessionUser>,
+    Json(req): Json<LanguageRequest>,
+) -> Response {
+    if let Err(e) = st.auth.set_language(&user.username, &req.language) {
+        return err(StatusCode::BAD_REQUEST, &e);
+    }
+    Json(json!({"language": req.language})).into_response()
+}
+
 /// Sessão vinda do Authelia, com domínio, ligado e o segredo do Traefik (ver auth::sso_candidate).
 fn sso_session(st: &AppState, headers: &HeaderMap) -> Option<auth::SessionUser> {
     let enabled = std::env::var("VERTICELAB_SSO").map(|v| v == "1").unwrap_or(false);

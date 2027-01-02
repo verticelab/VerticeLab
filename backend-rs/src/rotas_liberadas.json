@@ -749,14 +749,6 @@
   "pendentes": [
     [
       "GET",
-      "/api/auth/totp"
-    ],
-    [
-      "GET",
-      "/api/authelia/plan"
-    ],
-    [
-      "GET",
       "/api/users"
     ],
     [
@@ -766,6 +758,14 @@
     [
       "DELETE",
       "/api/users/{}"
+    ],
+    [
+      "GET",
+      "/api/auth/totp"
+    ],
+    [
+      "GET",
+      "/api/authelia/plan"
     ],
     [
       "POST",
