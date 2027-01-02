@@ -28,9 +28,7 @@
   import AppearanceView from './AppearanceView.svelte';
   import { SETTINGS_SECTIONS, SETTINGS_GROUPS, SETTINGS_ALIASES } from '../settings-sections.js';
   import { settingsSection } from '../store.js';
-  import { ChevronRight } from 'lucide-svelte';
-  import { prefs, toggleSection } from '../../lib/prefs.js';
-  import { sectionOpen } from '../../lib/collapse.js';
+  import { ChevronRight, ArrowLeft } from 'lucide-svelte';
 
   // solo: a secao e uma aba do Sistema no redesenho; sem cabecalho nem coluna.
   export let solo = false;
@@ -62,7 +60,9 @@
     return list.filter((g) => g.sections.length);
   })();
   $: wanted = SETTINGS_ALIASES[$settingsSection] ?? $settingsSection;
-  $: current = sections.some((s) => s.id === wanted) ? wanted : 'geral';
+  // Sem seção = grade de cards; com seção = só aquela opção, com voltar.
+  $: current = sections.some((s) => s.id === wanted) ? wanted : '';
+  $: currentSection = sections.find((s) => s.id === current);
 
   function open(id) {
     err = '';
@@ -91,26 +91,31 @@
   </div>
   {/if}
 
-  <div class="settings-layout" class:solo>
-    {#if !solo}
-    <nav class="sections vl-glass" aria-label={$t('settings.title')}>
+  {#if !current}
+    <div class="cards">
       {#each grouped as g (g.id)}
-        {@const navId = `settings-nav-${g.id}`}
-        {@const navOpen = g.sections.some((s) => s.id === current) || sectionOpen($prefs.collapsedSections, navId, true)}
-        <h3 class="group-title">
-          <button type="button" class="group-toggle" aria-expanded={navOpen} aria-label={`${navOpen ? $t('grid.collapse') : $t('grid.expand')}: ${$t(g.titleKey)}`} on:click={() => toggleSection(navId, true)}>
-            <span class="group-chevron" class:open={navOpen}><ChevronRight size={13} /></span>{$t(g.titleKey)}
-          </button>
-        </h3>
-        {#each g.sections as s (s.id)}
-          <button type="button" hidden={!navOpen} class:active={current === s.id} aria-current={current === s.id ? 'page' : undefined} on:click={() => open(s.id)}>
-            <svelte:component this={s.icon} size={15} /> {$t(`settings.section.${s.id}`)}
-          </button>
-        {/each}
+        <h2 class="group-title">{$t(g.titleKey)}</h2>
+        <div class="grid">
+          {#each g.sections as s (s.id)}
+            <button type="button" class="card vl-glass" class:danger={s.id === 'perigo'} on:click={() => open(s.id)}>
+              <span class="card-icon"><svelte:component this={s.icon} size={20} /></span>
+              <span class="card-text">
+                <strong>{$t(`settings.section.${s.id}`)}{#if s.id === 'usuarios' && users.length} <span class="card-state">{users.length}</span>{/if}</strong>
+                <small>{s.items.map((i) => $t(i.titleKey)).join(' · ')}</small>
+              </span>
+              <ChevronRight size={16} class="card-chevron" />
+            </button>
+          {/each}
+        </div>
       {/each}
-    </nav>
-    {/if}
-
+    </div>
+  {:else}
+    <div class="detail-head">
+      <button type="button" class="back" on:click={() => open('')}>
+        <ArrowLeft size={16} /> {$t('settings.back')}
+      </button>
+      <h2>{currentSection ? $t(`settings.section.${currentSection.id}`) : ''}</h2>
+    </div>
     <div class="section-body">
       {#if err}<p class="settings-error" role="alert">{err}</p>{/if}
       {#if info}<p class="settings-info" role="status">{info}</p>{/if}
@@ -163,38 +168,37 @@
         <ImportModule onError={(m) => (err = m)} onInfo={(m) => (info = m)} />
       {/if}
     </div>
-  </div>
+  {/if}
 </section>
 
 <style>
   .page { display: flex; flex-direction: column; gap: 16px; }
   .page-header h1 { margin: 0; font-size: 24px; font-weight: 700; }
   .page-header p { margin: 4px 0 0; font-size: 13px; color: var(--vl-text-muted); }
-  .settings-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; align-items: start; }
-  .settings-layout.solo { grid-template-columns: minmax(0, 1fr); }
-  .sections { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: var(--vl-radius-lg); position: sticky; top: 84px; }
-  .sections button { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 0; border-radius: 10px; background: none; color: var(--vl-text-muted); font: inherit; font-size: 14px; text-align: left; white-space: normal; cursor: pointer; min-height: 40px; }
-  .group-title { margin: 10px 12px 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--vl-text-muted); }
-  .group-title:first-child { margin-top: 2px; }
-  .group-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 4px 2px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; min-height: 32px; }
-  .group-toggle:focus-visible { outline: 2px solid var(--vl-accent); outline-offset: 2px; border-radius: 6px; }
-  .group-chevron { display: flex; transition: transform 0.15s ease; }
-  .group-chevron.open { transform: rotate(90deg); }
-  .sections button[hidden] { display: none; }
-  .sections button:hover { background: var(--vl-surface-hover); color: var(--vl-text); }
-  .sections button.active { background: var(--vl-accent-soft); color: var(--vl-accent-text); font-weight: 600; }
+  .cards { display: flex; flex-direction: column; gap: 10px; }
+  .group-title { margin: 14px 2px 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--vl-text-muted); }
+  .group-title:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .card { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--vl-border, transparent); border-radius: 10px; color: var(--vl-text); font: inherit; text-align: left; cursor: pointer; min-height: 64px; }
+  .card:hover { background: var(--vl-surface-hover); }
+  .card:focus-visible, .back:focus-visible { outline: 2px solid var(--vl-accent); outline-offset: 2px; }
+  .card.danger { color: var(--vl-red); }
+  .card-icon { display: flex; flex: none; color: var(--vl-accent-text); }
+  .card.danger .card-icon { color: var(--vl-red); }
+  .card-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .card-text strong { font-size: 14px; font-weight: 600; }
+  .card-text small { font-size: 12px; color: var(--vl-text-muted); overflow-wrap: break-word; }
+  .card-state { font-size: 11px; font-weight: 600; color: var(--vl-accent-text); background: var(--vl-accent-soft); border-radius: 999px; padding: 1px 7px; vertical-align: 1px; }
+  .detail-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .detail-head h2 { margin: 0; font-size: 18px; font-weight: 700; }
+  .back { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--vl-border, transparent); border-radius: 10px; background: none; color: var(--vl-text); font: inherit; font-size: 13px; cursor: pointer; min-height: 40px; }
+  .back:hover { background: var(--vl-surface-hover); }
   .section-body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .settings-error { color: var(--vl-red); margin: 0; font-size: 13px; }
   .settings-info { color: var(--vl-green); margin: 0; font-size: 13px; }
   .danger-note { margin: 0; padding: 12px 14px; border: 1px solid var(--vl-red); border-radius: var(--vl-radius-lg); color: var(--vl-red); font-size: 13px; }
-  @media (max-width: 900px) {
-    .settings-layout { grid-template-columns: minmax(0, 1fr); }
-    .sections { position: static; flex-direction: row; overflow-x: auto; }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .card { min-height: 56px; }
   }
-  /* No celular e na prévia do celular, onde a largura da janela não serve de medida. */
-  :global(.mobile-shell) .settings-layout { grid-template-columns: minmax(0, 1fr); }
-  :global(.mobile-shell) .sections { position: static; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 6px; overflow: visible; }
-  /* No celular os grupos seguem como títulos que ocupam a linha toda; cada atalho mostra o nome inteiro, sem corte. */
-  :global(.mobile-shell) .group-title { grid-column: 1 / -1; display: block; margin: 10px 4px 0; font-size: 12px; font-weight: 600; color: var(--vl-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-  :global(.mobile-shell) .sections button { flex-direction: row; justify-content: flex-start; gap: 8px; min-height: 44px; padding: 10px 12px; font-size: 13px; white-space: normal; text-align: left; overflow-wrap: break-word; }
 </style>

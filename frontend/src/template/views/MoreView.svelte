@@ -9,7 +9,7 @@
   $: items = moreFor($me.data?.role);
 
   function openAccount() {
-    settingsSection.set('geral');
+    settingsSection.set('');
     activeRoute.set('configuracoes');
   }
 </script>
