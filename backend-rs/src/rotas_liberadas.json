@@ -126,60 +126,8 @@
       "/api/apps/{}/versions"
     ],
     [
-      "POST",
-      "/api/auth/language"
-    ],
-    [
-      "POST",
-      "/api/auth/login"
-    ],
-    [
-      "POST",
-      "/api/auth/login/totp"
-    ],
-    [
-      "POST",
-      "/api/auth/logout"
-    ],
-    [
       "GET",
       "/api/auth/me"
-    ],
-    [
-      "POST",
-      "/api/auth/password"
-    ],
-    [
-      "POST",
-      "/api/auth/recover/confirm"
-    ],
-    [
-      "POST",
-      "/api/auth/recover/request"
-    ],
-    [
-      "GET",
-      "/api/auth/totp"
-    ],
-    [
-      "POST",
-      "/api/auth/totp/disable"
-    ],
-    [
-      "POST",
-      "/api/auth/totp/enable"
-    ],
-    [
-      "POST",
-      "/api/auth/totp/setup"
-    ],
-    [
-      "POST",
-      "/api/authelia/apply"
-    ],
-    [
-      "GET",
-      "/api/authelia/plan"
     ],
     [
       "GET",
@@ -530,10 +478,6 @@
       "/api/notifications/test/{}"
     ],
     [
-      "POST",
-      "/api/publish"
-    ],
-    [
       "GET",
       "/api/routes"
     ],
@@ -636,18 +580,6 @@
     [
       "POST",
       "/api/todos"
-    ],
-    [
-      "GET",
-      "/api/users"
-    ],
-    [
-      "POST",
-      "/api/users"
-    ],
-    [
-      "DELETE",
-      "/api/users/{}"
     ],
     [
       "GET",
@@ -814,7 +746,76 @@
       "/dav/{}/{}"
     ]
   ],
-  "pendentes": [],
+  "pendentes": [
+    [
+      "POST",
+      "/api/auth/language"
+    ],
+    [
+      "POST",
+      "/api/auth/login"
+    ],
+    [
+      "POST",
+      "/api/auth/login/totp"
+    ],
+    [
+      "POST",
+      "/api/auth/logout"
+    ],
+    [
+      "POST",
+      "/api/auth/password"
+    ],
+    [
+      "POST",
+      "/api/auth/recover/confirm"
+    ],
+    [
+      "POST",
+      "/api/auth/recover/request"
+    ],
+    [
+      "GET",
+      "/api/auth/totp"
+    ],
+    [
+      "POST",
+      "/api/auth/totp/disable"
+    ],
+    [
+      "POST",
+      "/api/auth/totp/enable"
+    ],
+    [
+      "POST",
+      "/api/auth/totp/setup"
+    ],
+    [
+      "POST",
+      "/api/authelia/apply"
+    ],
+    [
+      "GET",
+      "/api/authelia/plan"
+    ],
+    [
+      "POST",
+      "/api/publish"
+    ],
+    [
+      "GET",
+      "/api/users"
+    ],
+    [
+      "POST",
+      "/api/users"
+    ],
+    [
+      "DELETE",
+      "/api/users/{}"
+    ]
+  ],
   "soNoRust": [
     [
       "GET",
